@@ -14,8 +14,9 @@ for (const key of ['window','document','navigator','location','Option','localSto
   Object.defineProperty(globalThis,key,{value:key==='window'?window:window[key],configurable:true});
 window.scrollTo=()=>{};
 let remote;
-globalThis.fetch=async (url,options)=>String(url).startsWith('https:') ? remote(url,options) : new Response(read(url));
-await import('../docs/assets/app.mjs');
+globalThis.fetch=async (url,options)=>String(url).startsWith('https:') ? remote(url,options) : new Response(url instanceof URL?readFileSync(url,'utf8'):read(url));
+const entry=document.querySelector('script[type="module"]').getAttribute('src');
+await import(new URL('../docs/'+entry,import.meta.url));
 const $=id=>document.getElementById(id);
 const click=selector=>document.querySelector(selector).click();
 function change(id,value,event='change') {
@@ -86,3 +87,25 @@ test('invalid paper number disables copy until a valid number is supplied',async
   assert.ok($('copy').disabled);change('paper-number','99999','input');await ready();assert.match($('citation').textContent,/99999/);
 });
 test.after(()=>dom.window.close());
+
+test('copy the MLA alternative and switch to APA’s two separate quotation fragments',async()=>{
+  change('ui-lang','en');change('sample','article');change('style','modern-language-association');await ready();
+  assert.equal($('parentheses').hidden,false);assert.equal($('named-forms').querySelector('.parenthesis-value').textContent,'(194)');
+  let plain;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{plain=text;}}});
+  $('named-forms').querySelector('button').click();await waitFor(()=>plain==='(194)');assert.equal($('citation').textContent,'(Baron 194)');
+  change('style','apa');await ready();assert.deepEqual([...$('named-forms').querySelectorAll('.parenthesis-value')].map(n=>n.textContent),['(2013)','(p. 194)']);
+  click('[data-output="reference"]');await ready();assert.ok($('parentheses').hidden);
+});
+test('a case explanation survives a style switch for the same citation and resets when the source changes',async()=>{
+  change('sample','us');change('style','bluebook-law-review');await ready();assert.equal($('explanation-form').hidden,false);
+  change('case-explanation','discussing equality','input');await ready();assert.match($('citation').textContent,/\(1954\) \(discussing equality\)\.$/);
+  change('case-explanation','incomplete (','input');await waitFor(()=>$('citation').textContent.includes('short phrase'));assert.ok($('copy').disabled);assert.equal($('explanation-form').hidden,false);
+  change('case-explanation','discussing equality','input');await ready();change('style','apa');await ready();assert.ok($('parentheses').hidden);
+  change('style','bluebook-law-review');await ready();assert.match($('citation').textContent,/discussing equality/);
+  change('pin','494','input');await ready();assert.equal($('case-explanation').value,'');change('sample','article');await ready();assert.doesNotMatch($('citation').textContent,/discussing equality/);
+});
+test('Arabic recommendations retain right-to-left instructions and the source language selection',async()=>{
+  change('sample','article');change('style','apa');change('ui-lang','ar');change('locale','ar');await ready();
+  assert.equal(document.documentElement.dir,'rtl');assert.ok($('parentheses-heading').textContent.match(/[\u0600-\u06ff]/u));assert.ok($('named-forms').textContent.includes('ص 194'));
+  change('style','ieee');await ready();assert.ok($('parentheses').hidden);
+});

@@ -133,6 +133,11 @@ JS</code></pre>
 <h2>Regression checks</h2>
 <p>The <a href="validation.html">accuracy report</a> explains the rules for preserving name metadata, merging RIS author tags, interpreting section identifiers, validating calendar dates and adapting DOI registry types. Each correction has an executable example.</p>
 </section>
+<section id="parenthetical-recommendations" class="level2">
+<h2>Parenthetical recommendations</h2>
+<p>Set <code>recommendations: true</code> when calling <code>renderCitation</code> to request guidance for the current citation occurrence. The main <code>html</code> value remains the ordinary output. A supported recommendation supplies a mode and any copyable fragments. For author-in-prose forms, a preview cluster suppresses the author while retaining the selected style and language. APA derives the quotation locator from two previews and offers separate date and locator fragments when they can be identified unambiguously. For a supported Bluebook US case, an optional <code>explanation</code> supplies the writer’s own short phrase. The case metadata is unchanged. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/parentheses.mjs">Recommendation rules</a> · <a href="how-to.html#where-parentheses-belong">Student examples</a></p>
+<p>The release build gives the browser entry, worker, citation engine, styles and locale files content-based addresses. That keeps different releases distinguishable in browser caches. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/scripts/build-browser.mjs">Browser build</a></p>
+</section>
 </section>
 </article></main></div>
 <footer class="doc-footer"><a href="../">Atlas Footnote Organiser</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser">Source code</a></footer></body></html>

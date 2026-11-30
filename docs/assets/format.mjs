@@ -1,5 +1,6 @@
 import { CSL } from './vendor/engine.mjs';
 import {invalidDate,sourceJurisdiction as jurisdiction} from './records.mjs';
+import {parenthesisMode,explanatoryPhrase,namedRecommendation} from './parentheses.mjs';
 export {jurisdiction};
 
 export function escapeText(value) {
@@ -125,12 +126,20 @@ function nativeLegal(item, style, locator, label, output) {
   return unsupported;
 }
 
-export function renderCitation({style, xml, locales, item, locale='', output='cite', locator='', label='page', paperNumber=1}) {
+export function renderCitation({style, xml, locales, item, locale='', output='cite', locator='', label='page', paperNumber=1, recommendations=false, explanation=''}) {
   if (!item?.title?.trim()) return {message:'noSource'};
   if (invalidDate(item)) return {message:'invalidData'};
   if (style.mode==='numeric' && (!Number.isSafeInteger(Number(paperNumber)) || Number(paperNumber)<1 || Number(paperNumber)>99999)) return {message:'invalidData'};
   const legal = nativeLegal(item,style,locator,label,output);
-  if (legal) return legal;
+  const mode=(recommendations || explanation) && parenthesisMode(style,item,output);
+  if (legal) {
+    if (!legal.html || mode!=='legal') return legal;
+    const phrase=explanatoryPhrase(explanation);
+    if (phrase===null) return {message:'invalidPhrase'};
+    if (phrase) legal.html=legal.html.replace(/\.$/u,'')+' ('+escapeText(phrase)+').';
+    if (recommendations) legal.recommendation={mode};
+    return legal;
+  }
   if (output==='reference' && style.id==='bluebook-law-review') return {message:'noBib'};
   const record = {...structuredClone(item), id:'source'};
   if (style.id==='apa') {
@@ -176,7 +185,19 @@ export function renderCitation({style, xml, locales, item, locale='', output='ci
   // GB/T 7714—2025 §9.2.1.3 places a cited page outside the brackets on the same superscript line.
   if (style.id==='china-national-standard-gb-t-7714-2025-numeric' && output==='cite' && label==='page' && locator.trim())
     html=html.replace('</sup>',()=>escapeText(locator.trim())+'</sup>');
-  return {html};
+  const result={html};
+  if (mode && recommendations) {
+    result.recommendation={mode};
+    if (mode==='standard') {
+      const preview=withLocator=>{
+        const ci=withLocator ? {...citationItem} : {id:'source'};
+        ci['suppress-author']=true;
+        return engine.previewCitationCluster({citationID:'named',citationItems:[ci],properties:{noteIndex:0}},[],[],'html');
+      };
+      Object.assign(result.recommendation,namedRecommendation(style,item,locator.trim(),preview));
+    }
+  }
+  return result;
 }
 
 export function safeFragment(html, doc = document) {

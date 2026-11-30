@@ -14,13 +14,13 @@
   <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Page 194 of Naomi S. Baron’s article cited in APA and MLA">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "@id": "https://albertito-ai.github.io/atlas-footnote-organiser/#software", "name": "Atlas Footnote Organiser", "url": "https://albertito-ai.github.io/atlas-footnote-organiser/", "description": "A browser-based academic citation formatter for students and teachers. It produces footnotes, in-text citations and reference entries from one reviewed source.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any operating system with a modern web browser", "isAccessibleForFree": true, "browserRequirements": "JavaScript enabled", "softwareVersion": "1.0.2", "inLanguage": ["en", "zh-Hans", "zh-Hant", "th", "es", "fr", "id", "ar", "pt"], "author": {"@type": "Person", "name": "Albert Tan Sin Hon", "url": "https://alberttansinhon.com/", "sameAs": "https://orcid.org/0009-0001-8996-7933"}, "sameAs": "https://github.com/Albertito-AI/atlas-footnote-organiser", "image": "https://albertito-ai.github.io/atlas-footnote-organiser/assets/share.png", "subjectOf": {"@type": "CreativeWork", "name": "Atlas Footnote Organiser white paper", "url": "https://albertito-ai.github.io/atlas-footnote-organiser/guides/whitepaper.html"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "@id": "https://albertito-ai.github.io/atlas-footnote-organiser/#software", "name": "Atlas Footnote Organiser", "url": "https://albertito-ai.github.io/atlas-footnote-organiser/", "description": "A browser-based academic citation formatter for students and teachers. It produces footnotes, in-text citations and reference entries from one reviewed source.", "applicationCategory": "EducationalApplication", "operatingSystem": "Any operating system with a modern web browser", "isAccessibleForFree": true, "browserRequirements": "JavaScript enabled", "softwareVersion": "1.1.0", "inLanguage": ["en", "zh-Hans", "zh-Hant", "th", "es", "fr", "id", "ar", "pt"], "author": {"@type": "Person", "name": "Albert Tan Sin Hon", "url": "https://alberttansinhon.com/", "sameAs": "https://orcid.org/0009-0001-8996-7933"}, "sameAs": "https://github.com/Albertito-AI/atlas-footnote-organiser", "image": "https://albertito-ai.github.io/atlas-footnote-organiser/assets/share.png", "subjectOf": {"@type": "CreativeWork", "name": "Atlas Footnote Organiser white paper", "url": "https://albertito-ai.github.io/atlas-footnote-organiser/guides/whitepaper.html"}}</script>
   <meta name="theme-color" content="#234e99">
   <meta name="referrer" content="no-referrer">
   <title>Atlas Footnote Organiser · Citation formatter</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/site.css">
-  <script type="module" src="./assets/app.mjs"></script>
+  <link rel="stylesheet" href="./assets/build/site-PINOKPTY.css">
+  <script type="module" src="./assets/build/app-KG5QDW7B.mjs" data-citation-worker="./assets/build/worker-UQQ5RNO6.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#workspace" data-t="workspace">Workspace</a>
@@ -77,6 +77,18 @@
               <div class="wide"><label for="locale" data-t="locale">Citation language</label><select id="locale"></select></div>
             </div>
             <p id="placement" class="placement"></p><p id="checks" class="hint" hidden></p>
+            <section id="parentheses" class="parentheses" aria-labelledby="parentheses-heading" hidden>
+              <h3 id="parentheses-heading"></h3>
+              <p id="parentheses-use"></p>
+              <div id="named-forms"></div>
+              <p id="parentheses-extra" class="hint" hidden></p>
+              <div id="explanation-form" hidden>
+                <label for="case-explanation" id="explanation-label"></label>
+                <input id="case-explanation" type="text" dir="auto" maxlength="500" aria-describedby="explanation-help">
+                <p id="explanation-help" class="hint"></p>
+              </div>
+              <a id="parentheses-authority" href="#guide"></a>
+            </section>
             <div class="read-link"><a id="official-link" href="#" data-t="guideOpen">Official guide</a><span>·</span><a href="#guide" data-t="guide">Style guide</a></div>
           </div>
         </section>

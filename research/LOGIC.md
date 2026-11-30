@@ -78,3 +78,9 @@ For a change in recognition, add a public or synthetic input to the [parser test
 ## Regression checks
 
 The [accuracy report](VALIDATION.md) explains the rules for preserving name metadata, merging RIS author tags, interpreting section identifiers, validating calendar dates and adapting DOI registry types. Each correction has an executable example.
+
+## Parenthetical recommendations
+
+Set `recommendations: true` when calling `renderCitation` to request guidance for the current citation occurrence. The main `html` value remains the ordinary output. A supported recommendation supplies a mode and any copyable fragments. For author-in-prose forms, a preview cluster suppresses the author while retaining the selected style and language. APA derives the quotation locator from two previews and offers separate date and locator fragments when they can be identified unambiguously. For a supported Bluebook US case, an optional `explanation` supplies the writer’s own short phrase. The case metadata is unchanged. [Recommendation rules](../docs/assets/parentheses.mjs) · [Student examples](HOW_TO.md#where-parentheses-belong)
+
+The release build gives the browser entry, worker, citation engine, styles and locale files content-based addresses. That keeps different releases distinguishable in browser caches. [Browser build](../scripts/build-browser.mjs)

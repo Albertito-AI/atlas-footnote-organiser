@@ -1,6 +1,6 @@
 # Citation accuracy and regression report
 
-**Atlas Footnote Organiser 1.0.2 · 30 November 2026**
+**Atlas Footnote Organiser 1.1.0 · 30 November 2026**
 
 The first release could produce a convincing citation after changing the identity of an author or the meaning of a pinpoint. We tested published examples, traced the discrepancies to the import, editing or rendering step, and reran the same inputs after correcting the code. The original 42 tests had concentrated on a small number of well-formed examples. Similar-looking negative examples and a real metadata response exposed faults that those examples could never detect.
 
@@ -13,12 +13,14 @@ The first release could produce a convincing citation after changing the identit
 | International metadata | Author order, untouched contributors, scripts, import aliases, dates, and language resources | 18 |
 | Citation-language combinations | One mixed-script record across 12 presets, 13 language settings and two outputs. There were 299 rendered outputs and 13 expected Bluebook bibliography refusals | 312 |
 | Source forms | Seven source types across 12 presets and two outputs at the default locale. There were 119 rendered outputs and 49 expected refusals, including UK primary law in unsupported presets | 168 |
-| Student workspace | Nine translated interfaces, 13 citation locales with an Arabic interface, and six workflows covering input, editing, cancellation, stale previews and copying | 28 |
+| Student workspace | Nine translated interfaces, 13 citation locales with an Arabic interface, and nine workflows covering input, editing, cancellation, stale previews, parenthetical suggestions and copying | 31 |
 | Additional boundary cases | Registry response, transport fallback, name preservation for an institutional author, calendar validity, date edits, adjacent legal identifiers, incomplete records and worker recovery, plus jurisdiction and pinpoint agreement | 9 |
 | Original regression suite | Previous parser and formatter checks, including the corrected GB/T page expectation | 42 |
-| **Total** | **Automated tests** | **637** |
+| Parenthetical guidance | Named-author forms, APA quotation placement in 13 citation locales, legal explanations, translation completeness and suppression where inappropriate | 24 |
+| Browser packaging | Published resource addresses, pinned style and language bytes, actual worker output and a simulated upgrade from a cached build | 4 |
+| **Total** | **Automated tests** | **668** |
 
-On the archived [1.0.0 revision](https://github.com/Albertito-AI/atlas-footnote-organiser/tree/e349b367473c15f32ae41d6cbe0afc0c330b95f1), 29 of the original 75 focused academic, legal and international trials failed. The same expectations now pass. They include seven academic, fourteen legal and eight metadata failures. A rule shared by two presets can account for two failures. The 637 tests have different purposes. Rendering Japanese and Thai labels proves something different from matching a specific footnote in a legal style manual.
+On the archived [1.0.0 revision](https://github.com/Albertito-AI/atlas-footnote-organiser/tree/e349b367473c15f32ae41d6cbe0afc0c330b95f1), 29 of the original 75 focused academic, legal and international trials failed. The same expectations now pass. They include seven academic, fourteen legal and eight metadata failures. A rule shared by two presets can account for two failures. The 668 tests have different purposes. Rendering Japanese and Thai labels proves something different from matching a specific footnote in a legal style manual.
 
 ## Why the errors occurred
 
@@ -39,9 +41,17 @@ The published MLA example for *Wolf Hall* exposed an additional input limitation
 
 Version 1.0.1 recognised the internal hyphen in example 15 of AGLC4 rule 3.1.4. The very next example uses section `3.2.1` of the *Gambling Regulation Act 2003* (Vic). The section validator treated the internal full stops as invalid characters and the paste recogniser discarded the structure. Version 1.0.2 recognises integers separated by dots within a provision. The three added trials exercise manual entry, pasted text, and a list of two dotted provisions. The last trial also checks that an empty component (`3..2.1`) requires review. [AGLC4, r 3.1.4, examples 15–16](https://law.unimelb.edu.au/__data/assets/pdf_file/0011/3090935/AGLC4-with-Bookmarks.pdf#page=95)
 
+### A returning browser and a new release
+
+During the 1.0.2 rollout, a returning Chrome tab loaded the current handbook while reusing the earlier citation parser. The source tests had passed. The mismatch arose because the browser had cached different content at the same module URL. Version 1.1.0 ships content-based filenames for the app, worker, citation engine, styles and language dictionaries. Existing build files stay available for open tabs. The workspace tests import the same entry point that the public HTML declares. An isolated upgrade trial changes the parser, rebuilds it, and verifies that the new entry address differs and the prior entry still has its original bytes.
+
+### Parenthetical suggestions
+
+The four author–date and author–page presets use the processor’s author-suppression mechanism. APA offers the two placements separately for a short quotation introduced by its author. MLA leaves an already identified whole work without a redundant set of parentheses. A Bluebook explanatory phrase is entered by the student, stays with that occurrence, and appears only on a supported case note. The additional trials check placement, the copied text, authorless records, visibility when switching outputs, punctuation, Arabic layout and source changes. [Worked examples and authorities](HOW_TO.md#where-parentheses-belong)
+
 ## Reproducing the checks
 
-Use Node.js 24 from a checkout of this release. `npm ci` installs the locked dependencies. `npm run verify` checks the hashes of all 12 style definitions and 13 locale dictionaries, runs the test suite, then reproduces the ten worked outputs and two unresolved-input cases in the white paper. The tests run offline after installation. Running `npm run build` and `git diff --exit-code -- docs/assets/vendor` also checks the shipped browser bundle against the lockfile. Use `npm run test:writer` with LibreOffice Writer and `unzip` installed to run the file-interchange trial. GitHub Actions checks pushes and pull requests, including the Writer trial. On `main` the workflow packages the tested `docs/` directory. The deployment job requires the verification job to succeed. A failed check therefore leaves the last successful public build in place. [Test sources](https://github.com/Albertito-AI/atlas-footnote-organiser/tree/main/test) · [Verification workflow](../.github/workflows/validate.yml)
+Use Node.js 24 from a checkout of this release. `npm ci` installs the locked dependencies. `npm run verify` checks the hashes of all 12 style definitions and 13 locale dictionaries, runs the test suite, then reproduces the ten worked outputs and two unresolved-input cases in the white paper. The tests run offline after installation. Running `npm run build` and `git diff --exit-code -- docs/assets/vendor docs/assets/build docs/index.html` also checks the shipped browser bundle against the lockfile. Use `npm run test:writer` with LibreOffice Writer and `unzip` installed to run the file-interchange trial. GitHub Actions checks pushes and pull requests, including the Writer trial. On `main` the workflow packages the tested `docs/` directory. The deployment job requires the verification job to succeed. A failed check therefore leaves the last successful public build in place. [Test sources](https://github.com/Albertito-AI/atlas-footnote-organiser/tree/main/test) · [Verification workflow](../.github/workflows/validate.yml)
 
 For a correction, supply one public or invented source record, the style and edition, the actual output, the expected output and the relevant manual provision. An adequate regression includes a neighbouring example that should behave differently. This makes the rule independently auditable when the software or an upstream style changes.
 

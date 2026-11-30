@@ -27,7 +27,8 @@ export function formatAsync(input) {
   if (disabled || typeof Worker==='undefined') return Promise.resolve(renderCitation(input));
   if (!worker) {
     try {
-      worker=new Worker(new URL('./worker.mjs',import.meta.url),{type:'module'});
+      const packaged=globalThis.document?.querySelector('script[data-citation-worker]')?.dataset.citationWorker;
+      worker=new Worker(packaged || new URL('./worker.mjs',import.meta.url),{type:'module'});
       worker.onmessage=event=>finish(event.data.result);
       worker.onerror=fallback;
     } catch {disabled=true;return Promise.resolve(renderCitation(input));}

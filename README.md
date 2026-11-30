@@ -31,7 +31,9 @@ Oxford publishes the fifth edition of OSCOLA. The fifth-edition software preset 
 
 The editor has forms for journal articles, books, chapters, web pages, reports, cases and legislation. Primary legal sources need jurisdiction-specific fields. See the [legal coverage table](research/STYLES.md#entering-primary-law) for the combinations supported. A course or journal can also specify local variations.
 
-[Accuracy tests and corrections](https://albertito-ai.github.io/atlas-footnote-organiser/guides/validation.html) documents the published examples, the causes of errors found in version 1.0.0, the regression cases and the limits of the evidence. Run `npm ci` and `npm run verify` to reproduce the 637 automated tests. With LibreOffice Writer and `unzip` installed, `npm run test:writer` also checks case-name italics and raised page pinpoints in two native footnotes through a DOCX and ODT round trip.
+[Accuracy tests and corrections](https://albertito-ai.github.io/atlas-footnote-organiser/guides/validation.html) documents the published examples, the causes of errors found in version 1.0.0, the regression cases and the limits of the evidence. Run `npm ci` and `npm run verify` to reproduce the 668 automated tests. With LibreOffice Writer and `unzip` installed, `npm run test:writer` also checks case-name italics and raised page pinpoints in two native footnotes through a DOCX and ODT round trip.
+
+For APA, MLA, Chicago author-date and Leeds Harvard, **Using parentheses** provides a copyable form when the author already appears in the sentence. APA quotation years and locators have separate copy buttons. Supported Bluebook case notes also accept a short explanatory phrase supplied by the writer. [Worked examples](https://albertito-ai.github.io/atlas-footnote-organiser/guides/how-to.html#where-parentheses-belong)
 
 ## Languages and privacy
 

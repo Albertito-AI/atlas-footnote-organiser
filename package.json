@@ -1,11 +1,11 @@
 {
   "name": "atlas-footnote-organiser",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "private": true,
   "description": "An open-source, multilingual citation formatter for students",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && node scripts/build-browser.mjs",
     "test": "node --test",
     "paper:check": "node scripts/reproduce-paper.mjs",
     "dev": "node scripts/serve.mjs",
