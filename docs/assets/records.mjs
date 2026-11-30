@@ -174,6 +174,15 @@ const registryTypes=new Map(Object.entries({
 function doiRecord(data) {
   const preprint=data?.type==='posted-content' && data.subtype==='preprint';
   const record={...data,type:preprint ? 'article' : registryTypes.get(data?.type) || data?.type};
+  if (record.type==='article-journal' && (string(record.volume) || string(record.issue))) {
+    // Crossref "issued" can be the online-first date even after an article
+    // has been assigned to a later issue. Cite the dated version we display.
+    const issue=record['journal-issue'];
+    const sameIssue=string(record.issue) && string(issue?.issue)===string(record.issue);
+    const dates=[record['published-print'], ...(sameIssue ? [issue['published-print'],issue['published-online']] : [])];
+    const dated=dates.find(d=>d?.['date-parts']?.length===1 && validParts(d['date-parts'][0]));
+    if (dated) record.issued=dated;
+  }
   for (const key of nameFields) {
     if (Array.isArray(record[key])) record[key]=record[key].map(n=>n?.name && !n.family && !n.literal ? {literal:n.name} : n);
   }

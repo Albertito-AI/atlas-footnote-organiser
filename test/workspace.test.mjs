@@ -245,7 +245,7 @@ test('Singapore footnotes select the supplied report and expose its paragraph in
 test('a failed paste offers explicit DOI recovery and keeps the supplied reference for comparison',async()=>{
   const raw='Unfamiliar layout | Rybaczewska & Sparks | https://doi.org/10.1017/S0144686X20001932?utm_source=copy';
   const calls=[];
-  const deposit={type:'journal-article',title:'Ageing consumers and e-commerce activities',author:[{family:'Rybaczewska',given:'M.'},{family:'Sparks',given:'L.'}],issued:{'date-parts':[[2022]]},'container-title':'Ageing and Society',DOI:'10.1017/S0144686X20001932'};
+  const deposit={type:'journal-article',title:'Ageing consumers and e-commerce activities',author:[{family:'Rybaczewska',given:'M.'},{family:'Sparks',given:'L.'}],volume:'42',issue:'8',page:'1879-1898',issued:{'date-parts':[[2021,1,25]]},'published-print':{'date-parts':[[2022,8]]},'container-title':'Ageing and Society',DOI:'10.1017/S0144686X20001932'};
   remote=async(url)=>{calls.push(url);return Response.json(deposit);};
   change('raw',raw,'input');convertTo('apa');
   const button=$('recover-doi');

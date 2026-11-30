@@ -16,6 +16,30 @@ test('a captured DOI provider response resolves all five authors in order',async
   assert.deepEqual(item.author.map(n=>n.family),['Grady','Her','Moreno','Perez','Yelinek']);
   assert.equal(cite('apa',item).html,'(Grady et al., 2019)');assert.equal(item.page,'207-217');
 });
+const dated=(...values)=>({'date-parts':[values]});
+// Bibliographic fields from the Crossref deposit for 10.1017/S0144686X20001932.
+const ageingDeposit={
+  type:'journal-article',title:'Ageing consumers and e-commerce activities',DOI:'10.1017/s0144686x20001932',
+  author:[{given:'Maria',family:'Rybaczewska'},{given:'Leigh',family:'Sparks'}],'container-title':'Ageing and Society',
+  volume:'42',issue:'8',page:'1879-1898',issued:dated(2021,1,25),'published-online':dated(2021,1,25),
+  'published-print':dated(2022,8),'journal-issue':{issue:'8','published-print':dated(2022,8)}
+};
+for (const [name,overrides,expected] of [
+  ['issue with an earlier online-first date',{},[2022,8]],
+  ['print date recorded only on the matching issue',{'published-print':undefined},[2022,8]],
+  ['online publication of the matching issue',{'published-print':undefined,'journal-issue':{issue:'8','published-online':dated(2022,8)}},[2022,8]],
+  ['date belonging to another issue',{'published-print':undefined,'journal-issue':{issue:'9','published-print':dated(2022,9)}},[2021,1,25]],
+  ['online-first article with no volume or issue',{volume:undefined,issue:undefined},[2021,1,25]],
+  ['impossible issue date',{'published-print':dated(2022,2,31),'journal-issue':undefined},[2021,1,25]],
+  ['standalone preprint',{type:'posted-content',subtype:'preprint'},[2021,1,25]]
+]) {
+  test('DOI metadata uses the appropriate date for '+name,async t=>{
+    t.mock.method(globalThis,'fetch',async()=>Response.json({...ageingDeposit,...overrides}));
+    const item=await lookupDoi(ageingDeposit.DOI);
+    assert.deepEqual(item.issued,dated(...expected));
+    assert.match(cite('apa',item).html,new RegExp(String(expected[0])));
+  });
+}
 test('a deposited preprint retains the date returned by explicit DOI lookup',async t=>{
   const record={type:'posted-content',subtype:'preprint',title:'A deposited preprint',DOI:'10.2139/ssrn.12345',issued:{'date-parts':[[2025]]}};
   t.mock.method(globalThis,'fetch',async()=>new Response(JSON.stringify(record)));
