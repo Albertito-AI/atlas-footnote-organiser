@@ -1,9 +1,9 @@
 cff-version: 1.2.0
-message: "To cite Citation Atlas, use the software record below."
-title: "Citation Atlas"
+message: "To cite Atlas Footnote Organiser, use the software record below."
+title: "Atlas Footnote Organiser"
 type: software
 authors:
   - family-names: Tan
     given-names: Albert
-repository-code: "https://github.com/Albertito-AI/citation-atlas"
+repository-code: "https://github.com/Albertito-AI/atlas-footnote-organiser"
 license: MIT

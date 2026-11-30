@@ -6,7 +6,7 @@ const { metafile } = await build({
   outfile: 'docs/assets/vendor/engine.mjs',
   format: 'esm', platform: 'browser', target: 'es2020',
   bundle: true, minify: true, legalComments: 'inline', metafile: true,
-  banner: { js: '/*! Citation Atlas dependencies: see NOTICES.txt alongside this file. */' }
+  banner: { js: '/*! Atlas Footnote Organiser dependencies: see NOTICES.txt alongside this file. */' }
 });
 const packages = new Set();
 for (const input of Object.keys(metafile.inputs)) {

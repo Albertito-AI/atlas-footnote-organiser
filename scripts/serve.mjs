@@ -22,4 +22,4 @@ const server=createServer(async(req,res)=>{
     else createReadStream(path).on('error',()=>res.destroy()).pipe(res);
   } catch {res.writeHead(404).end('File unavailable');}
 });
-server.listen(Number(values.port),values.host,()=>console.log('Citation Atlas: http://'+values.host+':'+values.port));
+server.listen(Number(values.port),values.host,()=>console.log('Atlas Footnote Organiser: http://'+values.host+':'+values.port));

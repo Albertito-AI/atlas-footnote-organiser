@@ -1,4 +1,4 @@
-export const repository = 'https://github.com/Albertito-AI/citation-atlas';
+export const repository = 'https://github.com/Albertito-AI/atlas-footnote-organiser';
 const chicago = 'https://www.chicagomanualofstyle.org/tools_citationguide.html';
 const oxford = 'https://www.law.ox.ac.uk/oscola';
 const pinned = 'https://github.com/citation-style-language/styles/blob/2af1e5307375f5471e6c20a4050af5f5e41aacf2/';

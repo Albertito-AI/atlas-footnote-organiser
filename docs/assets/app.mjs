@@ -6,7 +6,7 @@ import { formatAsync } from './render-client.mjs';
 
 const $ = id=>document.getElementById(id);
 function savedLanguage() {
-  try { const preferred=localStorage.getItem('citation-atlas.ui'); if (messages[preferred]) return preferred; } catch { /* Storage can be disabled. */ }
+  try { const preferred=localStorage.getItem('atlas-footnote-organiser.ui') ?? localStorage.getItem('citation-atlas.ui'); if (messages[preferred]) return preferred; } catch { /* Storage can be disabled. */ }
   for (const lang of navigator.languages || []) {
     if (/^zh/i.test(lang)) return /TW|HK|Hant|MO/i.test(lang) ? 'zh-Hant' : 'zh-Hans';
     if (messages[lang.split('-')[0]]) return lang.split('-')[0];
@@ -145,7 +145,7 @@ function drawGuide() {
 }
 function drawLanguage() {
   document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';
-  document.title='Citation Atlas · '+t('heading');
+  document.title='Atlas Footnote Organiser · '+t('heading');
   for (const el of document.querySelectorAll('[data-t]')) el.textContent=t(el.dataset.t);
   options($('ui-lang'),Object.entries(languageNames),language);
   options($('sample'),[['',t('pickExample')],...Object.entries(examples).map(([k,x])=>[k,t(x.name)])],state.sample);
@@ -210,7 +210,7 @@ function loadItem(item, raw, options={}) {
   drawLanguage();
 }
 $('ui-lang').addEventListener('change',e=>{
-  language=e.target.value; try{localStorage.setItem('citation-atlas.ui',language);}catch{}
+  language=e.target.value; try{localStorage.setItem('atlas-footnote-organiser.ui',language);}catch{}
   drawLanguage();
 });
 $('modes').addEventListener('click',e=>{if(e.target.dataset.mode) setMode(e.target.dataset.mode);});

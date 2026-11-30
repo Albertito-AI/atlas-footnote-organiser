@@ -1,8 +1,8 @@
-# Citation Atlas
+# Atlas Footnote Organiser
 
-[Open the citation formatter](https://albertito-ai.github.io/citation-atlas/) · [Student style guide and worked examples](research/STYLES.md)
+[Open the citation formatter](https://albertito-ai.github.io/atlas-footnote-organiser/) · [Student style guide and worked examples](research/STYLES.md)
 
-Citation Atlas is a free, open-source writing tool for students. Enter a source once, check its details, then switch citation style without retyping it. The copy button puts formatted text and a plain-text version on the clipboard. Word processors that accept rich text can retain italics, small capitals and superscripts.
+Atlas Footnote Organiser is a free, open-source writing tool for students. Enter a source once, check its details, then switch citation style without retyping it. The copy button puts formatted text and a plain-text version on the clipboard. Word processors that accept rich text can retain italics, small capitals and superscripts.
 
 ## Use it in a paper
 
