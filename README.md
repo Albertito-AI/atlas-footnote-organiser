@@ -1,16 +1,18 @@
 # Atlas Footnote Organiser
 
-[Open the citation formatter](https://albertito-ai.github.io/atlas-footnote-organiser/) · [How to use it in your language](https://albertito-ai.github.io/atlas-footnote-organiser/#help)
+[Open the citation formatter](https://albertito-ai.github.io/atlas-footnote-organiser/) · [Try the interactive demo](https://albertito-ai.github.io/atlas-footnote-organiser/#demo) · [How to use it in your language](https://albertito-ai.github.io/atlas-footnote-organiser/#help)
 
 Atlas Footnote Organiser is a free, open-source writing tool for students. Enter a source once, check its details, then switch citation style without retyping it. The copy button puts formatted text and a plain-text version on the clipboard. Word processors that accept rich text can retain italics, small capitals and superscripts.
 
 ## Use it in a paper
 
-1. Paste one existing citation and choose **Read citation**, enter the details yourself, or look up a DOI. BibTeX, RIS and CSL-JSON records also work. Compare the extracted information with the publication. An incomplete reference can leave fields for you to fill in.
-2. Choose the style and edition specified by the assignment. In a book or journal record, **Source pages** gives the work's published range. **Pinpoint** identifies the particular page, paragraph or section supporting the sentence.
-3. For a full footnote, insert a footnote in your word processor, click **Copy citation**, then paste. For an author-date or author-page style, copy the in-text citation and its reference entry separately. For numeric styles, enter the source number assigned in your paper.
+1. Paste one complete citation in the box. BibTeX, RIS and CSL-JSON records also work.
+2. Open **Convert to** and choose the style and output you need, for example **OSCOLA 4 · Full footnote** or **APA 7 · Reference entry**. Select **Convert now**. The result appears immediately below the form.
+3. Choose **Copy citation** and paste the result into your paper. For a footnote, insert the note in your word processor first.
 
-Try the UK judgment example. Switching between the OSCOLA presets retains the report publication year and the pinpoint paragraph. Try the Baron article to see how the same page appears in APA, MLA and Chicago.
+**Source details** lets you check the extracted fields against the publication. **Citation options** contains the pinpoint, the citation language and, for numeric styles, the number assigned in your paper. **More source tools** contains manual entry, DOI lookup and worked examples. A pasted DOI can also be looked up directly with **Convert now**.
+
+The [interactive demo](https://albertito-ai.github.io/atlas-footnote-organiser/#demo) starts with a journal reference. Convert it, try a different output and copy the result. **Back to my citation** returns to the draft in the same tab.
 
 ## Guides for students, teachers and contributors
 
@@ -31,7 +33,7 @@ Oxford publishes the fifth edition of OSCOLA. The fifth-edition software preset 
 
 The editor has forms for journal articles, books, chapters, web pages, reports, cases and legislation. Primary legal sources need jurisdiction-specific fields. See the [legal coverage table](research/STYLES.md#entering-primary-law) for the combinations supported. A course or journal can also specify local variations.
 
-[Accuracy tests and corrections](https://albertito-ai.github.io/atlas-footnote-organiser/guides/validation.html) documents the published examples, the causes of errors found in version 1.0.0, the regression cases and the limits of the evidence. Run `npm ci` and `npm run verify` to reproduce the 668 automated tests. With LibreOffice Writer and `unzip` installed, `npm run test:writer` also checks case-name italics and raised page pinpoints in two native footnotes through a DOCX and ODT round trip.
+[Accuracy tests and corrections](https://albertito-ai.github.io/atlas-footnote-organiser/guides/validation.html) documents the published examples, the causes of errors found in version 1.0.0, the regression cases and the limits of the evidence. Run `npm ci` and `npm run verify` to run the automated tests. With LibreOffice Writer and `unzip` installed, `npm run test:writer` also checks case-name italics and raised page pinpoints in two native footnotes through a DOCX and ODT round trip.
 
 For APA, MLA, Chicago author-date and Leeds Harvard, **Using parentheses** provides a copyable form when the author already appears in the sentence. APA quotation years and locators have separate copy buttons. Supported Bluebook case notes also accept a short explanatory phrase supplied by the writer. [Worked examples](https://albertito-ai.github.io/atlas-footnote-organiser/guides/how-to.html#where-parentheses-belong)
 

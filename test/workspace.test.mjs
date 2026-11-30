@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {JSDOM} from 'jsdom';
 import {messages,languageNames} from '../docs/assets/i18n.mjs';
 import {helpText} from '../docs/assets/help-text.mjs';
-import {locales,examples} from '../docs/assets/catalog.mjs';
+import {locales,examples,styles} from '../docs/assets/catalog.mjs';
 import {safeFragment} from '../docs/assets/format.mjs';
 
 const read=path=>readFileSync(new URL('../docs/'+path,import.meta.url),'utf8');
@@ -27,47 +27,66 @@ async function waitFor(predicate) {
   assert.fail('Timed out waiting for the application. Preview: '+$('citation').textContent);
 }
 const ready=()=>waitFor(()=>!$('copy').disabled);
-const sample=$('raw').value;
-await ready();
-const start=$('citation').textContent;
+function convertTo(style,output='cite') {
+  change('target',style+':'+output);
+  $('convert').click();
+}
+function loadExample(key) {
+  change('sample',key);
+  $('convert').click();
+}
+const sample=examples.article.raw;
+let start;
+test('the first visit has an empty paste box and a single menu beside Convert now',async()=>{
+  assert.equal($('raw').value,'');assert.ok($('copy').disabled);assert.ok($('copy-row').hidden);
+  assert.equal($('source-tools').open,false);assert.equal($('citation-options').open,false);
+  assert.equal($('target').nextElementSibling,$('convert'));
+  const choices=[...$('target').options].map(option=>option.value);
+  assert.deepEqual(new Set(choices),new Set(styles.flatMap(style=>style.id==='bluebook-law-review'
+    ? [style.id+':cite'] : [style.id+':cite',style.id+':reference'])));
+  $('convert').click();assert.equal(document.activeElement,$('raw'));assert.equal($('source-status').textContent,messages.en.pasteFirst);
+  loadExample('article');await ready();start=$('citation').textContent;
+});
 for (const lang of Object.keys(languageNames)) test('interface '+lang+' retains both the source and citation',async ()=>{
   change('ui-lang',lang);await ready();
   assert.equal(document.documentElement.lang,lang);assert.equal(document.documentElement.dir,lang==='ar'?'rtl':'ltr');
   assert.equal(localStorage.getItem('atlas-footnote-organiser.ui'),lang);
+  assert.equal($('convert').textContent,messages[lang].convertNow);assert.equal($('demo-link').textContent,messages[lang].tryDemo);
   assert.equal($('help-steps').querySelector('h2').textContent,helpText[lang].stepTitles[0]);
   assert.equal($('raw').value,sample);assert.equal($('locale').value,'');assert.equal($('citation').textContent,start);
 });
 for (const lang of Object.keys(locales)) test('Arabic interface retains source while citation locale changes to '+lang,async ()=>{
-  change('ui-lang','ar');change('style','apa');change('locale',lang);await ready();
+  change('ui-lang','ar');convertTo('apa');change('locale',lang);await ready();
   assert.equal(document.documentElement.dir,'rtl');assert.equal($('raw').value,sample);
   assert.match($('citation').textContent,/Baron/);assert.match($('citation').textContent,/194/);assert.equal($('citation').dir,'auto');
 });
 test('paste, review, edit, change input type, switch outputs and clear through the form',async ()=>{
-  change('ui-lang','en');change('locale','');change('style','chicago-notes-bibliography');
+  change('ui-lang','en');change('locale','');convertTo('chicago-notes-bibliography');
   click('[data-mode="paste"]');change('raw','Mantel, Hilary. Wolf Hall. Picador, 2010.','input');
-  assert.ok($('copy').disabled);$('read').click();await ready();
+  assert.ok($('copy').disabled);$('convert').click();await ready();
+  assert.ok(!$('paste-panel').hidden);$('review-details').click();assert.ok(!$('manual-panel').hidden);
   assert.equal($('f-title').value,'Wolf Hall');assert.equal($('f-publisher').value,'Picador');
   change('f-title','The Edited Title','input');assert.ok($('copy').disabled);await ready();assert.match($('citation').textContent,/The Edited Title/);
-  click('[data-output="reference"]');await ready();assert.ok($('pin').disabled);
+  convertTo($('target').value.split(':')[0],'reference');await ready();assert.ok($('pin').disabled);
   change('source-type','webpage');await ready();assert.equal($('f-title').value,'The Edited Title');assert.ok($('f-URL'));
   $('clear').click();assert.ok($('copy').disabled);assert.equal(document.activeElement.id,'f-title');
 });
 test('invalid or multiple records retain the original text for review and cannot copy a stale note',async ()=>{
-  change('sample','us');await ready();click('[data-mode="paste"]');const text='[{"title":"A"},{"title":"B"}]';
-  change('raw',text,'input');$('read').click();assert.ok($('copy').disabled);assert.equal($('raw').value,text);
-  change('raw','ibid.','input');$('read').click();assert.ok($('copy').disabled);assert.equal($('f-title').value,'');
+  loadExample('us');await ready();click('[data-mode="paste"]');const text='[{"title":"A"},{"title":"B"}]';
+  change('raw',text,'input');$('convert').click();assert.ok($('copy').disabled);assert.equal($('raw').value,text);
+  change('raw','ibid.','input');$('convert').click();assert.ok($('copy').disabled);assert.ok($('source-tools').open);click('[data-mode="manual"]');assert.equal($('f-title').value,'');assert.equal($('original').textContent,'ibid.');
 });
 test('DOI success, cancellation and an obsolete response through the workspace',async ()=>{
   click('[data-mode="doi"]');change('doi-in','10.1000/study','input');
   remote=async ()=>new Response(JSON.stringify({type:'book',title:'Reviewed Book',DOI:'10.1000/study',publisher:'Study Press'}));
-  $('lookup').click();await ready();assert.equal($('f-title').value,'Reviewed Book');
+  $('convert').click();await ready();assert.equal($('f-title').value,'Reviewed Book');
   click('[data-mode="doi"]');let resolveLate;remote=async()=>new Promise(ok=>{resolveLate=ok;});
-  change('doi-in','10.1000/late','input');$('lookup').click();await waitFor(()=>!!resolveLate);
-  change('sample','book');await ready();resolveLate(new Response(JSON.stringify({type:'book',title:'Late result',DOI:'10.1000/late'})));
+  change('doi-in','10.1000/late','input');$('convert').click();await waitFor(()=>!!resolveLate);
+  loadExample('book');await ready();resolveLate(new Response(JSON.stringify({type:'book',title:'Late result',DOI:'10.1000/late'})));
   await new Promise(ok=>setTimeout(ok,30));assert.equal($('raw').value,examples.book.raw);assert.doesNotMatch($('citation').textContent,/Late result/);
 });
 test('copy has the rich, plain and selected-text paths',async ()=>{
-  change('sample','article');change('style','chicago-notes-bibliography');await ready();
+  loadExample('article');convertTo('chicago-notes-bibliography');await ready();
   let formats,plain;
   globalThis.ClipboardItem=class {constructor(data){this.formats=data;}};
   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{write:async ([item])=>{formats=item.formats;}}});
@@ -83,29 +102,91 @@ test('styled reference preserves its title and permitted inline formatting in th
   assert.equal(box.textContent,'Éthique & [2]260 Law');assert.equal(box.querySelector('span').style.fontVariant,'small-caps');
 });
 test('invalid paper number disables copy until a valid number is supplied',async ()=>{
-  change('style','ieee');change('paper-number','0','input');await waitFor(()=>$('citation').textContent===messages.en.invalidData);
+  convertTo('ieee');change('paper-number','0','input');await waitFor(()=>$('citation').textContent===messages.en.invalidData);
   assert.ok($('copy').disabled);change('paper-number','99999','input');await ready();assert.match($('citation').textContent,/99999/);
 });
-test.after(()=>dom.window.close());
 
 test('copy the MLA alternative and switch to APA’s two separate quotation fragments',async()=>{
-  change('ui-lang','en');change('sample','article');change('style','modern-language-association');await ready();
+  change('ui-lang','en');loadExample('article');convertTo('modern-language-association');await ready();
   assert.equal($('parentheses').hidden,false);assert.equal($('named-forms').querySelector('.parenthesis-value').textContent,'(194)');
   let plain;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{plain=text;}}});
   $('named-forms').querySelector('button').click();await waitFor(()=>plain==='(194)');assert.equal($('citation').textContent,'(Baron 194)');
-  change('style','apa');await ready();assert.deepEqual([...$('named-forms').querySelectorAll('.parenthesis-value')].map(n=>n.textContent),['(2013)','(p. 194)']);
-  click('[data-output="reference"]');await ready();assert.ok($('parentheses').hidden);
+  convertTo('apa');await ready();assert.deepEqual([...$('named-forms').querySelectorAll('.parenthesis-value')].map(n=>n.textContent),['(2013)','(p. 194)']);
+  convertTo($('target').value.split(':')[0],'reference');await ready();assert.ok($('parentheses').hidden);
 });
 test('a case explanation survives a style switch for the same citation and resets when the source changes',async()=>{
-  change('sample','us');change('style','bluebook-law-review');await ready();assert.equal($('explanation-form').hidden,false);
+  loadExample('us');convertTo('bluebook-law-review');await ready();assert.equal($('explanation-form').hidden,false);
   change('case-explanation','discussing equality','input');await ready();assert.match($('citation').textContent,/\(1954\) \(discussing equality\)\.$/);
   change('case-explanation','incomplete (','input');await waitFor(()=>$('citation').textContent.includes('short phrase'));assert.ok($('copy').disabled);assert.equal($('explanation-form').hidden,false);
-  change('case-explanation','discussing equality','input');await ready();change('style','apa');await ready();assert.ok($('parentheses').hidden);
-  change('style','bluebook-law-review');await ready();assert.match($('citation').textContent,/discussing equality/);
-  change('pin','494','input');await ready();assert.equal($('case-explanation').value,'');change('sample','article');await ready();assert.doesNotMatch($('citation').textContent,/discussing equality/);
+  change('case-explanation','discussing equality','input');await ready();convertTo('apa');await ready();assert.ok($('parentheses').hidden);
+  convertTo('bluebook-law-review');await ready();assert.match($('citation').textContent,/discussing equality/);
+  change('pin','494','input');await ready();assert.equal($('case-explanation').value,'');loadExample('article');await ready();assert.doesNotMatch($('citation').textContent,/discussing equality/);
 });
 test('Arabic recommendations retain right-to-left instructions and the source language selection',async()=>{
-  change('sample','article');change('style','apa');change('ui-lang','ar');change('locale','ar');await ready();
+  loadExample('article');convertTo('apa');change('ui-lang','ar');change('locale','ar');await ready();
   assert.equal(document.documentElement.dir,'rtl');assert.ok($('parentheses-heading').textContent.match(/[\u0600-\u06ff]/u));assert.ok($('named-forms').textContent.includes('ص 194'));
-  change('style','ieee');await ready();assert.ok($('parentheses').hidden);
+  convertTo('ieee');await ready();assert.ok($('parentheses').hidden);
 });
+
+test('pasting one source converts directly to the requested output and preserves manual corrections',async()=>{
+  change('ui-lang','en');change('locale','');
+  click('[data-mode="paste"]');
+  change('raw','Mantel, Hilary. Wolf Hall. Picador, 2010.','input');
+  change('target','apa:reference');
+  assert.equal($('citation').textContent,messages.en.empty);assert.ok($('copy').disabled);
+  $('convert').click();await ready();
+  assert.equal($('target').value,'apa:reference');
+  assert.equal($('citation').textContent.trim(),'Mantel, H. (2010). Wolf Hall. Picador.');
+  assert.ok($('citation').querySelector('i'));assert.equal(document.activeElement,$('result-title'));
+  change('target','apa:cite');assert.ok($('copy').disabled);assert.ok($('copy-row').hidden);
+  $('convert').click();await ready();assert.equal($('citation').textContent,'(Mantel, 2010)');
+  $('review-details').click();change('f-title','Reviewed title','input');
+  click('[data-mode="paste"]');convertTo('apa','reference');await ready();
+  assert.match($('citation').textContent,/Reviewed title/);
+});
+test('a legal conversion retains the paragraph and reports an unsupported output without substituting a footnote',async()=>{
+  change('raw',examples.uk.raw,'input');convertTo('oscola');await ready();
+  assert.equal($('pin').value,'120');assert.equal($('label').value,'paragraph');
+  assert.equal($('citation').textContent,'Patel v Mirza [2016] UKSC 42, [2017] AC 467 [120].');
+  convertTo('oscola','reference');
+  await waitFor(()=>$('citation').textContent===messages.en.manualLegal);
+  assert.equal($('target').value,'oscola:reference');assert.ok($('copy').disabled);
+});
+test('the shared demo parses a sample, guides copying and returns the pending personal draft intact',async()=>{
+  const draft='Ostrom, Elinor. Governing the Commons. Cambridge University Press, 1990.';
+  change('raw',draft,'input');change('target','oscola:reference');
+  $('citation-options').open=true;
+  location.hash='demo';await waitFor(()=>!$('leave-demo').hidden);
+  assert.equal($('raw').value,examples.article.raw);assert.ok($('copy').disabled);
+  convertTo('apa');await ready();assert.equal($('citation').textContent,'(Baron, 2013)');
+  assert.equal($('demo-tip').textContent,messages.en.demoReady);
+  let pasted;
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{pasted=text;}}});
+  $('copy').click();await waitFor(()=>$('demo-tip').textContent===messages.en.demoCopied);
+  assert.equal(pasted,'(Baron, 2013)');
+  location.hash='workspace';await waitFor(()=>!$('demo-link').hidden);
+  assert.equal($('raw').value,draft);assert.equal($('target').value,'oscola:reference');
+  assert.ok($('copy').disabled);assert.ok($('citation-options').open);assert.ok($('demo-tip').hidden);
+});
+test('a bare DOI uses one explicit conversion and an obsolete response cannot replace newer pasted input',async()=>{
+  let calls=0,finish;
+  remote=async()=>{calls++;return new Promise(resolve=>{finish=resolve;});};
+  change('raw','10.1000/old','input');
+  assert.equal(calls,0);assert.equal($('raw-doi-hint').hidden,false);
+  change('target','apa:reference');$('convert').click();await waitFor(()=>!!finish);
+  change('raw',examples.article.raw,'input');$('convert').click();await ready();
+  finish(new Response(JSON.stringify({type:'book',title:'Obsolete book',DOI:'10.1000/old'})));
+  await new Promise(resolve=>setTimeout(resolve,30));assert.match($('citation').textContent,/Redefining reading/i);
+  remote=async()=>new Response(JSON.stringify({type:'book',title:'Located source',DOI:'10.1000/new',publisher:'Study Press'}));
+  change('raw','https://doi.org/10.1000/new','input');$('convert').click();await ready();
+  assert.equal($('target').value,'apa:reference');assert.match($('citation').textContent,/Located source/);
+  assert.equal($('raw').value,'https://doi.org/10.1000/new');
+});
+test('switching from an unfinished DOI back to an edited paste never copies an earlier record',async()=>{
+  click('[data-mode="paste"]');change('raw',examples.book.raw,'input');convertTo('apa','reference');await ready();
+  change('raw','ibid.','input');click('[data-mode="doi"]');change('doi-in','10.1000/unfinished','input');
+  click('[data-mode="paste"]');$('convert').click();
+  assert.equal($('raw').value,'ibid.');assert.equal($('source-status').textContent,messages.en.fixPaste);
+  assert.ok($('copy').disabled);assert.doesNotMatch($('citation').textContent,/Ostrom/);
+});
+test.after(()=>dom.window.close());
