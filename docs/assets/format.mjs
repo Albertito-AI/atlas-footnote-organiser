@@ -1,4 +1,6 @@
 import { CSL } from './vendor/engine.mjs';
+import {invalidDate,sourceJurisdiction as jurisdiction} from './records.mjs';
+export {jurisdiction};
 
 export function escapeText(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
@@ -10,18 +12,36 @@ function markerNumber(html, number) {
   // Only the label at the start of the cluster or bibliography row is renumbered.
   return html.replace(/^((?:\s|<[^>]+>|[[\(])*)1\b/u, (_, prefix) => prefix + number);
 }
-export function jurisdiction(item) {
-  const v = (item.atlas?.jurisdiction ?? item.jurisdiction ?? '').toLowerCase().split(/[:;]/)[0];
-  return ({gb:'uk', uk:'uk', us:'us', au:'au'})[v] || '';
-}
 function para(value) {
-  return String(value).replace(/\[(\w+)\]/g,'$1').split(/(\s*[,–-]\s*)/).map((part,index)=>{
-    if (index % 2) return part.includes(',') ? ', ' : '–';
-    return '[' + escapeText(part.trim()) + ']';
-  }).join('');
+  const bare=String(value).replace(/\[(\d+[a-z]?)\]/giu,'$1');
+  if (!/^\d+[a-z]?(?:\s*(?:,|[-–])\s*\d+[a-z]?)*$/iu.test(bare)) return '';
+  return bare.replace(/\s*[-–]\s*/gu,'–').replace(/\s*,\s*/gu,', ').replace(/\d+[a-z]?/giu,n=>'['+n+']');
 }
 function modelReport(item) {
   return [item.volume,item['container-title'],item.page].filter(Boolean).join(' ');
+}
+function sectionParts(input, country) {
+  const raw=String(input).trim();
+  const prefix=/^(§§?|ss?\.?|sections?)\s*(?=\d)/iu.exec(raw);
+  const value=prefix ? raw.slice(prefix[0].length) : raw;
+  const sections=value.split(/,\s*(?:and\s+)?|\s+(?:and|to)\s+/iu);
+  const id=/^\d+[a-z\d]*(?:[–-]\d+[a-z\d]*)*(?:\([a-z\d]+\))*(?:\s*[-–]\s*(?:\([a-z\d]+\))+)?$/iu;
+  const span=/^\d+[a-z\d-]*(?:\([a-z\d]+\))*\s*[-–]\s*\d+[a-z\d-]*(?:\([a-z\d]+\))*$/iu;
+  if (sections.some(part=>!id.test(part.trim()) && !span.test(part.trim()))) return null;
+  const statedPlural=/^(?:§§|ss\.?|sections)$/iu.test(prefix?.[1] || '');
+  const bare=value.replace(/\s+/gu,'');
+  const distinct = country==='us'
+    ? /^\d+[–-]\d+$/u.test(bare) || /^\d+[a-z\d-]*(?:\([a-z\d]+\))+[–-]\d/iu.test(bare) || /^\d+[a-z\d-]*–\d+[a-z\d]*-/iu.test(bare)
+    : country==='au' ? /–|\s-\s/u.test(value) : /[–-]\s*\d/u.test(value);
+  const multiple=sections.length>1 || statedPlural || (!prefix && distinct);
+  return {value,multiple};
+}
+function bluebookPages(value) {
+  return String(value).replace(/(\d+)[–-](\d+)/gu,(_,from,to)=>{
+    let cut=0;
+    if (from.length===to.length) while(cut<to.length-2 && from[cut]===to[cut]) cut++;
+    return from+'–'+to.slice(cut);
+  });
 }
 function nativeLegal(item, style, locator, label, output) {
   if (!['legal_case','legislation'].includes(item.type)) return null;
@@ -46,20 +66,24 @@ function nativeLegal(item, style, locator, label, output) {
   if (item.type==='legislation') {
     if (country==='uk' && oscola || country==='au' && (aglc || oscola)) {
       if (!date && !/\b\d{4}\b/.test(title)) return unsupported;
-      const act = date && !title.includes(String(date)) ? title + ' ' + date : title;
+      const act = date && !/\b\d{4}\b/u.test(title) ? title + ' ' + date : title;
       const region = item.atlas?.region;
       if (country==='au' && !region) return unsupported;
       const regionText = region ? ' ('+escapeText(region)+')' : '';
       if (locator && label!=='section') return unsupported;
-      const multiple = /[,–-]/.test(locator);
-      const pin = locator ? (aglc ? ' ' : ', ') + (multiple ? 'ss ' : 's ') + loc : '';
-      return {html:finishNote((aglc ? '<i>'+act+'</i>' : act) + regionText + pin)};
+      const sections=locator && sectionParts(locator,country);
+      if (locator && !sections) return unsupported;
+      const australian=country==='au';
+      const pin = locator ? (australian ? ' ' : ', ') + (sections.multiple ? 'ss ' : 's ') + escapeText(sections.value) : '';
+      return {html:finishNote((australian ? '<i>'+act+'</i>' : act) + regionText + pin)};
     }
     if (bluebook && country==='us' && /^U\.?\s*S\.?\s*C\.?$/i.test(item['container-title'] || '') && item.volume && item.number) {
       if (locator && label!=='section') return unsupported;
-      const section = item.number + (locator && /^\(/.test(locator) ? locator : '');
-      if (locator && !locator.startsWith('(') && locator!==item.number) return unsupported;
-      return {html:finishNote(escapeText(item.volume)+' U.S.C. § '+escapeText(section)+(date ? ' ('+date+')' : ''))};
+      const section=sectionParts(item.number,'us');
+      if (!section) return unsupported;
+      const sub=locator && locator!==item.number && locator!==section.value ? locator : '';
+      if (sub && (section.multiple || !/^(?:\([\da-zA-Z]+\))+$/u.test(sub))) return unsupported;
+      return {html:finishNote(escapeText(item.volume)+' U.S.C. '+(section.multiple?'§§ ':'§ ')+escapeText(section.value+sub)+(date ? ' ('+date+')' : ''))};
     }
     return unsupported;
   }
@@ -70,8 +94,8 @@ function nativeLegal(item, style, locator, label, output) {
     const usReports = /^U\.?\s*S\.?$/.test(reporter);
     if (!usReports && !court) return unsupported;
     const courtName = usReports ? '' : (oscola ? court.replaceAll('.','') : court) + ' ';
-    const report = modelReport(item);
-    const pinpoint = locator ? ', '+loc : '';
+    const report = [item.volume,usReports?'U.S.':reporter,item.page].join(' ');
+    const pinpoint = locator ? ', '+(bluebook?escapeText(bluebookPages(locator)):loc) : '';
     if (bluebook) return {html:finishNote(title+', '+escapeText(report)+pinpoint+' ('+escapeText(courtName)+date+')')};
     return {html:finishNote('<i>'+title.replaceAll('.','')+'</i> '+escapeText(report.replaceAll('.',''))+pinpoint+' ('+escapeText(courtName)+date+')')};
   }
@@ -79,25 +103,47 @@ function nativeLegal(item, style, locator, label, output) {
     const neutral = item.atlas?.neutral || '';
     const report = item.atlas?.fullReport ?? (item.volume && reporter && item.page ? modelReport(item) : '');
     if (!neutral && !report) return unsupported;
-    if (!neutral && country==='uk' && !court && !/\([^()]+\)\s*$/.test(report)) return unsupported;
+    const embeddedCourt=/\(([^()]+)\)\s*$/u.exec(report)?.[1];
+    const ukCourt=/^(?:HL|SC|UKSC|PC|JCPC|CA|HC|KB|QB|KBD|QBD|Ch(?: D)?|Fam|DC|UKHL|EWCA (?:Civ|Crim))$/u;
+    if (country==='uk' && (embeddedCourt && !ukCourt.test(embeddedCourt) || !neutral && !embeddedCourt && !ukCourt.test(court))) return unsupported;
     if (locator && !['page','paragraph'].includes(label)) return unsupported;
-    if (aglc && locator && ((report && label!=='page') || (!report && label!=='paragraph'))) return unsupported;
-    let ref = (aglc ? report || neutral : [neutral,report].filter(Boolean).join(', '));
-    if (!neutral && oscola && court && !/\([^()]+\)\s*$/.test(ref)) ref += ' ('+court+')';
-    const pin = !locator ? '' : (aglc ? ', ' : ' ') + (label==='paragraph' ? para(locator) : loc);
-    return {html:finishNote('<i>'+title+'</i> '+escapeText(ref)+pin)};
+    const australian=country==='au';
+    if (australian && locator && ((report && label!=='page') || (!report && label!=='paragraph'))) return unsupported;
+    if (country==='uk' && !report && locator && label==='page') return unsupported;
+    let ref = australian ? report || neutral : [neutral,report].filter(Boolean).join(', ');
+    if (!neutral && !australian && court && !embeddedCourt) ref += ' ('+court+')';
+    const pinpoint=label==='paragraph' ? para(locator) : loc;
+    if (locator && !pinpoint) return unsupported;
+    const pin = !locator ? '' : (australian ? ', ' : ' ') + pinpoint;
+    const caption=australian ? title.replace(/^(?:The Queen|The King) v\b/u,'R v') : title;
+    return {html:finishNote('<i>'+caption+'</i> '+escapeText(ref)+pin)};
   }
   return unsupported;
 }
 
 export function renderCitation({style, xml, locales, item, locale='', output='cite', locator='', label='page', paperNumber=1}) {
   if (!item?.title?.trim()) return {message:'noSource'};
+  if (invalidDate(item)) return {message:'invalidData'};
   if (style.mode==='numeric' && (!Number.isSafeInteger(Number(paperNumber)) || Number(paperNumber)<1 || Number(paperNumber)>99999)) return {message:'invalidData'};
   const legal = nativeLegal(item,style,locator,label,output);
   if (legal) return legal;
   if (output==='reference' && style.id==='bluebook-law-review') return {message:'noBib'};
   const record = {...structuredClone(item), id:'source'};
-  if (style.id==='apa' && item.atlas?.sentenceTitle?.trim()) record.title=item.atlas.sentenceTitle.trim();
+  if (style.id==='apa') {
+    if (item.atlas?.sentenceTitle?.trim()) record.title=item.atlas.sentenceTitle.trim();
+    if (record.type==='webpage' && record.author?.length===1 && record.author[0].literal &&
+        record.author[0].literal.normalize('NFC')===record['container-title']?.normalize('NFC')) delete record['container-title'];
+  }
+  if (style.id.startsWith('chicago-')) {
+    if (label==='page') locator=locator.replace(/(?<=\d)–(?=\d)/gu,'-');
+    if (record.page) record.page=record.page.replace(/(?<=\d)–(?=\d)/gu,'-');
+  }
+  if (style.id==='harvard-university-of-leeds') {
+    if (label==='page' && /^[ivxlcdm]+(?:\s*[-–,]\s*[ivxlcdm]+)*$/iu.test(locator.trim()))
+      xml=xml.replace('<text macro="locator-with-label"/>','<text variable="locator"/>');
+    if (record.type==='chapter') xml=xml.replace(/<names variable="editor" delimiter=", " suffix="\.">[\s\S]*?<\/names>/u,
+      group=>group.replace('initialize-with=". "','initialize-with="."').replace('prefix=", "','prefix=" "'));
+  }
   delete record.atlas;
   const baseMap = Object.fromEntries(Object.keys(locales).map(tag=>[tag.split('-')[0],tag]));
   const exact = t=> locales[t] || locales[t==='en' ? 'en-US' : t==='zh' ? 'zh-CN' : baseMap[t?.split('-')[0]]];
@@ -123,6 +169,9 @@ export function renderCitation({style, xml, locales, item, locale='', output='ci
   }
   if (!html || /\[NO_PRINTED_FORM\]|CSL STYLE ERROR/i.test(html)) return {message:'formatError'};
   if (style.mode==='numeric') html = markerNumber(html, String(paperNumber));
+  // GB/T 7714—2025 §9.2.1.3 places a cited page outside the brackets on the same superscript line.
+  if (style.id==='china-national-standard-gb-t-7714-2025-numeric' && output==='cite' && label==='page' && locator.trim())
+    html=html.replace('</sup>',()=>escapeText(locator.trim())+'</sup>');
   return {html};
 }
 

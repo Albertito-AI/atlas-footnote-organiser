@@ -64,3 +64,7 @@ The court decided the case in 2016. The law report appeared in the 2017 volume a
 You quote Baron on page 194. Your reference list gives the article’s pages as 193–200. A classmate changes **Source pages** to 194 before generating the reference. Which field should they change?
 
 **Answer.** Restore `193–200` to **Source pages**. Put `194` in **Pinpoint**, with **Locator type** set to **Page**. The reference list identifies the entire article. The citation beside the quotation identifies the passage. [Compare styles and worked examples](STYLES.md)
+
+## Checking an unexpected result
+
+The [accuracy report](VALIDATION.md) shows which outputs were checked against published examples, how to reproduce a discrepancy and which cases need human review. For a year span, enter `2008/2012`. A structured approximate date can appear as `c. 2008/2012 [season 2]`; editing either endpoint preserves the other details.

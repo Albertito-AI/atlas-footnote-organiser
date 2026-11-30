@@ -53,7 +53,7 @@ The following comparison holds the author, work, year and selected page constant
 | MLA 9 | (Baron 194) |
 | IEEE | [7, p. 194] |
 | Vancouver, NLM citation-sequence | (7) |
-| GB/T 7714–2025, numeric | <sup>[7]</sup> |
+| GB/T 7714–2025, numeric | <sup>[7]194</sup> |
 
 Run `node scripts/reproduce-paper.mjs` from the repository root with Node.js 20 or later. The command uses the bundled processor, styles and locale data. It checks the six rows above, the three first notes in section 3 and the Australian bibliography entry. It also checks that an isolated *ibid* and a bare, jurisdictionally ambiguous Act citation return no inferred record. A mismatch in any expected output stops execution. The wider `npm test` suite covers additional inputs, field edits, lookup failure and source-number handling. [Reproduction script](../scripts/reproduce-paper.mjs) · [Regression tests](../test/formatter.test.mjs) · [Parser tests](../test/parse-text.test.mjs)
 
@@ -64,6 +64,8 @@ The cases were chosen to expose particular errors. They constitute neither a rep
 A tutor can give students one source and a sentence relying on it, then ask them to produce both a first note and a reference-list entry. Ask each student to explain what happened to the passage locator, the article’s opening page and the journal title. Repeat the exercise with the decision year and report year in *Patel*. The student has to explain which piece of information performs which function. A comparison of answers can reveal whether an incorrect output came from a source-selection error, a transcription error or a style choice.
 
 A useful evaluation would give learners previously unseen sources and assess their unaided ability to identify them, choose the correct pinpoint and recognise information they must verify. A separate test would compare outputs with independently annotated examples from the relevant jurisdictions and languages. This paper reports the software checks above. It makes no claim about measured effects on student learning. The practical handbook gives readers an immediate exercise, while the technical reference explains the decisions a contributor would need to revisit to extend coverage. [Student handbook](HOW_TO.md) · [Logic and function reference](LOGIC.md)
+
+The follow-up [accuracy study](VALIDATION.md) reports 634 automated trials and identifies which examples required corrections in release 1.0.1.
 
 ## Availability
 

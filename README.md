@@ -31,6 +31,8 @@ Oxford publishes the fifth edition of OSCOLA. The fifth-edition software preset 
 
 The editor has forms for journal articles, books, chapters, web pages, reports, cases and legislation. Primary legal sources need jurisdiction-specific fields. See the [legal coverage table](research/STYLES.md#entering-primary-law) for the combinations supported. A course or journal can also specify local variations.
 
+[Accuracy tests and corrections](https://albertito-ai.github.io/atlas-footnote-organiser/guides/validation.html) documents the published examples, the causes of errors found in version 1.0.0, the regression cases and the limits of the evidence. Run `npm ci` and `npm run verify` to reproduce the results.
+
 ## Languages and privacy
 
 The interface is available in English, Simplified Chinese, Traditional Chinese, Thai, Spanish, French, Indonesian, Arabic and Portuguese. Thirteen citation locales control generated terms and date forms where the selected style permits. Source titles and names retain their original script. Arabic has a right-to-left interface. For a personal name enter one author per line as `Family, Given`. Enclose an organisation or an undivided personal name in braces, such as `{World Health Organization}`.
@@ -47,7 +49,7 @@ npm run paper:check
 node scripts/verify-assets.mjs
 ```
 
-To regenerate the bundled JavaScript dependencies, run `npm ci` followed by `npm run build`. The lockfile pins the package versions. GitHub Pages serves the contents of `docs/` from the main branch.
+To regenerate the bundled JavaScript dependencies, run `npm ci` followed by `npm run build`. The lockfile pins the package versions. GitHub Pages receives the `docs/` artifact from the verification workflow after the tests and the reproducible bundle check pass on `main`.
 
 The guides are written in Markdown in [research](research/). Regenerate their public HTML with `python3 scripts/build-guides.py` and Pandoc 3 installed. To regenerate the tagged white paper PDF as well, install WeasyPrint 66.0 in a Python environment and use that environment to run `python scripts/build-guides.py --pdf`. These tools are only needed when rebuilding the documentation.
 

@@ -31,7 +31,7 @@ test('note entry does not contain its own note number and preserves italics',()=
   assert.match(output,/\b194,/); assert.doesNotMatch(output,/193–200/);
 });
 test('numeric marker and reference agree on the paper number and keep the locator separate',()=>{
-  for (const [id,expected] of [['ieee','[17, p. 194]'],['nlm-citation-sequence','(17)'],['china-national-standard-gb-t-7714-2025-numeric','<sup>[17]</sup>']]) {
+  for (const [id,expected] of [['ieee','[17, p. 194]'],['nlm-citation-sequence','(17)'],['china-national-standard-gb-t-7714-2025-numeric','<sup>[17]194</sup>']]) {
     assert.equal(render(id,examples.article,{paperNumber:17}).html,expected);
     assert.match(render(id,examples.article,{paperNumber:17,output:'reference'}).html,/csl-left-margin">\[?17[.\]]/u);
   }
