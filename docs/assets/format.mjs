@@ -1,5 +1,6 @@
 import { CSL } from './vendor/engine.mjs';
 import {invalidDate,sourceJurisdiction as jurisdiction} from './records.mjs';
+import {validSingaporeCaseId} from './parse-text.mjs';
 import {parenthesisMode,explanatoryPhrase,namedRecommendation} from './parentheses.mjs';
 export {jurisdiction};
 
@@ -94,6 +95,14 @@ function nativeLegal(item, style, locator, label, output) {
   }
   const reporter = item['container-title'];
   const court = item.atlas?.court || item.authority || '';
+  if (country === 'sg' && oscola) {
+    const report = item.atlas?.fullReport, neutral = item.atlas?.neutral;
+    if ((!report && !neutral) || (report && !validSingaporeCaseId(report, true)) || (neutral && !validSingaporeCaseId(neutral, false))) return unsupported;
+    const pinpoint = label === 'paragraph' && para(locator);
+    if (locator && !pinpoint) return unsupported;
+    const caption = title.replace(/\bv\.(?=\s)/gu, 'v');
+    return {html:finishNote('<i>'+caption+'</i> '+escapeText(report || neutral)+(locator ? ', at '+pinpoint : ''))};
+  }
   if (country === 'us' && (bluebook || oscola)) {
     if (!item.volume || !reporter || !item.page || !date || (locator && label!=='page')) return unsupported;
     const usReports = /^U\.?\s*S\.?$/.test(reporter);
@@ -152,6 +161,12 @@ export function renderCitation({style, xml, locales, item, locale='', output='ci
     if (record.page) record.page=record.page.replace(/(?<=\d)–(?=\d)/gu,'-');
   }
   if (style.id==='harvard-university-of-leeds') {
+    if (record.type==='article-journal' && record.number && !record.page) {
+      const articleLabel = !locale || /^en\b/u.test(locale)
+        ? '<text variable="number" prefix="article no: " suffix=" [no pagination]"/>'
+        : '<group delimiter=" "><text term="article-locator"/><text variable="number"/></group>';
+      xml=xml.replaceAll('<text macro="page"/>',articleLabel);
+    }
     if (label==='page' && /^[ivxlcdm]+(?:\s*[-–,]\s*[ivxlcdm]+)*$/iu.test(locator.trim()))
       xml=xml.replace('<text macro="locator-with-label"/>','<text variable="locator"/>');
     if (record.type==='chapter') xml=xml.replace(/<names variable="editor" delimiter=", " suffix="\.">[\s\S]*?<\/names>/u,

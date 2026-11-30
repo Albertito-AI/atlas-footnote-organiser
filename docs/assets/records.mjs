@@ -1,5 +1,5 @@
 import { Cite } from './vendor/engine.mjs';
-import { parseText, unwrapCitationLinks } from './parse-text.mjs';
+import { parseText, unwrapCitationLinks, multipleReferences, doiFromUrl } from './parse-text.mjs';
 
 const textFields = ['title','title-short','container-title','container-title-short','publisher','publisher-place','volume','issue','page','edition','DOI','URL','language','number','authority','collection-title','collection-number','genre','event-title','ISBN','ISSN','jurisdiction','section','version','medium','original-title','archive','archive_location','note'];
 const nameFields = ['author','editor','translator','container-author','collection-editor','original-author','director','recipient'];
@@ -10,7 +10,7 @@ const string = v => (typeof v === 'string' || typeof v === 'number') ? String(v)
 export const blank = (type = 'article-journal') => ({type, title:''});
 export function sourceJurisdiction(item) {
   const value=string(item.atlas?.jurisdiction ?? item.jurisdiction).toLowerCase().split(/[:;]/u)[0];
-  return ({gb:'uk',uk:'uk',us:'us',au:'au'})[value] || '';
+  return ({gb:'uk',uk:'uk',us:'us',au:'au',sg:'sg'})[value] || '';
 }
 function validParts(p) {
   if (!Array.isArray(p) || !p.length || p.length>3 || !p.every(n=>/^-?\d{1,5}$/u.test(String(n)))) return false;
@@ -64,6 +64,7 @@ export function normalise(record) {
     const source = Array.isArray(record[key]) ? record[key].join(', ') : record[key];
     if (string(source)) item[key] = string(source);
   }
+  if (item.type === 'article-journal' && !item.number && string(record['article-number'])) item.number = string(record['article-number']);
   for (const key of nameFields) {
     if (!Array.isArray(record[key])) continue;
     const allowed = ['family','given','literal','suffix','non-dropping-particle','dropping-particle'];
@@ -110,6 +111,7 @@ function parseBib(raw) {
   const entries=new Cite(raw,{forceType:'@bibtex/text',target:'@bibtex/entries+list'}).data;
   if (entries.length!==1) throw new Error('singleOnly');
   const [record]=new Cite(entries,{forceType:'@bibtex/entries+list'}).data;
+  if (record.type === 'article-journal' && entries[0].properties.eid) record.number = entries[0].properties.eid;
   for (const key of nameFields) {
     const value=entries[0].properties[key];
     if (!value || !record[key]) continue;
@@ -148,12 +150,17 @@ export function parseInput(raw) {
     return {item:normalise(records[0])};
   }
   const result = parseText(s);
-  if (!result) return null;
+  if (!result) {
+    if (s.length <= 12000 && multipleReferences(s)) throw new Error('singleOnly');
+    return null;
+  }
   return {...result, item:normalise(result.item)};
 }
 export function cleanDoi(input) {
   const raw=String(input).trim();
-  const value=(raw.startsWith('[') ? unwrapCitationLinks(raw) : raw).replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i,'');
+  const unwrapped=raw.startsWith('[') ? unwrapCitationLinks(raw) : raw;
+  if (/^https?:/iu.test(unwrapped)) return doiFromUrl(unwrapped);
+  const value=unwrapped.replace(/^doi:\s*/i,'');
   return /^10\.\d{4,9}\/[^\s<>"]+$/i.test(value) ? value : '';
 }
 // Registries sometimes return their deposit type in a negotiated CSL response.
@@ -233,7 +240,7 @@ export function coreFields(item) {
     legislation:['title','atlas.jurisdiction','issued','volume','container-title','number','atlas.region']
   };
   const home = sourceJurisdiction(item);
-  if (item.type==='legal_case' && ['uk','gb','au'].includes(home)) return ['title','atlas.jurisdiction','issued','atlas.neutral','atlas.fullReport','authority'];
+  if (item.type==='legal_case' && ['uk','gb','au','sg'].includes(home)) return ['title','atlas.jurisdiction','issued','atlas.neutral','atlas.fullReport','authority'];
   if (item.type==='legal_case' && home==='us') return ['title','atlas.jurisdiction','issued','volume','container-title','page','authority'];
   if (item.type==='legislation' && ['uk','gb','au'].includes(home)) return ['title','atlas.jurisdiction','issued',...(home==='au'?['atlas.region']:[])];
   return map[item.type] || ['title','author','container-title','issued','publisher'];
@@ -241,6 +248,7 @@ export function coreFields(item) {
 export function optionalFields(item) {
   const legal = ['legal_case','legislation'].includes(item.type);
   const fields = legal ? ['URL','language'] : ['atlas.sentenceTitle','editor','edition','publisher-place','container-title-short','DOI','URL','accessed','language'];
+  if (item.type==='article-journal') fields.unshift('number');
   return fields.filter(x=>!coreFields(item).includes(x));
 }
 export function missingFields(item) {

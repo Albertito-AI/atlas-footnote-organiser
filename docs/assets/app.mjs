@@ -3,6 +3,7 @@ import { languageNames, messages } from './i18n.mjs';
 import { helpText } from './help-text.mjs';
 import { blank, coreFields, optionalFields, fieldValue, setField, missingFields, parseInput, cleanDoi, lookupDoi } from './records.mjs';
 import { safeFragment } from './format.mjs';
+import { trailingCitationDoi } from './parse-text.mjs';
 import { formatAsync } from './render-client.mjs';
 import {parenthesisMode,parenthesisAuthority} from './parentheses.mjs';
 import {parenthesisText} from './parenthesis-text.mjs';
@@ -32,6 +33,7 @@ const fieldLabel = (key,item) => {
     if (key==='volume') return t('reportVolume');
   }
   if (item.type==='legislation' && key==='title') return t('statuteName');
+  if (item.type==='article-journal' && key==='number') return t('articleNumber');
   if (['legal_case','legislation'].includes(item.type) && key==='container-title') return t('reporter');
   return t(fieldKeys[key] || key);
 };
@@ -69,7 +71,11 @@ function options(select, pairs, selected) {
 }
 function sourceStatus(key='') {
   state.sourceStatus=key;
-  $('source-status').textContent=key ? t(key) : ''; $('source-status').hidden=!key;
+  const doi = state.mode==='paste' && state.dirtyPaste && ['fixPaste','lookupFail'].includes(key) ? trailingCitationDoi(state.raw) : '';
+  const recovery=$('recover-doi');
+  recovery.hidden=!doi;recovery.dataset.doi=doi;
+  recovery.textContent=doi ? t('lookup')+' · '+doi : '';
+  $('source-status').textContent=key ? t(doi && key==='fixPaste' ? 'doiHelp' : key) : ''; $('source-status').hidden=!key;
 }
 function sourceTypeOptions() {
   const types=Object.entries(kinds).map(([k,v])=>[k,t(v)]);
@@ -85,6 +91,7 @@ function makeField(key, item) {
   if (key==='atlas.jurisdiction') {
     input=document.createElement('select');
     const known=[['','countryOther'],['uk','countryUK'],['us','countryUS'],['au','countryAU']];
+    if (item.type==='legal_case') known.push(['sg','countrySG']);
     options(input,known.map(([v,k])=>[v,t(k)]),fieldValue(item,key));
   } else {
     input=document.createElement(person ? 'textarea':'input'); input.dir='auto';
@@ -92,8 +99,8 @@ function makeField(key, item) {
     else { input.type='text'; input.maxLength=6000; }
     if (['issued','accessed'].includes(key)) input.placeholder=key==='issued' ? 'YYYY · YYYY-MM-DD':'YYYY-MM-DD';
     if (key==='language') input.placeholder='en · 中文 · ไทย';
-    if (key==='atlas.fullReport') input.placeholder=item.atlas?.jurisdiction==='au'?'(2008) 237 CLR 1':'[2017] AC 467';
-    if (key==='atlas.neutral') input.placeholder=item.atlas?.jurisdiction==='au'?'[2008] HCA 39':'[2016] UKSC 42';
+    if (key==='atlas.fullReport') input.placeholder=({au:'(2008) 237 CLR 1',sg:'[2020] 1 SLR 486'})[item.atlas?.jurisdiction] || '[2017] AC 467';
+    if (key==='atlas.neutral') input.placeholder=({au:'[2008] HCA 39',sg:'[2020] SGCA 2'})[item.atlas?.jurisdiction] || '[2016] UKSC 42';
     input.value=fieldValue(item,key);
   }
   input.id='f-'+key; input.dataset.field=key;
@@ -156,6 +163,12 @@ function renderControls() {
   const h=style.mode==='numeric'?'numHelp':style.mode==='note'?'noteHelp':'textHelp';
   $('placement').textContent=t(state.output==='reference' && style.mode==='note' ? 'styleChange' : h);
   const tips=[];
+  if (state.item.type==='article-journal' && state.item.number &&
+      (state.output==='reference' || style.mode==='note') &&
+      (style.id.startsWith('oscola') || ['australian-guide-to-legal-citation','bluebook-law-review'].includes(style.id))) {
+    tips.push(t('checkArticleNumber')+' '+state.item.number);
+  }
+  if (state.item.atlas?.jurisdiction === 'sg' && state.item.atlas.neutral && !state.item.atlas.fullReport) tips.push(t('singaporeReport'));
   if (/^\s*(?:withdrawn\s*:|\[withdrawn\])/iu.test(state.item.title)) tips.push(t('withdrawnSource'));
   if (state.locator && state.output==='cite' && (style.id==='nlm-citation-sequence' || style.id==='china-national-standard-gb-t-7714-2025-numeric' && state.label!=='page')) tips.push(t('pinIgnored'));
   if (style.id==='apa' && state.output==='reference' && !legal && !state.item.atlas?.sentenceTitle &&
@@ -333,7 +346,7 @@ $('doi-in').addEventListener('keydown',e=>{if(e.key==='Enter') $('convert').clic
 function explicitLocator() {
   return state.locatorEdited ? {locator:state.locator,label:state.label} : {};
 }
-async function convertDoi(value) {
+async function convertDoi(value, original=value) {
   const ctl=new AbortController();activeLookup=ctl;state.lookupBusy=true;
   $('convert').disabled=true;$('convert').textContent=t('fetching');sourceStatus('');schedule(0);
   const timeout=setTimeout(()=>ctl.abort(),20000);
@@ -341,12 +354,16 @@ async function convertDoi(value) {
     const item=await lookupDoi(value,ctl.signal);
     if (activeLookup===ctl) {
       state.lookupBusy=false;
-      loadItem(item,value,{mode:state.mode,doiInput:value,...explicitLocator(),message:'received',converted:true});
+      loadItem(item,original,{mode:state.mode,doiInput:value,...explicitLocator(),message:'received',converted:true});
     }
   } catch(error) {
     if (activeLookup===ctl) sourceStatus(error.message==='noDoi'?'noDoi':'lookupFail');
   } finally {clearTimeout(timeout);if(activeLookup===ctl) stopLookup();}
 }
+$('recover-doi').addEventListener('click',()=>{
+  const doi=$('recover-doi').dataset.doi;
+  if (doi && !activeLookup) convertDoi(doi,state.raw);
+});
 $('convert').addEventListener('click',()=>{
   if (state.mode==='doi' && (state.dirtyDoi || !state.doiInput || !state.item.title)) {
     convertDoi(state.doiInput);return;
@@ -360,7 +377,11 @@ $('convert').addEventListener('click',()=>{
       try { result=parseInput(raw); }
       catch(error) {sourceStatus(error.message==='singleOnly'?'singleOnly':'invalidData');$('raw').focus();return;}
       if (!result) {
-        sourceStatus('fixPaste');$('source-tools').open=true;$('raw').focus();return;
+        sourceStatus('fixPaste');
+        const recovery=$('recover-doi');
+        $('source-tools').open=recovery.hidden;
+        (recovery.hidden ? $('raw') : recovery).focus();
+        return;
       }
       loadItem(result.item,raw,{...result,...explicitLocator(),converted:true});return;
     }

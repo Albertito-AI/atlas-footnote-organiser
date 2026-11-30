@@ -4,7 +4,21 @@
 
 The first release could produce a convincing citation after changing the identity of an author or the meaning of a pinpoint. We tested published examples, traced the discrepancies to the import, editing or rendering step, and reran the same inputs after correcting the code. The original 42 tests had concentrated on a small number of well-formed examples. Similar-looking negative examples and a real metadata response exposed faults that those examples could never detect.
 
-## Results
+## What happens when readers paste published references?
+
+We pasted eleven references into the same recognition function used by **Convert now**. The set includes three journal articles in APA form, one journal article from the Leeds guide, three book chapters, three webpages and a Singapore judgment. On the preceding release, one of the eleven produced the expected source type, first author or organisation, container, and page, paragraph or article number where applicable. The revised parser matched those fields for all eleven. The set targets particular failure modes. Its proportions do not estimate accuracy across all citations. [Exact inputs](../test/fixtures/pasted-references.json) · [Field assertions](../test/parse-text.test.mjs)
+
+| What the pasted reference exposed | What the regression checks |
+| --- | --- |
+| An article title beginning with a question continued into a second sentence. An electronic article used a number in place of pages. | The following sentence stays in the title. The journal, issue, article number, DOI and authors occupy separate fields. The APA, IEEE and Leeds reference entries retain the article number. [APA examples](https://apastyle.apa.org/style-grammar-guidelines/references/examples/journal-article-references) · [PLOS record](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0193972) · [Leeds examples](https://library.leeds.ac.uk/referencing-examples/9/leeds-harvard/11/journal-article) |
+| A chapter could render from structured data while the same reference failed when pasted. | The Dillard, Aron and Thestrup examples distinguish chapter authors from volume editors, and retain a supplied edition, chapter page range or ebook link. [APA chapter examples](https://apastyle.apa.org/style-grammar-guidelines/references/examples/edited-book-chapter-references) |
+| An institutional website became a book, and an undated page had a retrieval date. | The mental health institute, census bureau and World Health Organization examples retain the organisations, site names and date precision supplied in the paste. [APA webpage examples](https://apastyle.apa.org/style-grammar-guidelines/references/examples/webpage-website-references) |
+| A Singapore judgment had both a neutral citation and a Singapore Law Reports citation. | Combining the two public identifiers for *GCK* tests report preference. The report starts on page 486 and the cited passage is paragraph 126. A neutral citation alone prompts a report check. [Official judgment](https://www.elitigation.sg/gdviewer/s/2020_SGCA_2) · [Citation of paragraph 126](https://www.judiciary.gov.sg/docs/default-source/judgments-docs/oj_ppvpritamsingh_17feb2025c7c4adc4-cb9d-44ad-bd85-c15254347ef4.pdf) · [Court directions](https://epd2021-supremecourt.judiciary.gov.sg/part-11-conduct-of-court-proceedings#id-106-citation-of-judgments) |
+| Two pasted references produced one copyable result. | Paired author–date references are tried on one line and across line breaks, with and without DOIs. The workspace clears the previous result and asks for a single source. A reference broken across lines can still convert. [Workspace tests](../test/workspace.test.mjs) |
+
+The suite for this release passed 728 automated tests. A separate Writer check carried two native footnotes through DOCX and ODT, retaining their text and formatting.
+
+## Earlier regression results
 
 | Trial | What it establishes | Cases |
 | --- | --- | ---: |

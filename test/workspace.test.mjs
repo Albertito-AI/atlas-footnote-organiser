@@ -215,4 +215,48 @@ test('the pasted SSRN citation converts offline in every menu format and keeps i
   assert.equal($('f-DOI').value,'10.2139/ssrn.5241306');
   assert.equal($('f-URL').value,'https://ssrn.com/abstract=5241306');
 });
+const publicReferences=JSON.parse(readFileSync(new URL('./fixtures/pasted-references.json',import.meta.url),'utf8'));
+test('pasted article number reaches the clipboard and a second reference clears it',async()=>{
+  change('ui-lang','en');click('[data-mode="paste"]');
+  change('raw',publicReferences.number,'input');convertTo('apa','reference');await ready();
+  let copied;
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{copied=value;}}});
+  $('copy').click();await waitFor(()=>copied?.includes('Article e0193972'));
+  assert.match(copied,/“Dr\. House\.” PLoS ONE, 13\(3\)/);
+  change('raw',publicReferences.number+' '+publicReferences.question,'input');
+  assert.ok($('copy').disabled);$('convert').click();
+  assert.equal($('source-status').textContent,messages.en.singleOnly);
+  assert.ok($('copy').disabled);assert.ok($('copy-row').hidden);
+  assert.equal($('raw').value,publicReferences.number+' '+publicReferences.question);
+  change('raw',publicReferences.chapter,'input');$('convert').click();await ready();
+  assert.match($('citation').textContent,/4th ed\., pp\. 115–129/);
+  assert.equal($('source-status').textContent,'');
+});
+test('Singapore footnotes select the supplied report and expose its paragraph in the workspace',async()=>{
+  change('raw',publicReferences.court,'input');convertTo('oscola');await ready();
+  assert.equal($('citation').textContent,'Public Prosecutor v GCK and another matter [2020] 1 SLR 486, at [126].');
+  assert.equal($('citation').querySelector('i').textContent,'Public Prosecutor v GCK and another matter');
+  assert.equal($('label').value,'paragraph');assert.equal($('pin').value,'126');
+  const neutralOnly=publicReferences.court.replace(', [2020] 1 SLR 486','');
+  change('raw',neutralOnly,'input');$('convert').click();await ready();
+  assert.match($('checks').textContent,/Singapore Law Reports/);
+  convertTo('apa');await waitFor(()=>$('citation').textContent===messages.en.manualLegal);assert.ok($('copy').disabled);
+});
+test('a failed paste offers explicit DOI recovery and keeps the supplied reference for comparison',async()=>{
+  const raw='Unfamiliar layout | Rybaczewska & Sparks | https://doi.org/10.1017/S0144686X20001932?utm_source=copy';
+  const calls=[];
+  const deposit={type:'journal-article',title:'Ageing consumers and e-commerce activities',author:[{family:'Rybaczewska',given:'M.'},{family:'Sparks',given:'L.'}],issued:{'date-parts':[[2022]]},'container-title':'Ageing and Society',DOI:'10.1017/S0144686X20001932'};
+  remote=async(url)=>{calls.push(url);return Response.json(deposit);};
+  change('raw',raw,'input');convertTo('apa');
+  const button=$('recover-doi');
+  assert.equal(button.hidden,false);assert.equal(button.dataset.doi,'10.1017/S0144686X20001932');
+  assert.equal(document.activeElement,button);assert.equal($('source-status').textContent,messages.en.doiHelp);
+  await new Promise(ok=>setTimeout(ok,30));assert.deepEqual(calls,[]);
+  button.click();await ready();
+  assert.deepEqual(calls,['https://doi.org/10.1017/S0144686X20001932']);
+  assert.equal($('citation').textContent,'(Rybaczewska & Sparks, 2022)');
+  assert.equal($('raw').value,raw);assert.equal($('original').textContent,raw);assert.ok(button.hidden);
+  change('raw',raw,'input');$('convert').click();assert.equal(button.hidden,false);
+  change('raw','ibid.','input');assert.ok(button.hidden);assert.ok($('copy').disabled);
+});
 test.after(()=>dom.window.close());

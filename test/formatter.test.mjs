@@ -6,10 +6,34 @@ import {renderCitation} from '../docs/assets/format.mjs';
 import {parseInput, normalise, cleanDoi, lookupDoi, readNames, nameLines, setField, fromDate} from '../docs/assets/records.mjs';
 import {messages,languageNames} from '../docs/assets/i18n.mjs';
 const read = path=>readFileSync(new URL('../docs/'+path,import.meta.url),'utf8');
+const pasted = JSON.parse(readFileSync(new URL('./fixtures/pasted-references.json',import.meta.url),'utf8'));
 const files=Object.fromEntries(Object.keys(locales).map(tag=>[tag,read('locales/locales-'+tag+'.xml')]));
 function render(id,ex=examples.article, options={}) {
   const style=styles.find(s=>s.id===id);
   return renderCitation({style,xml:read('styles/'+id+'.csl'),locales:files,item:ex.item,locator:ex.locator,label:ex.label,...options});
+}
+for (const [style,key,pattern] of [
+  ['apa','number',/Article e0193972/],['ieee','number',/Art\. no\. e0193972/],
+  ['harvard-university-of-leeds','leeds',/article no: 25809 \[no pagination\]/],
+  ['apa','undated',/U\.S\. Census Bureau\. \(n\.d\.\).*Retrieved January 9, 2020/s],
+  ['apa','chapter',/J\. Bryant \(Eds\.\).*4th ed\., pp\. 115–129/s]
+]) {
+  test(style+' renders published paste '+key+' with the expected identifying details',()=>{
+    const result=render(style,parseInput(pasted[key]),{output:'reference'});
+    assert.match(result.html.replace(/<[^>]+>/gu,''),pattern);
+  });
+}
+for (const style of ['oscola','oscola-5-preview']) {
+  test(style+' gives the supplied Singapore Law Reports citation and the cited paragraph',()=>{
+    const ex=parseInput(pasted.court);
+    assert.equal(render(style,ex).html,'<i>Public Prosecutor v GCK and another matter</i> [2020] 1 SLR 486, at [126].');
+    assert.equal(render(style,ex,{label:'page'}).message,'manualLegal');
+    const neutral=parseInput(pasted.court.replace(', [2020] 1 SLR 486',''));
+    assert.equal(render(style,neutral).html,'<i>Public Prosecutor v GCK and another matter</i> [2020] SGCA 2, at [126].');
+    assert.equal(render(style,neutral,{output:'reference'}).message,'manualLegal');
+    ex.item.atlas.fullReport='[2020] 1 AC 486';
+    assert.equal(render(style,ex).message,'manualLegal');
+  });
 }
 for (const style of styles) test(style.name+' produces the expected citation and reference type',()=>{
   const got=render(style.id);
