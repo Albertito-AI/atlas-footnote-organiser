@@ -1,0 +1,372 @@
+// Offline recognition of common full references. A successful parse is a draft
+// for review. A short citation cannot identify the missing publication details.
+const YEAR = '[12]\\d{3}';
+const PAGE = '[A-Za-z]?\\d+(?:\\s*[-–—]\\s*[A-Za-z]?\\d+)?';
+const PARAGRAPH = /^(?:at\s+)?\[(\d+[A-Za-z]?)\](?:\s*([-–—])\s*\[(\d+[A-Za-z]?)\])?$/i;
+const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const groupWord = /\b(?:universit(?:y|ies)|institut(?:e|ion)|organi[sz]ation|department|ministry|committee|association|council|commission|foundation|society|agency|office|academy|united nations|world bank|government|collaboration|working group|research group)\b/i;
+const publisherWord = /\b(?:press|publish(?:er|ers|ing)|books|editions|verlag|routledge|wiley|bloomsbury|springer|elsevier|macmillan|penguin|pearson|sage|harpercollins|oup|cup)\b/i;
+const particle = /^(?:al|bin|binti|da|de|del|della|den|der|di|dos|du|el|la|le|van|von|y)$/i;
+const yearDate = year => ({ 'date-parts': [[Number(year)]] });
+const lastStop = text => text.trim().replace(/\.$/u, '').trimEnd();
+const fields = (type, title, author, issued) => ({ type, title, author, issued });
+
+function dateParts(value) {
+  const match = value.match(/\b([12]\d{3})(?:[a-z])?\b/i);
+  if (!match) return null;
+  const parts = [Number(match[1])];
+  const rest = value.slice(0, match.index) + ' ' + value.slice(match.index + match[0].length);
+  const month = rest.match(/\b([a-z]{3,9})\b/i);
+  const index = month && months.indexOf(month[1].toLowerCase().slice(0, 3));
+  if (month && index >= 0) {
+    parts.push(index + 1);
+    const day = rest.match(/\b([0-3]?\d)\b/);
+    if (day && Number(day[1]) >= 1 && Number(day[1]) <= 31) parts.push(Number(day[1]));
+  }
+  return { 'date-parts': [parts] };
+}
+
+function singleName(value, mode) {
+  const name = value.trim();
+  if (!name || name.length > 200 || /[():;!?]/u.test(name)) return null;
+  if (groupWord.test(name)) return { literal: name };
+  if (!/^[\p{L}\p{M}.'’ʼ\-\s]+$/u.test(name)) return null;
+  // A script does not identify a person's surname or a language's name order.
+  if (/[^\p{Script=Latin}\p{M}\p{P}\s]/u.test(name)) return { literal: name };
+  const words = name.split(/\s+/u);
+  if (words.length === 1) return /^[A-Z]{2,}$/.test(name) ? { literal: name } : { family: name };
+  if (words.length > 8) return null;
+  if (mode === 'vancouver') {
+    const parts = /^(.+?)\s+([A-Z](?:\s?[A-Z]){0,4})$/u.exec(name);
+    if (!parts) return null;
+    return { family: parts[1], given: [...parts[2].replaceAll(' ', '')].map(ch => ch + '.').join(' ') };
+  }
+  if (words.some(w => !/^[\p{Lu}\p{Lt}]/u.test(w) && !particle.test(w))) return null;
+  if (/^\p{Lu}\.?$/u.test(words.at(-1))) return null;
+  let familyStart = words.length - 1;
+  while (familyStart > 1 && particle.test(words[familyStart - 1])) familyStart--;
+  return { family: words.slice(familyStart).join(' '), given: words.slice(0, familyStart).join(' ') };
+}
+
+function names(value, mode = 'normal') {
+  const source = value.trim().replace(/,\s*$/, '');
+  if (!source || source.length > 1000 || /\bet\s+al\b|[…]|\.{3}/i.test(source)) return null;
+  // Keep connecting words inside corporate names, e.g. Department of Health and Social Care.
+  if (groupWord.test(source) && !source.includes(',') && !source.includes(';')) {
+    const groups = source.split(/\s+(?:and|&)\s+/iu);
+    if (groups.length === 1 || !groups.every(part => groupWord.test(part))) return [{ literal: source }];
+  }
+  const entries = source.split(/\s*;\s*|,?\s+(?:and|&)\s+/iu);
+  // In a natural-order list the last person follows a conjunction without
+  // a comma between their given and family names. Inverted names retain one.
+  if (entries.length > 1 && !entries.at(-1).includes(',') && mode === 'normal') {
+    const people = entries.flatMap(entry => entry.split(/\s*,\s*/u)).map(token => singleName(token, mode));
+    if (people.every(person => person && (person.given || person.literal))) return people;
+  }
+  const result = [];
+  for (const entry of entries) {
+    const tokens = entry.split(/\s*,\s*/).filter(Boolean);
+    if (tokens.length === 1 || mode === 'vancouver') {
+      for (const token of tokens) {
+        const person = singleName(token, mode);
+        if (!person) return null;
+        result.push(person);
+      }
+      continue;
+    }
+    if (tokens.length % 2) return null;
+    for (let i = 0; i < tokens.length; i += 2) {
+      const [family, given] = tokens.slice(i, i + 2);
+      if (![family, given].every(x => /^[\p{L}\p{M}.'’ʼ\-\s]+$/u.test(x) && x.length < 110)) return null;
+      if (groupWord.test(family) || groupWord.test(given)) return null;
+      result.push({ family, given });
+    }
+  }
+  return result.length ? result : null;
+}
+
+function tailLink(text) {
+  const match = /(?:\s+|^)(?:<)?(?:doi\s*:\s*(10\.\d{4,9}\/[^\s<>]+)|(https?:\/\/[^\s<>]+))(?:>[.,]?)?$/iu.exec(text);
+  if (!match) return { text, metadata: {} };
+  let link = (match[1] || match[2]).replace(/[.,;>]+$/u, '');
+  while (link.endsWith(')') && link.split(')').length > link.split('(').length) link = link.slice(0, -1);
+  const doi = match[1] ? link : /^https?:\/\/(?:dx\.)?doi\.org\/(10\.\d{4,9}\/\S+)$/iu.exec(link)?.[1];
+  const metadata = doi ? { DOI: doi } : { URL: link };
+  let before = text.slice(0, match.index).trimEnd().replace(/(?:available (?:at|from)\s*:|[,;])$/iu, '').trimEnd();
+  const accessed = /\[Accessed\s+([^\]]+)\]\.?$/iu.exec(before);
+  if (accessed) {
+    const accessDate = dateParts(accessed[1]);
+    if (accessDate) metadata.accessed = accessDate;
+    before = before.slice(0, accessed.index).trimEnd();
+  }
+  return { text: before, metadata };
+}
+
+function withLocator(item, value, label = 'page') {
+  return value ? { item, label, locator: value.trim() } : { item };
+}
+
+const isCaseName = name => /(?:\s(?:v\.?|vs\.?)\s|^(?:Re |In re |Ex parte ))/iu.test(name);
+const usCite = new RegExp('^(.+?),?\\s+(\\d{1,4})\\s+(U\\.\\s*S\\.|S\\.\\s*Ct\\.|L\\.\\s*Ed\\.(?:\\s*2d)?|F\\.\\s*Supp\\.(?:\\s*(?:2d|3d))?|F\\.\\s*(?:2d|3d|4th|App[’\']x)|F\\.|[AP]\\.(?:2d|3d)?|N\\.[EW]\\.(?:2d|3d)?|S\\.[EW]\\.(?:2d|3d)?|N\\.W\\.(?:2d|3d)?|So\\.(?:\\s*(?:2d|3d))?)\\s+(\\d+)(?:,\\s*(' + PAGE + '))?\\s+\\((?:([^()]*)\\s+)?(' + YEAR + ')\\)$', 'iu');
+const neutralPattern = /\[([12]\d{3})\]\s+(UKSC|UKHL|EWCA (?:Civ|Crim)|EWHC|EWFC|UKUT|UKFTT|CSIH|CSOH|NICA|NIQB|NIKB|HCA|FCAFC|FCA|NSWCA|NSWCCA|NSWSC|VSCA|VSC|QCA|QSC|WASCA|WASC|SASCA|SASC|TASSC|ACTCA|ACTSC|NTCA|NTSC)\s+(\d+)(?:\s+\((?:Admin|Ch|KB|QB|Fam|Comm|TCC|Pat|IPEC|Costs|Admlty|AAC|IAC|LC|TC|HESC)\))?/u;
+const australianCourt = /^(?:HCA|FCA|NSW|VS[CA]|Q[CS]|WA|SA|TAS|ACT|NT)/u;
+const reportPattern = /(\[([12]\d{3})\]|\(([12]\d{3})\))\s+(?:(\d+)\s+)?(AC|WLR|All ER|QB|KB|Ch|Fam|ICR|IRLR|Cr App R|SLT|SC|CLR|FCR|NSWLR|VR|Qd R|WAR|SASR|ALR|ALJR)\s+(\d+)/u;
+const australianReport = /^(?:CLR|FCR|NSWLR|VR|Qd R|WAR|SASR|ALR|ALJR)$/u;
+
+function caseReference(text) {
+  const us = usCite.exec(text);
+  if (us && isCaseName(us[1])) {
+    const [, title, volume, reporter, page, locator, court, year] = us;
+    const item = { type: 'legal_case', title: title.replace(/,$/, ''), volume, 'container-title': reporter, page, issued: yearDate(year), atlas: { jurisdiction: 'us' } };
+    if (court) { item.authority = court; item.atlas.court = court; }
+    return withLocator(item, locator);
+  }
+  const neutral = neutralPattern.exec(text);
+  const report = reportPattern.exec(text);
+  const first = [neutral, report].filter(Boolean).sort((a, b) => a.index - b.index)[0];
+  if (!first) return null;
+  const title = text.slice(0, first.index).replace(/[,;\s]+$/u, '');
+  if (!isCaseName(title)) return null;
+  const jurisdiction = neutral ? (australianCourt.test(neutral[2]) ? 'au' : 'uk') : (australianReport.test(report[5]) ? 'au' : 'uk');
+  if (report && (jurisdiction === 'au') !== australianReport.test(report[5])) return null;
+  const item = { type: 'legal_case', title, atlas: { jurisdiction } };
+  let tail = text.slice(first.index);
+  for (const part of [neutral, report].filter(Boolean).sort((a, b) => a.index - b.index)) {
+    tail = tail.replace(/^[,;\s]+/u, '');
+    if (!tail.startsWith(part[0])) return null;
+    tail = tail.slice(part[0].length);
+  }
+  if (neutral) {
+    item.atlas.neutral = neutral[0]; item.issued = yearDate(neutral[1]);
+    item.authority = neutral[2]; item.number = neutral[3];
+  }
+  if (report) {
+    item.atlas.fullReport = report[0]; item.volume = report[4] || report[1];
+    item['container-title'] = report[5]; item.page = report[6];
+    // A report year can differ from the year of judgment. Preserve it in fullReport.
+  }
+  tail = tail.replace(/^[,;\s]+/u, '');
+  const court = /^\((HL|SC|CA|PC|HC|KB|QB|Ch|Fam)\)(?:,?\s*|$)/u.exec(tail);
+  if (court) { item.atlas.court = court[1]; item.authority ||= court[1]; tail = tail.slice(court[0].length); }
+  if (!tail) return { item };
+  const par = PARAGRAPH.exec(tail);
+  if (par) return withLocator(item, par[1] + (par[3] ? par[2] + par[3] : ''), 'paragraph');
+  const page = new RegExp('^(?:at\\s+)?(' + PAGE + ')$', 'i').exec(tail);
+  return page ? withLocator(item, page[1]) : null;
+}
+
+// Bare Act titles are shared across jurisdictions. These familiar UK short
+// titles also identify their year. Other UK public Acts need an explicit marker.
+const knownUK = /^(?:Human Rights Act 1998|Equality Act 2010|Data Protection Act (?:1998|2018)|Companies Act (?:1985|2006)|Constitutional Reform Act 2005|Consumer Rights Act 2015|Freedom of Information Act 2000|Climate Change Act 2008|Modern Slavery Act 2015|Theft Act 1968|Police and Criminal Evidence Act 1984|Environmental Protection Act 1990|Online Safety Act 2023)$/u;
+function statuteReference(text, url) {
+  const m = /^(.+?\bAct ([12]\d{3}))(?:\s+\((UK|United Kingdom|Cth|NSW|Vic|Qld|WA|SA|Tas|ACT|NT)\))?(?:,?\s+(?:s{1,2}\.?|sections?)\s*([\dA-Z]+(?:\([\da-zA-Z]+\))*(?:[-–][\dA-Z]+(?:\([\da-zA-Z]+\))*)?))?$/iu.exec(text);
+  if (!m) return null;
+  const [, title, year, place, locator] = m;
+  const uk = /^(?:UK|United Kingdom)$/i.test(place || '') || (!place && (knownUK.test(title) || /^https?:\/\/(?:www\.)?legislation\.gov\.uk\/ukpga\//i.test(url || '')));
+  if (!uk && !place) return null;
+  const atlas = uk ? { jurisdiction: 'uk' } : { jurisdiction: 'au', region: place };
+  return withLocator({ type: 'legislation', title, issued: yearDate(year), atlas }, locator, 'section');
+}
+
+// Closing quotation marks may be followed by the journal or by publication data.
+function quoted(text) {
+  const pairs = { '“': '”', '‘': '’', '"': '"', '«': '»', "'": "'" };
+  const opening = /(?:^|[\s,])([“‘"«'])/u.exec(text);
+  if (!opening) return null;
+  const start = opening.index + opening[0].length - 1;
+  for (let i = start + 1; i < text.length; i++) {
+    if (text[i] !== pairs[opening[1]] || !/^[\s,.]/u.test(text.slice(i + 1))) continue;
+    const title = text.slice(start + 1, i).trim().replace(/[,.]$/u, '');
+    if (title) return { before: text.slice(0, start).trimEnd(), title, after: text.slice(i + 1).replace(/^[, .]+/u, '') };
+  }
+  return null;
+}
+
+const volumesPages = new RegExp('(?:,\\s*|\\.\\s*|\\s+)(?:vol\\.?\\s*)?(\\d{1,5})(?:\\s*\\(([^()\\s]+)\\)|,?\\s+(?:no\\.?|issue)\\s+([\\w-]+))?\\s*[,.:]\\s*(?:pp?\\.?\\s*)?(' + PAGE + ')$', 'iu');
+function titleAndJournal(text) {
+  const q = quoted(text);
+  if (q && !q.before && q.after) return [q.title, q.after];
+  // The publication title can itself contain abbreviations such as J. Med.
+  for (const pos of text.matchAll(/[\p{L}\d][\p{L}\d)”’]{1,}[.!?]\s+(?=[\p{Lu}\p{Lo}])/gu)) {
+    if (/^(?:Dr|Mr|Mrs|Ms|Prof|St|vs|fig)\.\s+$/iu.test(pos[0])) continue;
+    const end = pos.index + pos[0].trimEnd().length;
+    return [lastStop(text.slice(0, end)), text.slice(end).trim()];
+  }
+  return null;
+}
+
+function journalRecord(author, title, journal, issued, volume, issue, page) {
+  const item = fields('article-journal', title, author, issued);
+  item['container-title'] = journal.trim();
+  if (volume) item.volume = volume;
+  if (issue) item.issue = issue;
+  if (page) item.page = page;
+  return item;
+}
+
+function bookPublication(text, requirePublisher) {
+  let value = text.trim();
+  const result = {};
+  const edition = /^(\d+)(?:st|nd|rd|th)\s+(?:edn?\.?|edition),\s*/iu.exec(value);
+  if (edition) { result.edition = edition[1]; value = value.slice(edition[0].length); }
+  if (!value || /(?:^in\s|\b(?:vol\.|pp\.)|\d{4})/iu.test(value) ||
+      /^(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?$/iu.test(value)) return null;
+  const place = /^([^:]{1,75}):\s+(.+)$/u.exec(value);
+  if (place) { result['publisher-place'] = place[1]; value = place[2]; }
+  if (requirePublisher && !place && !publisherWord.test(value) && !groupWord.test(value)) return null;
+  result.publisher = value;
+  return result;
+}
+
+function authorDate(text) {
+  const head = /^(.+?)\s*\(([12]\d{3}[a-z]?(?:,\s*[\p{L}\d .]+)?)\)\s*[.,]?\s+(.+)$/u.exec(text)
+    || /^(.+?)(?:,\s*|\s+)([12]\d{3}[a-z]?)\.\s+(.+)$/u.exec(text);
+  if (!head) return null;
+  const author = names(head[1]);
+  if (!author) return null;
+  const issued = dateParts(head[2]);
+  const body = head[3].replace(/\.?\s+\[Online\]\.\s+/iu, ', ');
+  if (/\.\s+In\s+.+?\((?:Eds?\.?|editors?)\)/iu.test(body)) return null;
+  const tail = volumesPages.exec(body);
+  if (tail) {
+    const parts = titleAndJournal(body.slice(0, tail.index));
+    if (!parts || !parts.every(Boolean)) return null;
+    return { item: journalRecord(author, parts[0], parts[1], issued, tail[1], tail[2] || tail[3], tail[4]) };
+  }
+  const split = /^(.*?)[.]\s+([^.!?]+)$/u.exec(body);
+  if (!split || /^(?:in\b|https?:)/i.test(split[2])) return null;
+  const publication = bookPublication(split[2], true);
+  if (!publication) return null;
+  let title = split[1];
+  const edition = /\s+\((\d+)(?:st|nd|rd|th)\s+ed\.?\)$/iu.exec(title);
+  if (edition) { title = title.slice(0, edition.index); publication.edition = edition[1]; }
+  return { item: { ...fields('book', title, author, issued), ...publication } };
+}
+
+const chicagoJournal = new RegExp('^(.+?)\\s+(\\d+)(?:,?\\s+(?:no\\.?|issue)\\s*([\\w-]+))?\\s+\\(([^()]*(?:' + YEAR + '))\\)\\s*[:,]\\s*(' + PAGE + ')$', 'iu');
+const oscolaJournal = new RegExp('^(?:\\((' + YEAR + ')\\)\\s+(\\d+)(?:\\(([^()]+)\\))?|\\[(' + YEAR + ')\\])\\s+(.+?)\\s+(' + PAGE + ')(?:,\\s*(' + PAGE + '))?$', 'iu');
+const mlaJournal = new RegExp('^(.+?),\\s*vol\\.?\\s*(\\d+)(?:,\\s*no\\.?\\s*([\\w-]+))?,\\s*([^,]*' + YEAR + '),\\s*pp?\\.?\\s*(' + PAGE + ')$', 'iu');
+const ieeeJournal = new RegExp('^(.+?),\\s*vol\\.?\\s*(\\d+)(?:,\\s*no\\.?\\s*([\\w-]+))?,\\s*pp?\\.?\\s*(' + PAGE + '),\\s*([^,]*' + YEAR + ')$', 'iu');
+function noteNames(text) {
+  if (!text.includes(',') && /^\p{Lu}[\p{L}’'-]+\s+[A-Z]{1,3}$/u.test(text)) return names(text, 'vancouver');
+  return names(text);
+}
+function quotedJournal(text) {
+  const q = quoted(text);
+  if (!q || !q.before) return null;
+  const isNote = q.before.endsWith(',');
+  const author = noteNames(isNote ? q.before.slice(0, -1) : lastStop(q.before));
+  if (!author) return null;
+  const law = oscolaJournal.exec(q.after);
+  if (law) return withLocator(journalRecord(author, q.title, law[5], yearDate(law[1] || law[4]), law[2], law[3], law[6]), law[7]);
+  const ch = chicagoJournal.exec(q.after);
+  if (ch) {
+    const item = journalRecord(author, q.title, ch[1], dateParts(ch[4]), ch[2], ch[3], isNote ? '' : ch[5]);
+    return withLocator(item, isNote ? ch[5] : '');
+  }
+  const mla = mlaJournal.exec(q.after);
+  if (mla) return { item: journalRecord(author, q.title, mla[1], dateParts(mla[4]), mla[2], mla[3], mla[5]) };
+  const ieee = ieeeJournal.exec(q.after);
+  if (ieee) return { item: journalRecord(author, q.title, ieee[1], dateParts(ieee[5]), ieee[2], ieee[3], ieee[4]) };
+  return null;
+}
+
+const medicalJournal = new RegExp('^(.+?)\\.\\s+(.+?)\\.\\s+(.+?)\\.\\s*(' + YEAR + '(?:\\s+[A-Za-z]{3,9}(?:\\s+\\d{1,2})?)?)\\s*;\\s*(\\d+)(?:\\(([^()]+)\\))?\\s*:\\s*(' + PAGE + ')$', 'iu');
+function vancouverJournal(text) {
+  const m = medicalJournal.exec(text);
+  if (!m) return null;
+  const author = names(m[1], 'vancouver');
+  return author ? { item: journalRecord(author, m[2], m[3], dateParts(m[4]), m[5], m[6], m[7]) } : null;
+}
+
+const bookEnd = new RegExp('^(.+)\\s+\\(([^()]+?)(?:,?\\s+)(' + YEAR + ')\\)(?:,?\\s+(?:pp?\\.?\\s*)?(' + PAGE + '))?$', 'iu');
+function nameTitle(head) {
+  const commas = [...head.matchAll(/,\s+/gu)];
+  for (const comma of commas) {
+    const prefix = head.slice(0, comma.index);
+    if (!/\s(?:and|&)\s/iu.test(prefix)) continue;
+    const authors = names(prefix);
+    if (authors?.length > 1 && authors.every(person => person.given || person.literal)) {
+      return { author: authors, title: head.slice(comma.index + comma[0].length) };
+    }
+  }
+  // An inverted bibliography entry can supply “Family, Given, Title”.
+  const inverted = /^([^,\s]+),\s+([^,]+),\s+(.+)$/u.exec(head);
+  if (inverted && /^[\p{Lu}\p{Lt}][\p{L}\p{M}.’' -]*$/u.test(inverted[2]) && inverted[2].split(' ').length <= 3 &&
+      inverted[2].split(' ').every(w => /^[\p{Lu}\p{Lt}]/u.test(w))) {
+    const author = names(inverted[1] + ', ' + inverted[2]);
+    if (author) return { author, title: inverted[3] };
+  }
+  for (const comma of commas) {
+    const author = noteNames(head.slice(0, comma.index));
+    const title = head.slice(comma.index + comma[0].length);
+    if (!author || /^(?:and |& |[\p{Lu}]\.(?:\s|$))/u.test(title)) continue;
+    if (title && !/^(?:vol\.|no\.|pp\.)/i.test(title)) return { author, title };
+  }
+  return null;
+}
+
+function bookNote(text) {
+  const match = bookEnd.exec(text);
+  if (!match) return null;
+  const publication = bookPublication(match[2], false);
+  const head = nameTitle(match[1]);
+  if (!publication || !head) return null;
+  return withLocator({ ...fields('book', head.title, head.author, yearDate(match[3])), ...publication }, match[4]);
+}
+
+const bluebookJournal = new RegExp('^(.+),\\s+(\\d+)\\s+([\\p{L}][\\p{L}. &’\'-]+?)\\s+(' + PAGE + ')(?:,\\s*(' + PAGE + '))?\\s+\\((' + YEAR + ')\\)$', 'u');
+function lawReviewJournal(text) {
+  const m = bluebookJournal.exec(text);
+  if (!m) return null;
+  const head = nameTitle(m[1]);
+  return head ? withLocator(journalRecord(head.author, head.title, m[3], yearDate(m[6]), m[2], '', m[4]), m[5]) : null;
+}
+
+function bibliographyBook(text) {
+  const end = /\.\s+([^.!?]+?)[,;]\s+([12]\d{3})$/u.exec(text);
+  if (!end) return null;
+  const publication = bookPublication(end[1], true);
+  if (!publication) return null;
+  const head = text.slice(0, end.index);
+  const separators = [...head.matchAll(/\.\s+/gu)];
+  for (const m of separators) {
+    const entry = head.slice(0, m.index);
+    const title = head.slice(m.index + m[0].length);
+    if (/^\p{Lu}\.\s/u.test(title) || !/^[\p{Lu}\p{Lt}\p{Lo}]/u.test(title)) continue;
+    const author = noteNames(entry);
+    if (author && (entry.includes(',') || /\s[A-Z]{1,3}$/u.test(entry))) return { item: { ...fields('book', title, author, yearDate(end[2])), ...publication } };
+  }
+  const parts = nameTitle(head);
+  return parts ? { item: { ...fields('book', parts.title, parts.author, yearDate(end[2])), ...publication } } : null;
+}
+
+const chineseJournal = new RegExp('^(.+?)[,，]\\s*(' + YEAR + ')[,，]\\s*(\\d+)(?:[（(]([^()（）]+)[）)])?\\s*[:：]\\s*(' + PAGE + ')$', 'iu');
+function gbReference(text) {
+  const m = /^(.+?)[.。．]\s*(.+?)[［\[](J|M)(?:\/OL)?[］\]][.。．]\s*(.+)$/iu.exec(text);
+  if (!m || /(?:[,，、]\s*等$|\bet\s+al\b)/iu.test(m[1])) return null;
+  const author = m[1].split(/\s*[,，、]\s*/u).map(value => singleName(value, 'vancouver'));
+  if (author.some(n => !n)) return null;
+  if (m[3].toUpperCase() === 'J') {
+    const ref = chineseJournal.exec(m[4]);
+    return ref ? { item: journalRecord(author, m[2], ref[1], yearDate(ref[2]), ref[3], ref[4], ref[5]) } : null;
+  }
+  const pub = /^(.+?)[:：]\s*(.+?)[,，]\s*([12]\d{3})$/u.exec(m[4]);
+  return pub ? { item: { ...fields('book', m[2], author, yearDate(pub[3])), 'publisher-place': pub[1], publisher: pub[2] } } : null;
+}
+
+export function parseText(input) {
+  if (typeof input !== 'string' || !input.trim() || input.length > 12000) return null;
+  const lines = input.trim().split(/\r?\n/u);
+  if (lines.filter(line => /^\s*(?:\[\d+\]|\d+\.)\s*/u.test(line)).length > 1 ||
+      lines.filter(line => /^\s*[^()]{1,140}\([12]\d{3}\)[.]?\s+\S/u.test(line)).length > 1) return null;
+  const clean = input.normalize('NFC').trim().replace(/\*([^*\n]+)\*/gu, '$1')
+    .replace(/^(?:\[\d{1,3}\]\s*|\d{1,3}\.\s*(?=[\p{L}]))/u, '').replace(/\s+/gu, ' ');
+  const { text, metadata } = tailLink(clean);
+  const citation = lastStop(text);
+  const result = caseReference(citation) || statuteReference(citation, metadata.URL)
+    || gbReference(citation) || authorDate(citation) || quotedJournal(citation)
+    || vancouverJournal(citation) || lawReviewJournal(citation) || bookNote(citation) || bibliographyBook(citation);
+  if (result) Object.assign(result.item, metadata);
+  return result;
+}

@@ -1,0 +1,154 @@
+import { Cite } from './vendor/engine.mjs';
+import { parseText } from './parse-text.mjs';
+
+const textFields = ['title','title-short','container-title','container-title-short','publisher','publisher-place','volume','issue','page','edition','DOI','URL','language','number','authority','collection-title','collection-number','genre','event-title','ISBN','ISSN','jurisdiction','section','version','medium','original-title','archive','archive_location','note'];
+const nameFields = ['author','editor','translator','container-author','collection-editor','original-author','director','recipient'];
+const dateFields = ['issued','accessed','original-date','event-date','submitted'];
+const cslTypes = new Set(('article article-journal article-magazine article-newspaper bill book broadcast chapter classic collection dataset document entry entry-dictionary entry-encyclopedia event figure graphic hearing interview legal_case legislation manuscript map motion_picture musical_score pamphlet paper-conference patent performance periodical personal_communication post post-weblog regulation report review review-book software song speech standard thesis treaty webpage').split(' '));
+const atlasFields = ['sentenceTitle','neutral','fullReport','jurisdiction','court','region'];
+const string = v => (typeof v === 'string' || typeof v === 'number') ? String(v).trim() : '';
+export const blank = (type = 'article-journal') => ({type, title:''});
+export function displayDate(date) {
+  const parts = date?.['date-parts']?.[0];
+  return Array.isArray(parts) ? parts.map((n,i) => i ? String(n).padStart(2,'0') : n).join('-') : string(date?.literal || date?.raw);
+}
+export function fromDate(value) {
+  const v = string(value);
+  if (!v) return undefined;
+  const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(v);
+  if (!m) return {literal:v};
+  const a = m.slice(1).filter(Boolean).map(Number);
+  if (a.length > 1 && (a[1] < 1 || a[1] > 12 || (a[2] !== undefined && (a[2] < 1 || a[2] > new Date(Date.UTC(a[0], a[1], 0)).getUTCDate())))) return {literal:v};
+  return {'date-parts':[a]};
+}
+export function nameLines(names = []) {
+  return names.map(n => n.literal ? '{' + n.literal + '}' : [
+    [n['non-dropping-particle'], n.family].filter(Boolean).join(' '),
+    [n.given,n['dropping-particle']].filter(Boolean).join(' '), n.suffix
+  ].filter(Boolean).join(', ')).join('\n');
+}
+export function readNames(lines) {
+  return lines.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(s=>{
+    if (s.startsWith('{') && s.endsWith('}')) return {literal:s.slice(1,-1).trim()};
+    const [family, given, ...suffix] = s.split(',').map(p=>p.trim());
+    if (!given) return {literal:s};
+    return {family,given,...(suffix.length ? {suffix:suffix.join(', ')} : {})};
+  });
+}
+export function normalise(record) {
+  if (!record || typeof record !== 'object' || Array.isArray(record) || !cslTypes.has(record.type)) throw new Error('invalidData');
+  const item = {type:record.type};
+  for (const key of textFields) {
+    const source = Array.isArray(record[key]) ? record[key].join(', ') : record[key];
+    if (string(source)) item[key] = string(source);
+  }
+  for (const key of nameFields) {
+    if (!Array.isArray(record[key])) continue;
+    const allowed = ['family','given','literal','suffix','non-dropping-particle','dropping-particle'];
+    item[key] = record[key].filter(x=>x && typeof x === 'object').map(n =>
+      Object.fromEntries(allowed.filter(k=>string(n[k])).map(k=>[k,string(n[k])]))
+    ).filter(n=>n.family || n.literal || n.given);
+  }
+  for (const key of dateFields) {
+    const d = record[key]; if (!d) continue;
+    const parts = d['date-parts'];
+    if (Array.isArray(parts) && parts.length && parts.every(p=>Array.isArray(p) && p.length && p.length<=3 && p.every(n=>/^-?\d{1,5}$/.test(String(n))))) {
+      item[key] = {'date-parts':parts.map(p=>p.map(Number))};
+      if (d.season) item[key].season = d.season;
+      if (d.circa) item[key].circa = true;
+    } else if (string(d.literal || d.raw || d)) item[key] = fromDate(d.literal || d.raw || d);
+  }
+  if (record.atlas) item.atlas = Object.fromEntries(atlasFields.filter(k=>string(record.atlas[k])).map(k=>[k,string(record.atlas[k])]));
+  if (!item.title) throw new Error('invalidData');
+  return item;
+}
+export function parseInput(raw) {
+  const s=raw.trim(); if (!s || s.length>100000) throw new Error('invalidData');
+  if (/^\[\s*\{|^\{/.test(s)) {
+    let data;
+    try { data = JSON.parse(s); } catch { throw new Error('invalidData'); }
+    if (Array.isArray(data)) { if (data.length!==1) throw new Error('singleOnly'); [data]=data; }
+    return {item:normalise(data)};
+  }
+  if (/^@\w+\s*[{(]/i.test(s) || /^TY\s*- /m.test(s)) {
+    const isBib = /^@/u.test(s);
+    const records = new Cite(s, {forceType:isBib ? '@bibtex/text' : '@ris/file'}).data;
+    if (records.length!==1) throw new Error('singleOnly');
+    return {item:normalise(records[0])};
+  }
+  const result = parseText(s);
+  if (!result) return null;
+  return {...result, item:normalise(result.item)};
+}
+export function cleanDoi(input) {
+  const value=String(input).trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i,'');
+  return /^10\.\d{4,9}\/[^\s<>"]+$/i.test(value) ? value : '';
+}
+export async function lookupDoi(input, signal) {
+  const doi = cleanDoi(input); if (!doi) throw new Error('noDoi');
+  const path = doi.split('/').map(encodeURIComponent).join('/');
+  const urls = ['https://doi.org/'+path, 'https://api.crossref.org/works/'+path+'/transform/application/vnd.citationstyles.csl+json'];
+  for (const url of urls) {
+    if (signal?.aborted) throw new Error('lookupFail');
+    try {
+      const response = await fetch(url, {
+        headers:{Accept:'application/vnd.citationstyles.csl+json'}, credentials:'omit', referrerPolicy:'no-referrer', signal
+      });
+      if (!response.ok) continue;
+      const item = normalise(await response.json());
+      if (item.DOI && item.DOI.toLowerCase()!==doi.toLowerCase()) continue;
+      item.DOI ||= doi;
+      return item;
+    } catch { if (signal?.aborted) break; }
+  }
+  throw new Error('lookupFail');
+}
+export function fieldValue(item,key) {
+  if (key.startsWith('atlas.')) {
+    const name = key.slice(6);
+    if (item.atlas && Object.hasOwn(item.atlas,name)) return item.atlas[name];
+    if (name==='fullReport' && item.volume && item['container-title'] && item.page) return [item.volume,item['container-title'],item.page].join(' ');
+    if (name==='neutral' && item.number && item.authority && item.issued?.['date-parts']?.[0]?.[0]) return '['+item.issued['date-parts'][0][0]+'] '+item.authority+' '+item.number;
+    return '';
+  }
+  if (nameFields.includes(key)) return nameLines(item[key]);
+  if (dateFields.includes(key)) return displayDate(item[key]);
+  return item[key] || '';
+}
+export function setField(item,key,value) {
+  if (fieldValue(item,key)===value) return;
+  if (key.startsWith('atlas.')) { item.atlas ||= {}; item.atlas[key.slice(6)] = value.trim(); return; }
+  if (nameFields.includes(key)) { item[key] = readNames(value); return; }
+  if (dateFields.includes(key)) { item[key]=fromDate(value); return; }
+  item[key] = value.trim();
+}
+export function coreFields(item) {
+  const map = {
+    'article-journal':['title','author','container-title','issued','volume','issue','page'],
+    book:['title','author','publisher','issued'],
+    chapter:['title','author','container-title','editor','publisher','issued','page'],
+    webpage:['title','author','container-title','URL','issued','accessed'],
+    report:['title','author','publisher','issued','number'],
+    legal_case:['title','atlas.jurisdiction','issued','atlas.neutral','atlas.fullReport','volume','container-title','page','authority'],
+    legislation:['title','atlas.jurisdiction','issued','volume','container-title','number','atlas.region']
+  };
+  const home = (item.atlas?.jurisdiction ?? item.jurisdiction ?? '').split(/[:;]/)[0];
+  if (item.type==='legal_case' && ['uk','gb','au'].includes(home)) return ['title','atlas.jurisdiction','issued','atlas.neutral','atlas.fullReport','authority'];
+  if (item.type==='legal_case' && home==='us') return ['title','atlas.jurisdiction','issued','volume','container-title','page','authority'];
+  if (item.type==='legislation' && ['uk','gb','au'].includes(home)) return ['title','atlas.jurisdiction','issued',...(home==='au'?['atlas.region']:[])];
+  return map[item.type] || ['title','author','container-title','issued','publisher'];
+}
+export function optionalFields(item) {
+  const legal = ['legal_case','legislation'].includes(item.type);
+  const fields = legal ? ['URL','language'] : ['atlas.sentenceTitle','editor','edition','publisher-place','container-title-short','DOI','URL','accessed','language'];
+  return fields.filter(x=>!coreFields(item).includes(x));
+}
+export function missingFields(item) {
+  const missing = [];
+  if (!item.title?.trim()) return ['title'];
+  if (item.type==='article-journal' && !item['container-title']) missing.push('container-title');
+  if (item.type==='chapter' && !item['container-title']) missing.push('container-title');
+  if (item.type==='book' && !item.publisher) missing.push('publisher');
+  if (item.type==='webpage' && !item.URL) missing.push('URL');
+  return missing;
+}

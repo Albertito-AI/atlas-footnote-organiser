@@ -1,2 +1,46 @@
-# citation-atlas
-A multilingual, open-source citation formatter for students. Review a source once, switch between legal and academic styles, and copy a formatted citation into your paper.
+# Citation Atlas
+
+[Open the citation formatter](https://albertito-ai.github.io/citation-atlas/) · [Student style guide and worked examples](research/STYLES.md)
+
+Citation Atlas is a free, open-source writing tool for students. Enter a source once, check its details, then switch citation style without retyping it. The copy button puts formatted text and a plain-text version on the clipboard. Word processors that accept rich text can retain italics, small capitals and superscripts.
+
+## Use it in a paper
+
+1. Paste one existing citation and choose **Read citation**, enter the details yourself, or look up a DOI. BibTeX, RIS and CSL-JSON records also work. Compare the extracted information with the publication. An incomplete reference can leave fields for you to fill in.
+2. Choose the style and edition specified by the assignment. In a book or journal record, **Source pages** gives the work's published range. **Pinpoint** identifies the particular page, paragraph or section supporting the sentence.
+3. For a full footnote, insert a footnote in your word processor, click **Copy citation**, then paste. For an author-date or author-page style, copy the in-text citation and its reference entry separately. For numeric styles, enter the source number assigned in your paper.
+
+Try the UK judgment example. Switching between the OSCOLA presets retains the report publication year and the pinpoint paragraph. Try the Baron article to see how the same page appears in APA, MLA and Chicago.
+
+## Style coverage
+
+| Footnote styles | Author-date and author-page styles | Numeric styles |
+| --- | --- | --- |
+| Chicago 18 notes and bibliography, OSCOLA 4, OSCOLA 5 community preview, Bluebook Law Review, AGLC4 | APA 7, MLA 9, Chicago 18 author-date, University of Leeds Harvard | IEEE, Vancouver/NLM citation-sequence, GB/T 7714–2025 numeric |
+
+Oxford publishes the fifth edition of OSCOLA. The fifth-edition software preset is a pinned community proposal, alongside the established fourth-edition preset. Bluebook Law Review is a community implementation for academic writing. Its upstream metadata identifies no numbered edition. [Oxford](https://www.law.ox.ac.uk/oscola) · [Fifth-edition preset record](research/OSCOLA-5.md) · [Bluebook guidance](https://guides.library.harvard.edu/law/bluebook)
+
+The editor has forms for journal articles, books, chapters, web pages, reports, cases and legislation. Primary legal sources need jurisdiction-specific fields. See the [legal coverage table](research/STYLES.md#entering-primary-law) for the combinations supported. A course or journal can also specify local variations.
+
+## Languages and privacy
+
+The interface is available in English, Simplified Chinese, Traditional Chinese, Thai, Spanish, French, Indonesian, Arabic and Portuguese. Thirteen citation locales control generated terms and date forms where the selected style permits. Source titles and names retain their original script. Arabic has a right-to-left interface. For a personal name enter one author per line as `Family, Given`. Enclose an organisation or an undivided personal name in braces, such as `{World Health Organization}`.
+
+Formatting, plain-text recognition and file-format parsing run in the browser. Source records stay in the current tab. The app stores the interface language locally. Choosing DOI lookup sends the identifier to DOI.org and, if needed, Crossref to obtain a deposited metadata record. There is no sign-in, analytics or API key. [DOI content negotiation](https://citation.doi.org/docs.html) · [Crossref](https://www.crossref.org/documentation/retrieve-metadata/content-negotiation/)
+
+## Run locally or contribute
+
+A downloaded copy works offline for formatting. From the repository root, use Node.js 20 or newer and run `npm run dev`. Open `http://127.0.0.1:4173/`. The browser assets are included. A standard static HTTP server serving `docs/` also works.
+
+```sh
+npm test
+node scripts/verify-assets.mjs
+```
+
+To regenerate the bundled JavaScript dependencies, run `npm ci` followed by `npm run build`. The lockfile pins the package versions. GitHub Pages serves the contents of `docs/` from the main branch.
+
+For a correction, include the source type, style and edition, sample input, expected output and a pinpoint in the relevant guide. A public or invented test record makes the discrepancy reproducible. The [asset register](research/csl-assets.json) records upstream commits, authors, licences and checksums.
+
+## Credits and licence
+
+The original application and documentation use the [MIT licence](LICENSE). Frank Bennett's [citeproc-js](https://github.com/Juris-M/citeproc-js) renders CSL and [Citation.js](https://citation.js.org/) reads BibTeX and RIS. The [CSL contributors](https://citationstyles.org/) maintain the style and locale files. Third-party software, XML and fonts retain their own licences. [Third-party notices](THIRD-PARTY.md)

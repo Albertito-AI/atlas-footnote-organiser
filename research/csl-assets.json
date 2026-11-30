@@ -1,0 +1,447 @@
+{
+  "project": "Citation Style Language",
+  "project_url": "https://citationstyles.org/",
+  "verified_on": "2026-11-30",
+  "licence": "CC-BY-SA-3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "upstream": {
+    "styles": {
+      "repository": "https://github.com/citation-style-language/styles",
+      "commit": "2af1e5307375f5471e6c20a4050af5f5e41aacf2",
+      "licensing_notice": "https://github.com/citation-style-language/styles/blob/2af1e5307375f5471e6c20a4050af5f5e41aacf2/README.md#licensing"
+    },
+    "locales": {
+      "repository": "https://github.com/citation-style-language/locales",
+      "commit": "2a7d750cb8b1d01ad838b42a2309d58a4d695c1b",
+      "licensing_notice": "https://github.com/citation-style-language/locales/blob/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/README.md#licensing"
+    },
+    "oscola5_preview": {
+      "repository": "https://github.com/veale/styles",
+      "commit": "51c0b6ea791e09cd3974b5349fed829888b14b55",
+      "proposal": "https://github.com/citation-style-language/styles/pull/8115"
+    }
+  },
+  "styles": [
+    {
+      "path": "docs/styles/apa.csl",
+      "source": "https://raw.githubusercontent.com/citation-style-language/styles/2af1e5307375f5471e6c20a4050af5f5e41aacf2/apa.csl",
+      "sha256": "3917def5fc951b104d64216c3373096042368b9704ba269ca83c14ebaba889fc",
+      "git_blob": "d663d1e1b728c5fbc70dea233e1c0d09121e8909",
+      "id": "http://www.zotero.org/styles/apa",
+      "title": "APA Style 7th edition",
+      "style_class": "in-text",
+      "citation_format": "author-date",
+      "default_locale": null,
+      "bibliography": true,
+      "authors": [
+        "Brenton M. Wiernik",
+        "Andrew Dunning"
+      ],
+      "contributors": [
+        "Jay Pfaffman"
+      ],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "path": "docs/styles/australian-guide-to-legal-citation.csl",
+      "source": "https://raw.githubusercontent.com/citation-style-language/styles/2af1e5307375f5471e6c20a4050af5f5e41aacf2/australian-guide-to-legal-citation.csl",
+      "sha256": "7336f60a91f42982214c8449b1c11b5263fef242b4ceaf61492991c70bb8a1f3",
+      "git_blob": "9232ee97a9d810fa99b24f859fb17be66ee60960",
+      "id": "http://www.zotero.org/styles/australian-guide-to-legal-citation",
+      "title": "Australian Guide to Legal Citation 4th edition",
+      "style_class": "note",
+      "citation_format": "note",
+      "default_locale": "en-GB",
+      "bibliography": true,
+      "authors": [
+        "Sebastian Karcher"
+      ],
+      "contributors": [
+        "Matthew Watt"
+      ],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "path": "docs/styles/bluebook-law-review.csl",
+      "source": "https://raw.githubusercontent.com/citation-style-language/styles/2af1e5307375f5471e6c20a4050af5f5e41aacf2/bluebook-law-review.csl",
+      "sha256": "9f842bac2287e12066140d26d940a69cd2cbd2367d27bff350fedab8f2419336",
+      "git_blob": "2eab17767fd610a04d6f69a19c032507663928a1",
+      "id": "http://www.zotero.org/styles/bluebook-law-review",
+      "title": "Bluebook Law Review",
+      "style_class": "note",
+      "citation_format": "note",
+      "default_locale": "en-US",
+      "bibliography": false,
+      "authors": [
+        "Bruce D'Arcus",
+        "Nancy Sims"
+      ],
+      "contributors": [
+        "Patrick O'Brien",
+        "Timothy Magill",
+        "Shay Elbaum"
+      ],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "path": "docs/styles/chicago-author-date.csl",
+      "source": "https://raw.githubusercontent.com/citation-style-language/styles/2af1e5307375f5471e6c20a4050af5f5e41aacf2/chicago-author-date.csl",
+      "sha256": "002fade78d7e4fe9d42936a16b43a8066b097013f6255df40b1bfba6631eff9b",
+      "git_blob": "78652be4c1a2b5d7c47d5b74ffb7dcd94a67ed30",
+      "id": "http://www.zotero.org/styles/chicago-author-date",
+      "title": "Chicago Manual of Style 18th edition (author-date)",
+      "style_class": "in-text",
+      "citation_format": "author-date",
+      "default_locale": null,
+      "bibliography": true,
+      "authors": [
+        "Andrew Dunning"
+      ],
+      "contributors": [],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "path": "docs/styles/chicago-notes-bibliography.csl",
+      "source": "https://raw.githubusercontent.com/citation-style-language/styles/2af1e5307375f5471e6c20a4050af5f5e41aacf2/chicago-notes-bibliography.csl",
+      "sha256": "4b6be4bceaf8f3c31b49331c9f9e38c977f666d6ab80e19a2ac8482c7511abeb",
+      "git_blob": "af4289099035133f51975bf133f235e85daf0eef",
+      "id": "http://www.zotero.org/styles/chicago-notes-bibliography",
+      "title": "Chicago Manual of Style 18th edition (notes and bibliography)",
+      "style_class": "note",
+      "citation_format": "note",
+      "default_locale": null,
+      "bibliography": true,
+      "authors": [
+        "Andrew Dunning"
+      ],
+      "contributors": [],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "path": "docs/styles/china-national-standard-gb-t-7714-2025-numeric.csl",
+      "source": "https://raw.githubusercontent.com/citation-style-language/styles/2af1e5307375f5471e6c20a4050af5f5e41aacf2/china-national-standard-gb-t-7714-2025-numeric.csl",
+      "sha256": "3b5ab6249ce23b57954c9a4a67e0df422d8759b0573cae7e7de2f2ef94895faf",
+      "git_blob": "c80760bad63954ab958b8ebcc1bad218de30f03e",
+      "id": "http://www.zotero.org/styles/china-national-standard-gb-t-7714-2025-numeric",
+      "title": "China National Standard GB/T 7714-2025 (numeric, 中文)",
+      "style_class": "in-text",
+      "citation_format": "numeric",
+      "default_locale": "zh-CN",
+      "bibliography": true,
+      "authors": [
+        "Zeping Lee"
+      ],
+      "contributors": [],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "path": "docs/styles/harvard-university-of-leeds.csl",
+      "source": "https://raw.githubusercontent.com/citation-style-language/styles/2af1e5307375f5471e6c20a4050af5f5e41aacf2/harvard-university-of-leeds.csl",
+      "sha256": "b82a707dd9589841790d6bc622d97e98d2b095c02b05803ae2f989d30f88a34e",
+      "git_blob": "6873cad21abad1693536b77544ed1fc1d0e3b4a0",
+      "id": "http://www.zotero.org/styles/harvard-university-of-leeds",
+      "title": "University of Leeds (author-date/Harvard)",
+      "style_class": "in-text",
+      "citation_format": "author-date",
+      "default_locale": "en-GB",
+      "bibliography": true,
+      "authors": [
+        "Julian Onions"
+      ],
+      "contributors": [
+        "John Salter",
+        "David Kane",
+        "Patrick O'Brien",
+        "Tim Hopker-Blunt"
+      ],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "path": "docs/styles/ieee.csl",
+      "source": "https://raw.githubusercontent.com/citation-style-language/styles/2af1e5307375f5471e6c20a4050af5f5e41aacf2/ieee.csl",
+      "sha256": "b4c7619fc16c45a31e4cc3271eab94ffe83192d3b4c7fc729470a3b459448de3",
+      "git_blob": "7612c1512be1c1a5fa7c553b8a47a2170c0e52bd",
+      "id": "http://www.zotero.org/styles/ieee",
+      "title": "IEEE Reference Guide version 11.29.2023",
+      "style_class": "in-text",
+      "citation_format": "numeric",
+      "default_locale": null,
+      "bibliography": true,
+      "authors": [
+        "Michael Berkowitz"
+      ],
+      "contributors": [
+        "Julian Onions",
+        "Rintze Zelle",
+        "Stephen Frank",
+        "Sebastian Karcher",
+        "Giuseppe Silano",
+        "Patrick O'Brien",
+        "Brenton M. Wiernik",
+        "Oliver Couch",
+        "Andrew Dunning"
+      ],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "path": "docs/styles/modern-language-association.csl",
+      "source": "https://raw.githubusercontent.com/citation-style-language/styles/2af1e5307375f5471e6c20a4050af5f5e41aacf2/modern-language-association.csl",
+      "sha256": "e1432698ef28938d044b06bd45ddcc57d6b974cec25f71007075646a11f99484",
+      "git_blob": "233c13d8a6964849cb07803b857a564bfa331674",
+      "id": "http://www.zotero.org/styles/modern-language-association",
+      "title": "MLA Handbook 9th edition (in-text citations)",
+      "style_class": "in-text",
+      "citation_format": "author",
+      "default_locale": null,
+      "bibliography": true,
+      "authors": [
+        "Sebastian Karcher",
+        "Andrew Dunning"
+      ],
+      "contributors": [
+        "Patrick O'Brien"
+      ],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "path": "docs/styles/nlm-citation-sequence.csl",
+      "source": "https://raw.githubusercontent.com/citation-style-language/styles/2af1e5307375f5471e6c20a4050af5f5e41aacf2/nlm-citation-sequence.csl",
+      "sha256": "492f7935df42054b33d515f7275122f419780df990ea35925dcbbff0fecf1137",
+      "git_blob": "1285bd9316ccfda091777881d65d38552449913c",
+      "id": "http://www.zotero.org/styles/nlm-citation-sequence",
+      "title": "NLM/Vancouver: Citing Medicine 2nd edition (citation-sequence)",
+      "style_class": "in-text",
+      "citation_format": "numeric",
+      "default_locale": null,
+      "bibliography": true,
+      "authors": [
+        "Michael Berkowitz",
+        "Andrew Dunning"
+      ],
+      "contributors": [
+        "Petr Hlustik",
+        "Sebastian Karcher",
+        "Charles Parnot",
+        "Sean Takats"
+      ],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "path": "docs/styles/oscola.csl",
+      "source": "https://raw.githubusercontent.com/citation-style-language/styles/2af1e5307375f5471e6c20a4050af5f5e41aacf2/oscola.csl",
+      "sha256": "b51ea5728f78c460746174d1a3944383d8bb6027b606e0c651f14b3af521c923",
+      "git_blob": "e2d82bd79dbc924868a18acc37b656b7daf2024f",
+      "id": "http://www.zotero.org/styles/oscola",
+      "title": "OSCOLA 4th edition",
+      "style_class": "note",
+      "citation_format": "note",
+      "default_locale": "en-GB",
+      "bibliography": true,
+      "authors": [
+        "Sebastian Karcher",
+        "Andrew Dunning"
+      ],
+      "contributors": [],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "path": "docs/styles/oscola-5-preview.csl",
+      "source": "https://raw.githubusercontent.com/veale/styles/51c0b6ea791e09cd3974b5349fed829888b14b55/oscola.csl",
+      "sha256": "27c7de8dfdabb67d2261c5d25db89092a3a028a63134b73646b3c5f286fd39e0",
+      "git_blob": "7f61e8319c303d74fa3d98b4fd2bb428abea3e5e",
+      "id": "http://www.zotero.org/styles/oscola",
+      "title": "OSCOLA 5th edition",
+      "status": "community preview",
+      "style_class": "note",
+      "citation_format": "note",
+      "default_locale": "en-GB",
+      "bibliography": true,
+      "authors": [
+        "Michael Veale"
+      ],
+      "contributors": [
+        "Sebastian Karcher",
+        "Andrew Dunning"
+      ],
+      "rights": "This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  ],
+  "locales": [
+    {
+      "path": "docs/locales/locales-ar.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-ar.xml",
+      "sha256": "4b9240652d3bbf9eb2d9a5fc5894810c2180c40624c55e605f3297f4d8f03215",
+      "git_blob": "23a0600d743247f734d87b617e86f7bd366fe0e1",
+      "locale": "ar",
+      "translators": [
+        "Mazen Amria",
+        "abdealikhurrum",
+        "Dr. Ayman Saleh",
+        "Soufien Mestaoui"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-de-DE.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-de-DE.xml",
+      "sha256": "befaeb7c9b4f2ce8e4b7e4ef028500c317ba4e92a5edf2125dad267b9b9951ad",
+      "git_blob": "87ec7f698f0137f69f08ce2005cff8baef2d7933",
+      "locale": "de-DE",
+      "translators": [
+        "Till A. Heilmann",
+        "Ulrich",
+        "Rintze M. Zelle",
+        "Sebastian Karcher",
+        "jakov",
+        "Patrick O'Brien",
+        "Nicolas Chachereau"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-en-GB.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-en-GB.xml",
+      "sha256": "e4a1fed9cec04b5fed5e9027b4055925cd4d8f7c9fe233eb0ceca6d4be3999f6",
+      "git_blob": "e30e7886bff6dea9e88cc55a2deb76d58fabeae1",
+      "locale": "en-GB",
+      "translators": [
+        "Andrew Dunning",
+        "Sebastian Karcher",
+        "Rintze M. Zelle"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-en-US.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-en-US.xml",
+      "sha256": "ac864c7c21166b4390d82c31792cdc509400727fa0060b43d8aa17e07f9cb079",
+      "git_blob": "0d74676be4376660f43f2fdb4bf7cade9cf15fe6",
+      "locale": "en-US",
+      "translators": [
+        "Andrew Dunning",
+        "Sebastian Karcher",
+        "Rintze M. Zelle",
+        "Denis Meier",
+        "Brenton M. Wiernik"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-es-ES.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-es-ES.xml",
+      "sha256": "ae4a12f612be754e54843ba88ae6641eb708647cea164b5b922bb6bf9b21c91f",
+      "git_blob": "adbcd4d089ae378e1d7973147f39f2977c033cd3",
+      "locale": "es-ES",
+      "translators": [
+        "javimat"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-fr-FR.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-fr-FR.xml",
+      "sha256": "bd6820660e6a4dab73bfd48df7348320708263b413c06fdd2e5445bcdf788bfb",
+      "git_blob": "ef20b16276e77c2724a9bcd21e21f86da9c42b7c",
+      "locale": "fr-FR",
+      "translators": [
+        "Grégoire Colly",
+        "Collectif Zotero francophone"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-id-ID.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-id-ID.xml",
+      "sha256": "47135d3f246528535ee58f0104772e1d643799a0586737c7f428d21826bee4af",
+      "git_blob": "c04e97584cb6f53effda65886e54ade443885d2b",
+      "locale": "id-ID",
+      "translators": [
+        "faizhabibullah",
+        "Deden Habibi",
+        "xbypass",
+        "mzaini30",
+        "rusli3"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-ja-JP.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-ja-JP.xml",
+      "sha256": "5167d0686946405a0531c484b61a6e0e43b652631443f06908b3396ce6ffb543",
+      "git_blob": "84aa5b7bdd52bf6c612c93852ff390b466dd8be8",
+      "locale": "ja-JP",
+      "translators": [
+        "Shoji Takahashi",
+        "cmplstofB"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-nl-NL.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-nl-NL.xml",
+      "sha256": "6e5e7f23ed696903b05e36d766b4334b6a6863653d5a1176706df23492deb6d5",
+      "git_blob": "dc9ab18d59800ecae355348c6b46bcb98c637f57",
+      "locale": "nl-NL",
+      "translators": [
+        "Rintze M. Zelle",
+        "K. Avonts",
+        "ZambiblasianOgre",
+        "H. Stroom"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-pt-BR.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-pt-BR.xml",
+      "sha256": "f67d781260405ea7617d43e20eb0c363e4e3db4e420d9b017ba9c9c2b797e12b",
+      "git_blob": "8a06c0bb5aef4fb0443451b95046a1c587277a98",
+      "locale": "pt-BR",
+      "translators": [
+        "José Antonio Meira da Rocha",
+        "Meira da Rocha",
+        "Renato Cirino",
+        "André Luiz Appel",
+        "Isabelly Silva"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-th-TH.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-th-TH.xml",
+      "sha256": "fc076aca10db217767fe1f5351e6cd5a41c58de069d691c5750fc96d08c5438b",
+      "git_blob": "8f47cb2671708dda9c80d88a0677c9949caa5641",
+      "locale": "th-TH",
+      "translators": [
+        "Dusit Laohasinnarong",
+        "Watcharakorn Kaobath"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-zh-CN.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-zh-CN.xml",
+      "sha256": "95cebc667f2da8fb5b9864e49941e3f867d59f79feba929bc58e8ed6bfd4d582",
+      "git_blob": "6f2bb7696c69feec60bbd4c1fb929d6822c73f44",
+      "locale": "zh-CN",
+      "translators": [
+        "rongls",
+        "sati-bodhi",
+        "Heromyth",
+        "Zeping Lee",
+        "韩小土",
+        "韩敏义"
+      ]
+    },
+    {
+      "path": "docs/locales/locales-zh-TW.xml",
+      "source": "https://raw.githubusercontent.com/citation-style-language/locales/2a7d750cb8b1d01ad838b42a2309d58a4d695c1b/locales-zh-TW.xml",
+      "sha256": "207f39ff0c6f287fbffbd08d48b263d6aee8053125b7db54f4ef26899f5a7912",
+      "git_blob": "5dd6ff20aabfca907cfd8919f4997dea003f437d",
+      "locale": "zh-TW",
+      "translators": [
+        "sati-bodhi"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+import { createServer } from 'node:http';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { resolve, relative, extname, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+
+const { values } = parseArgs({options:{
+  host:{type:'string',default:'127.0.0.1'},port:{type:'string',default:'4173'},strictPort:{type:'boolean'}
+}});
+const root=fileURLToPath(new URL('../docs/',import.meta.url));
+const types={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.xml':'application/xml','.csl':'application/xml','.svg':'image/svg+xml','.txt':'text/plain','.woff2':'font/woff2'};
+const server=createServer(async(req,res)=>{
+  if (!['GET','HEAD'].includes(req.method)) {res.writeHead(405).end();return;}
+  try {
+    const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
+    const path=resolve(root,'.'+(pathname.endsWith('/') ? pathname+'index.html' : pathname));
+    const rel=relative(root,path);
+    if (rel==='..' || rel.startsWith('..'+sep) || !(await stat(path)).isFile()) throw new Error();
+    res.writeHead(200,{'Content-Type':(types[extname(path)]||'application/octet-stream')+'; charset=utf-8'});
+    if (req.method==='HEAD') res.end();
+    else createReadStream(path).on('error',()=>res.destroy()).pipe(res);
+  } catch {res.writeHead(404).end('File unavailable');}
+});
+server.listen(Number(values.port),values.host,()=>console.log('Citation Atlas: http://'+values.host+':'+values.port));

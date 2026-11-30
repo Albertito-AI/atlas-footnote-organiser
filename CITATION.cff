@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "To cite Citation Atlas, use the software record below."
+title: "Citation Atlas"
+type: software
+authors:
+  - family-names: Tan
+    given-names: Albert
+repository-code: "https://github.com/Albertito-AI/citation-atlas"
+license: MIT
