@@ -4,6 +4,8 @@ import { helpText } from './help-text.mjs';
 import { blank, coreFields, optionalFields, fieldValue, setField, missingFields, parseInput, cleanDoi, lookupDoi } from './records.mjs';
 import { safeFragment } from './format.mjs';
 import { formatAsync } from './render-client.mjs';
+import {parenthesisMode,parenthesisAuthority} from './parentheses.mjs';
+import {parenthesisText} from './parenthesis-text.mjs';
 
 const $ = id=>document.getElementById(id);
 function savedLanguage() {
@@ -16,6 +18,7 @@ function savedLanguage() {
 }
 let language = savedLanguage();
 const t = key=>messages[language][key] || messages.en[key] || key;
+const pt = key=>parenthesisText[language][key];
 const fieldKeys = {
   title:'title',author:'authors',editor:'editors','container-title':'container','container-title-short':'shortTitle',
   publisher:'publisher','publisher-place':'place',issued:'noDate',volume:'volume',issue:'issue',page:'pages',edition:'edition',
@@ -35,15 +38,17 @@ const fieldLabel = (key,item) => {
 const first = examples.article;
 const state = {
   item:structuredClone(first.item),style:first.style,locale:'',mode:'paste',output:'cite',locator:first.locator,label:first.label,
-  paperNumber:'1',raw:first.raw,original:first.raw,sample:'article',dirtyPaste:false,dirtyDoi:false,sourceStatus:'',lookupBusy:false
+  paperNumber:'1',raw:first.raw,original:first.raw,sample:'article',dirtyPaste:false,dirtyDoi:false,sourceStatus:'',lookupBusy:false,explanation:''
 };
 const findStyle = ()=>styles.find(s=>s.id===state.style);
 const xmlCache=new Map();
+const packagedXml=typeof ATLAS_PACKAGED_XML==='undefined' ? null : ATLAS_PACKAGED_XML;
 let localePromise;
 let timer=0, revision=0, currentCopy=null, activeLookup=null, copyRevision=0;
 function xml(path) {
   if (!xmlCache.has(path)) {
-    const req=fetch(path).then(r=>{if (!r.ok) throw new Error('formatError'); return r.text();}).catch(error=>{xmlCache.delete(path); throw error;});
+    const url=packagedXml ? new URL(packagedXml[path],import.meta.url) : path;
+    const req=fetch(url).then(r=>{if (!r.ok) throw new Error('formatError'); return r.text();}).catch(error=>{xmlCache.delete(path); throw error;});
     xmlCache.set(path,req);
   }
   return xmlCache.get(path);
@@ -168,11 +173,38 @@ function drawLanguage() {
   schedule(0);
 }
 function showMessage(key) {
-  const n=$('citation');n.textContent=t(key);n.classList.add('empty');$('copy').disabled=true;currentCopy=null;
+  const n=$('citation');n.textContent=key==='invalidPhrase'?pt(key):t(key);n.classList.add('empty');$('copy').disabled=true;currentCopy=null;
+  if (key==='invalidPhrase') drawParentheses({mode:'legal'});else $('parentheses').hidden=true;
+}
+function drawParentheses(model) {
+  const panel=$('parentheses'),forms=$('named-forms'),extra=$('parentheses-extra');
+  forms.replaceChildren();extra.hidden=true;panel.hidden=!model;
+  if (!model) return;
+  panel.dataset.mode=model.mode;
+  $('parentheses-heading').textContent=pt('heading');
+  $('parentheses-use').textContent=pt(model.mode);
+  $('parentheses-authority').textContent=pt('authority');
+  $('parentheses-authority').href=parenthesisAuthority(findStyle());
+  $('explanation-form').hidden=model.mode!=='legal';
+  if (model.mode==='legal') {
+    $('explanation-label').textContent=pt('optional');$('case-explanation').placeholder=pt('draftHint');
+    if ($('case-explanation').value!==state.explanation) $('case-explanation').value=state.explanation;
+    $('explanation-help').textContent=pt('simplePhrase');
+  }
+  for (const part of model.parts || []) {
+    const row=document.createElement('div'),label=document.createElement('p'),value=document.createElement('span'),button=document.createElement('button');
+    row.className='parenthesis-part';label.textContent=pt(part.label);value.dir='auto';value.className='parenthesis-value';value.append(safeFragment(part.html));
+    button.type='button';button.className='suggestion-copy';button.textContent=pt('copyNamed');button.setAttribute('aria-label',pt('copyNamed')+' '+value.textContent);
+    button.addEventListener('click',()=>copyToClipboard({html:value.innerHTML,plain:value.textContent},value));
+    row.append(label,value,button);forms.append(row);
+  }
+  if (model.advice) {extra.textContent=pt(model.advice);extra.hidden=false;}
 }
 function schedule(wait=80) {
   const version=++revision; ++copyRevision;clearTimeout(timer);currentCopy=null;$('copy').disabled=true;
   $('copy-status').textContent='';$('copy-label').textContent=t('copy');
+  $('named-forms').replaceChildren();
+  if (parenthesisMode(findStyle(),state.item,state.output)!=='legal' || $('parentheses').dataset.mode!=='legal') $('parentheses').hidden=true;
   if ((state.mode==='paste'&&state.dirtyPaste)||(state.mode==='doi'&&state.dirtyDoi)) {showMessage('empty');return;}
   if (!state.item.title?.trim()) {showMessage('noSource');return;}
   timer=setTimeout(()=>render(version),wait);
@@ -182,7 +214,7 @@ async function render(version) {
     const style=findStyle();
     const [styleXml,languageFiles]=await Promise.all([xml('./styles/'+style.id+'.csl'),localeFiles()]);
     if (version!==revision) return;
-    const output=await formatAsync({style,xml:styleXml,locales:languageFiles,item:state.item,locale:state.locale,output:state.output,locator:state.locator,label:state.label,paperNumber:state.paperNumber});
+    const output=await formatAsync({style,xml:styleXml,locales:languageFiles,item:state.item,locale:state.locale,output:state.output,locator:state.locator,label:state.label,paperNumber:state.paperNumber,recommendations:true,explanation:state.explanation});
     if (version!==revision || output.cancelled) return;
     if (output.message) {showMessage(output.message);return;}
     const n=$('citation');
@@ -192,6 +224,7 @@ async function render(version) {
     const clip=n.cloneNode(true);
     for (const div of [...clip.querySelectorAll('div')].reverse()) div.replaceWith(...div.childNodes);
     currentCopy={html:clip.innerHTML,plain:n.textContent.replace(/\s+/g,' ').trim()};
+    drawParentheses(output.recommendation);
     const gaps=missingFields(state.item);
     if (gaps.length) {
       const more=t('incomplete')+' · '+gaps.map(k=>fieldLabel(k,state.item)).join(', ');
@@ -211,6 +244,7 @@ function setMode(mode) {
   stopLookup(); state.mode=mode;drawModes();sourceStatus('');renderControls();schedule(0);
 }
 function loadItem(item, raw, options={}) {
+  state.explanation='';
   state.item=item;state.original=raw;state.raw=raw;state.dirtyPaste=false;state.dirtyDoi=false;
   state.sample=options.sample||'';state.locator=options.locator||'';state.label=options.label||'page';
   if(options.style) state.style=options.style;
@@ -251,12 +285,14 @@ $('lookup').addEventListener('click',async()=>{
 });
 $('manual-panel').addEventListener('input',e=>{
   const key=e.target.dataset.field;if(!key) return;
+  state.explanation='';
   setField(state.item,key,e.target.value);state.sample='';$('sample').value='';state.dirtyDoi=false;
   if(key==='atlas.jurisdiction') {drawFields();document.getElementById('f-'+key)?.focus();}
   renderControls();schedule();
 });
 $('source-type').addEventListener('change',e=>{
   const value=e.target.value,previous=state.item;
+  state.explanation='';
   // Keep descriptive fields that are shared across types. Drop unrelated case/report data.
   const common=['title','author','issued','URL','DOI','language','accessed'];
   state.item={...blank(value),...Object.fromEntries(common.filter(k=>previous[k]).map(k=>[k,previous[k]]))};
@@ -269,10 +305,12 @@ $('style').addEventListener('change',e=>{state.style=e.target.value;state.output
 $('locale').addEventListener('change',e=>{state.locale=e.target.value;renderControls();schedule(0);});
 $('outputs').addEventListener('click',e=>{if(e.target.dataset.output){state.output=e.target.dataset.output;renderControls();schedule(0);}});
 for (const [id,prop] of [['label','label'],['pin','locator'],['paper-number','paperNumber']]) {
-  $(id).addEventListener('input',e=>{state[prop]=e.target.value;renderControls();schedule();});
+  $(id).addEventListener('input',e=>{if(prop==='label' || prop==='locator') state.explanation='';state[prop]=e.target.value;renderControls();schedule();});
 }
-$('copy').addEventListener('click',async()=>{
-  const result=currentCopy; if (!result) return;
+$('case-explanation').addEventListener('input',e=>{state.explanation=e.target.value;schedule();});
+$('copy').addEventListener('click',()=>copyToClipboard(currentCopy,$('citation')));
+async function copyToClipboard(result,node) {
+  if (!result) return;
   const seq=++copyRevision;let status='copied';
   try {
     if (!navigator.clipboard?.write || typeof ClipboardItem==='undefined') throw new Error();
@@ -280,12 +318,12 @@ $('copy').addEventListener('click',async()=>{
   } catch {
     try {await navigator.clipboard.writeText(result.plain);status='copiedPlain';}
     catch {
-      const sel=window.getSelection();const range=document.createRange();range.selectNodeContents($('citation'));sel.removeAllRanges();sel.addRange(range);
+      const sel=window.getSelection();const range=document.createRange();range.selectNodeContents(node);sel.removeAllRanges();sel.addRange(range);
       status='copyFail';
     }
   }
   if (seq===copyRevision) $('copy-status').textContent=t(status);
-});
+}
 function route() {
   const routeId=['#guide','#help'].includes(location.hash) ? location.hash.slice(1) : 'workspace';
   for (const id of ['workspace','guide','help']) $(id).hidden=id!==routeId;

@@ -1,0 +1,1 @@
+import{m as s}from"./shared-6I7BBS5O.mjs";var l=new Map,t;self.onmessage=({data:e})=>{try{e.xml&&l.set(e.input.style.id,e.xml),e.locales&&(t=e.locales);let o=s({...e.input,xml:l.get(e.input.style.id),locales:t});self.postMessage({result:o})}catch{self.postMessage({result:{message:"formatError"}})}};

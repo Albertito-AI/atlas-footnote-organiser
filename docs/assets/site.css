@@ -104,3 +104,11 @@ footer{border-top:1px solid var(--line);background:#fafbfc}
 .help-reading{padding:1.35rem 1.5rem}.help-reading h2{font-size:1.5rem;margin-bottom:.8rem}
 .help-reading a{display:block;padding:.5rem 0}.help-reading .return-link{border-top:1px solid var(--line);margin-top:.6rem;padding-top:.9rem}
 @media(max-width:43rem){.help-layout{grid-template-columns:1fr;gap:1rem}.navbar nav{flex-wrap:wrap}}
+.parentheses { margin-block: 1.15rem; padding-block: 1rem; border-block: 1px solid var(--line,#d7dbde); }
+.parentheses h3 { margin: 0 0 .45rem; font: inherit; font-weight: 700; }
+.parentheses p { margin: .4rem 0; line-height: 1.5; }
+.parentheses a, .suggestion-copy { font-size: .85rem; }
+.parenthesis-part { margin-block: .7rem; }
+.parenthesis-value { display: inline-block; margin-inline-end: .65rem; font-family: Baskervville,Georgia,serif; }
+.suggestion-copy { background: transparent; border: 1px solid #aab5c4; color: #264679; padding: .3rem .55rem; border-radius: .35rem; cursor: pointer; }
+.parentheses [hidden] { display: none; }

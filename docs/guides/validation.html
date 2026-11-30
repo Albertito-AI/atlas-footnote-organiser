@@ -7,7 +7,7 @@
 <body class="handbook"><header class="doc-header"><a class="mast" href="../"><span aria-hidden="true">¶</span> Atlas <i>Footnote Organiser</i></a><a href="../">Open the formatter</a></header>
 <div class="doc-shell"><nav class="documents" aria-label="Project documentation"><a href="how-to.html">Student handbook</a><a href="logic.html">Logic and functions</a><a href="whitepaper.html">White paper</a><a href="styles.html">Style guide</a><a href="validation.html" aria-current="page">Accuracy tests</a></nav><main><article><section id="citation-accuracy-and-regression-report" class="level1">
 <h1>Citation accuracy and regression report</h1>
-<p><strong>Atlas Footnote Organiser 1.0.2 · 30 November 2026</strong></p>
+<p><strong>Atlas Footnote Organiser 1.1.0 · 30 November 2026</strong></p>
 <p>The first release could produce a convincing citation after changing the identity of an author or the meaning of a pinpoint. We tested published examples, traced the discrepancies to the import, editing or rendering step, and reran the same inputs after correcting the code. The original 42 tests had concentrated on a small number of well-formed examples. Similar-looking negative examples and a real metadata response exposed faults that those examples could never detect.</p>
 <section id="results" class="level2">
 <h2>Results</h2>
@@ -47,8 +47,8 @@
 </tr>
 <tr class="even">
 <td>Student workspace</td>
-<td>Nine translated interfaces, 13 citation locales with an Arabic interface, and six workflows covering input, editing, cancellation, stale previews and copying</td>
-<td style="text-align: right;">28</td>
+<td>Nine translated interfaces, 13 citation locales with an Arabic interface, and nine workflows covering input, editing, cancellation, stale previews, parenthetical suggestions and copying</td>
+<td style="text-align: right;">31</td>
 </tr>
 <tr class="odd">
 <td>Additional boundary cases</td>
@@ -61,13 +61,23 @@
 <td style="text-align: right;">42</td>
 </tr>
 <tr class="odd">
+<td>Parenthetical guidance</td>
+<td>Named-author forms, APA quotation placement in 13 citation locales, legal explanations, translation completeness and suppression where inappropriate</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr class="even">
+<td>Browser packaging</td>
+<td>Published resource addresses, pinned style and language bytes, actual worker output and a simulated upgrade from a cached build</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
 <td><strong>Total</strong></td>
 <td><strong>Automated tests</strong></td>
-<td style="text-align: right;"><strong>637</strong></td>
+<td style="text-align: right;"><strong>668</strong></td>
 </tr>
 </tbody>
 </table>
-<p>On the archived <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/tree/e349b367473c15f32ae41d6cbe0afc0c330b95f1">1.0.0 revision</a>, 29 of the original 75 focused academic, legal and international trials failed. The same expectations now pass. They include seven academic, fourteen legal and eight metadata failures. A rule shared by two presets can account for two failures. The 637 tests have different purposes. Rendering Japanese and Thai labels proves something different from matching a specific footnote in a legal style manual.</p>
+<p>On the archived <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/tree/e349b367473c15f32ae41d6cbe0afc0c330b95f1">1.0.0 revision</a>, 29 of the original 75 focused academic, legal and international trials failed. The same expectations now pass. They include seven academic, fourteen legal and eight metadata failures. A rule shared by two presets can account for two failures. The 668 tests have different purposes. Rendering Japanese and Thai labels proves something different from matching a specific footnote in a legal style manual.</p>
 </section>
 <section id="why-the-errors-occurred" class="level2">
 <h2>Why the errors occurred</h2>
@@ -118,10 +128,18 @@
 <h3>A neighbouring provision in the Australian guide</h3>
 <p>Version 1.0.1 recognised the internal hyphen in example 15 of AGLC4 rule 3.1.4. The very next example uses section <code>3.2.1</code> of the <em>Gambling Regulation Act 2003</em> (Vic). The section validator treated the internal full stops as invalid characters and the paste recogniser discarded the structure. Version 1.0.2 recognises integers separated by dots within a provision. The three added trials exercise manual entry, pasted text, and a list of two dotted provisions. The last trial also checks that an empty component (<code>3..2.1</code>) requires review. <a href="https://law.unimelb.edu.au/__data/assets/pdf_file/0011/3090935/AGLC4-with-Bookmarks.pdf#page=95">AGLC4, r 3.1.4, examples 15–16</a></p>
 </section>
+<section id="a-returning-browser-and-a-new-release" class="level3">
+<h3>A returning browser and a new release</h3>
+<p>During the 1.0.2 rollout, a returning Chrome tab loaded the current handbook while reusing the earlier citation parser. The source tests had passed. The mismatch arose because the browser had cached different content at the same module URL. Version 1.1.0 ships content-based filenames for the app, worker, citation engine, styles and language dictionaries. Existing build files stay available for open tabs. The workspace tests import the same entry point that the public HTML declares. An isolated upgrade trial changes the parser, rebuilds it, and verifies that the new entry address differs and the prior entry still has its original bytes.</p>
+</section>
+<section id="parenthetical-suggestions" class="level3">
+<h3>Parenthetical suggestions</h3>
+<p>The four author–date and author–page presets use the processor’s author-suppression mechanism. APA offers the two placements separately for a short quotation introduced by its author. MLA leaves an already identified whole work without a redundant set of parentheses. A Bluebook explanatory phrase is entered by the student, stays with that occurrence, and appears only on a supported case note. The additional trials check placement, the copied text, authorless records, visibility when switching outputs, punctuation, Arabic layout and source changes. <a href="how-to.html#where-parentheses-belong">Worked examples and authorities</a></p>
+</section>
 </section>
 <section id="reproducing-the-checks" class="level2">
 <h2>Reproducing the checks</h2>
-<p>Use Node.js 24 from a checkout of this release. <code>npm ci</code> installs the locked dependencies. <code>npm run verify</code> checks the hashes of all 12 style definitions and 13 locale dictionaries, runs the test suite, then reproduces the ten worked outputs and two unresolved-input cases in the white paper. The tests run offline after installation. Running <code>npm run build</code> and <code>git diff --exit-code -- docs/assets/vendor</code> also checks the shipped browser bundle against the lockfile. Use <code>npm run test:writer</code> with LibreOffice Writer and <code>unzip</code> installed to run the file-interchange trial. GitHub Actions checks pushes and pull requests, including the Writer trial. On <code>main</code> the workflow packages the tested <code>docs/</code> directory. The deployment job requires the verification job to succeed. A failed check therefore leaves the last successful public build in place. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/tree/main/test">Test sources</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/.github/workflows/validate.yml">Verification workflow</a></p>
+<p>Use Node.js 24 from a checkout of this release. <code>npm ci</code> installs the locked dependencies. <code>npm run verify</code> checks the hashes of all 12 style definitions and 13 locale dictionaries, runs the test suite, then reproduces the ten worked outputs and two unresolved-input cases in the white paper. The tests run offline after installation. Running <code>npm run build</code> and <code>git diff --exit-code -- docs/assets/vendor docs/assets/build docs/index.html</code> also checks the shipped browser bundle against the lockfile. Use <code>npm run test:writer</code> with LibreOffice Writer and <code>unzip</code> installed to run the file-interchange trial. GitHub Actions checks pushes and pull requests, including the Writer trial. On <code>main</code> the workflow packages the tested <code>docs/</code> directory. The deployment job requires the verification job to succeed. A failed check therefore leaves the last successful public build in place. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/tree/main/test">Test sources</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/.github/workflows/validate.yml">Verification workflow</a></p>
 <p>For a correction, supply one public or invented source record, the style and edition, the actual output, the expected output and the relevant manual provision. An adequate regression includes a neighbouring example that should behave differently. This makes the rule independently auditable when the software or an upstream style changes.</p>
 </section>
 <section id="scope-of-the-evidence" class="level2">

@@ -65,6 +65,23 @@ You quote Baron on page 194. Your reference list gives the article’s pages as 
 
 **Answer.** Restore `193–200` to **Source pages**. Put `194` in **Pinpoint**, with **Locator type** set to **Page**. The reference list identifies the entire article. The citation beside the quotation identifies the passage. [Compare styles and worked examples](STYLES.md)
 
+## Where parentheses belong
+
+Choose an in-text style and look below the pinpoint fields for **Using parentheses**. The large preview is the usual citation for a source named outside your sentence. If you have already named the author, copy the smaller suggestion where it belongs in the sentence. Each copy button copies exactly the form beside it.
+
+| With the Baron article and page 194 | When your sentence already names Baron |
+| --- | --- |
+| APA 7 gives `(Baron, 2013, p. 194)`. | For a short quotation introduced by Baron, put `(2013)` immediately after her name and `(p. 194)` after the quotation. The tool gives each fragment its own copy button. When a quotation comes first, APA allows the locator to follow the year after the author. If both author and year already appear naturally in your prose, an additional year in parentheses can be unnecessary. [APA narrative citations](https://apastyle.apa.org/style-grammar-guidelines/citations/basic-principles/parenthetical-versus-narrative) · [APA quotations and exceptions](https://apastyle.apa.org/style-grammar-guidelines/citations/quotations/index) |
+| MLA 9 gives `(Baron 194)`. | Copy `(194)` after the relevant words. If the prose identifies the whole work and you have no locator, you may already have a complete citation. When your paper uses several works by this author, distinguish the intended title. [MLA’s Baron example](https://style.mla.org/in-text-citations-overview/) |
+| Chicago 18 author-date gives `(Baron 2013, 194)`. | Write `Baron (2013, 194)` when introducing the source. A possessive author’s name can also precede the parenthesised date. [Framingham State University examples](https://library.framingham.edu/cite-sources/chicago) · [Chicago §13.119 explained](https://sjcme.libguides.com/c.php?g=1478504&p=11015253) |
+| Leeds Harvard gives `(Baron, 2013, p.194)`. | Write `Baron (2013, p.194)`. The abbreviated page label and spacing belong to the Leeds variant. [Leeds Harvard basics](https://library.leeds.ac.uk/info/1402/referencing/50/leeds-harvard-introduction) · [Leeds example with a pinpoint](https://library.leeds.ac.uk/referencing-examples/9/leeds-harvard/534/reference-work) |
+
+For Vancouver/NLM, `(7)` identifies the seventh reference in your paper. Reuse your assigned number. IEEE and the Chinese numeric style use their own bracketed forms. In a bibliography there is no sentence to complete, so the recommendation is hidden. The formatter cannot see the sentences surrounding your quotation. Block quotations, grouped sources and author–year disambiguation require their own checks.
+
+### Explaining a legal authority
+
+In a supported US case under **Bluebook · Law Review (CSL)**, the optional **Explanatory parenthetical** field lets you add a short proposition from your reading of the judgment. In a simple case note it follows the court/year parenthesis and precedes the final full stop. Leave the field blank to copy the original case citation. A short paraphrase can contain balanced internal parentheses. The app adds the outer pair. Cite the precise page that supports your explanation. Switching cases or changing the pinpoint clears the draft. Full-sentence quotations, citation signals and subsequent history need their own treatment. [Georgetown Law, explanatory parentheticals](https://www.law.georgetown.edu/academics/wp-content/uploads/sites/58/2026/07/Parentheticals_2026.pdf)
+
 ## Checking an unexpected result
 
 The [accuracy report](VALIDATION.md) shows which outputs were checked against published examples, how to reproduce a discrepancy and which cases need human review. For a year span, enter `2008/2012`. A structured approximate date can appear as `c. 2008/2012 [season 2]`; editing either endpoint preserves the other details.
