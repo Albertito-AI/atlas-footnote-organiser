@@ -189,4 +189,30 @@ test('switching from an unfinished DOI back to an edited paste never copies an e
   assert.equal($('raw').value,'ibid.');assert.equal($('source-status').textContent,messages.en.fixPaste);
   assert.ok($('copy').disabled);assert.doesNotMatch($('citation').textContent,/Ostrom/);
 });
+test('the pasted SSRN citation converts offline in every menu format and keeps its withdrawal notice visible',async()=>{
+  change('ui-lang','en');change('locale','');click('[data-mode="paste"]');
+  const raw=readFileSync(new URL('./fixtures/ssrn-cheng-owen.txt',import.meta.url),'utf8').trim();
+  let lookups=0;remote=async()=>{lookups++;throw new Error('Unexpected lookup');};
+  change('raw',raw,'input');
+  const choices=[...$('target').options].map(option=>option.value);
+  for (const value of choices) {
+    change('target',value);$('convert').click();await ready();
+    const result=$('citation').textContent;
+    assert.equal($('target').value,value);
+    assert.ok(result.trim(),value);
+    assert.match($('checks').textContent,/withdrawn/iu);assert.equal($('checks').hidden,false);
+    const [id,output]=value.split(':');
+    if (output==='reference' || styles.find(s=>s.id===id).mode==='note') {
+      assert.match(result,/withdrawn/iu,value);assert.match(result,/UTAUT2/iu,value);
+      assert.match(result,/Cheng/iu,value);assert.match(result,/Owen/iu,value);
+      assert.doesNotMatch(result,/Available at SSRN|\]\(http/iu,value);
+    }
+    if (value==='apa:cite') assert.equal(result,'(Cheng & Owen, 2024)');
+  }
+  assert.equal(lookups,0);assert.equal($('raw').value,raw);
+  $('review-details').click();await ready();
+  assert.equal($('source-type').value,'article');assert.equal($('f-issued').value,'2024-05-15');
+  assert.equal($('f-DOI').value,'10.2139/ssrn.5241306');
+  assert.equal($('f-URL').value,'https://ssrn.com/abstract=5241306');
+});
 test.after(()=>dom.window.close());

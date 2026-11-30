@@ -11,6 +11,7 @@ const common={title:'Reading the Field',author:[{family:'Moyo',given:'Ada'},{fam
 // paths; the separate authority fixtures check published punctuation and sample texts.
 const sources={
   'article-journal':{...common,'container-title':'Field Studies',volume:'4',issue:'2',page:'80-104'},
+  article:{...common,publisher:'Example Repository',URL:'https://example.org/papers/12'},
   book:{...common,publisher:'Study Press',edition:'2'},
   chapter:{...common,'container-title':'Field Methods',editor:[{family:'Chen',given:'Min'}],publisher:'Study Press',page:'80-104'},
   webpage:{...common,'container-title':'Research Library',URL:'https://example.org/field',accessed:{'date-parts':[[2024,2,29]]}},

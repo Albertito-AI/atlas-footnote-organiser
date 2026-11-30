@@ -29,7 +29,7 @@ export const locales = {
   'de-DE': 'Deutsch', 'ja-JP': '日本語', 'nl-NL': 'Nederlands'
 };
 export const kinds = {
-  'article-journal': 'article', book: 'book', chapter: 'chapter', webpage: 'web',
+  'article-journal': 'article', article: 'repositoryPaper', book: 'book', chapter: 'chapter', webpage: 'web',
   report: 'report', legal_case: 'case', legislation: 'statute'
 };
 export const locatorLabels = ['page', 'paragraph', 'section', 'chapter'];

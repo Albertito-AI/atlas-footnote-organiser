@@ -16,6 +16,12 @@ test('a captured DOI provider response resolves all five authors in order',async
   assert.deepEqual(item.author.map(n=>n.family),['Grady','Her','Moreno','Perez','Yelinek']);
   assert.equal(cite('apa',item).html,'(Grady et al., 2019)');assert.equal(item.page,'207-217');
 });
+test('a deposited preprint retains the date returned by explicit DOI lookup',async t=>{
+  const record={type:'posted-content',subtype:'preprint',title:'A deposited preprint',DOI:'10.2139/ssrn.12345',issued:{'date-parts':[[2025]]}};
+  t.mock.method(globalThis,'fetch',async()=>new Response(JSON.stringify(record)));
+  const item=await lookupDoi(record.DOI);
+  assert.equal(item.type,'article');assert.deepEqual(item.issued,record.issued);
+});
 test('unsupported registry types fall back and a provider corporate author remains literal',async t=>{
   let calls=0;t.mock.method(globalThis,'fetch',async()=>new Response(JSON.stringify(++calls===1 ? {...fixture,type:'unknown-registry-type'} : {...fixture,type:'proceedings-article',author:[{name:'International Science Council'}]})));
   const item=await lookupDoi(fixture.DOI);assert.equal(calls,2);assert.equal(item.type,'paper-conference');assert.deepEqual(item.author,[{literal:'International Science Council'}]);
