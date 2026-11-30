@@ -40,6 +40,8 @@ def document(source, page, title):
     return f'''<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Albert Tan Sin Hon"><meta name="dcterms.created" content="2026-11-30"><meta name="description" content="{title} for Atlas Footnote Organiser.">
+<link rel="canonical" href="{SITE}guides/{page}">
+<meta property="og:title" content="{title} · Atlas Footnote Organiser"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}guides/{page}"><meta property="og:image" content="{SITE}assets/share.png"><meta name="twitter:card" content="summary_large_image">
 <title>{title} · Atlas Footnote Organiser</title><link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="../assets/guides.css"></head>
 <body class="{'whitepaper' if source=='WHITEPAPER.md' else 'handbook'}"><header class="doc-header"><a class="mast" href="../"><span aria-hidden="true">¶</span> Atlas <i>Footnote Organiser</i></a><a href="../">Open the formatter</a></header>
 <div class="doc-shell"><nav class="documents" aria-label="Project documentation">{nav}{download}</nav><main><article>{fragment}</article></main></div>
