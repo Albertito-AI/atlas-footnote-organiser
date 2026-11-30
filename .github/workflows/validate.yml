@@ -16,6 +16,14 @@ jobs:
       - run: npm run verify
       - name: Confirm the browser bundle reproduces from the lockfile
         run: npm run build && git diff --exit-code -- docs/assets/vendor
+      - name: Install LibreOffice Writer when absent
+        run: |
+          if ! command -v soffice >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends libreoffice-writer unzip
+          fi
+      - name: Check rich text in native footnotes through DOCX and ODT
+        run: npm run test:writer
       - name: Package the verified public files
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4

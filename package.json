@@ -1,6 +1,6 @@
 {
   "name": "atlas-footnote-organiser",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "An open-source, multilingual citation formatter for students",
   "type": "module",
@@ -9,7 +9,8 @@
     "test": "node --test",
     "paper:check": "node scripts/reproduce-paper.mjs",
     "dev": "node scripts/serve.mjs",
-    "verify": "node scripts/verify-assets.mjs && npm test && npm run paper:check"
+    "verify": "node scripts/verify-assets.mjs && npm test && npm run paper:check",
+    "test:writer": "node scripts/check-writer.mjs"
   },
   "repository": "github:Albertito-AI/atlas-footnote-organiser",
   "license": "MIT",

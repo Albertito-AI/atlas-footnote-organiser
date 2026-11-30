@@ -7,7 +7,7 @@
 <body class="handbook"><header class="doc-header"><a class="mast" href="../"><span aria-hidden="true">¶</span> Atlas <i>Footnote Organiser</i></a><a href="../">Open the formatter</a></header>
 <div class="doc-shell"><nav class="documents" aria-label="Project documentation"><a href="how-to.html">Student handbook</a><a href="logic.html">Logic and functions</a><a href="whitepaper.html">White paper</a><a href="styles.html">Style guide</a><a href="validation.html" aria-current="page">Accuracy tests</a></nav><main><article><section id="citation-accuracy-and-regression-report" class="level1">
 <h1>Citation accuracy and regression report</h1>
-<p><strong>Atlas Footnote Organiser 1.0.1 · 30 November 2026</strong></p>
+<p><strong>Atlas Footnote Organiser 1.0.2 · 30 November 2026</strong></p>
 <p>The first release could produce a convincing citation after changing the identity of an author or the meaning of a pinpoint. We tested published examples, traced the discrepancies to the import, editing or rendering step, and reran the same inputs after correcting the code. The original 42 tests had concentrated on a small number of well-formed examples. Similar-looking negative examples and a real metadata response exposed faults that those examples could never detect.</p>
 <section id="results" class="level2">
 <h2>Results</h2>
@@ -27,8 +27,8 @@
 </tr>
 <tr class="even">
 <td>Legal authorities</td>
-<td>Expected outputs or explicitly permitted review for the two OSCOLA presets, Bluebook Law Review and AGLC4</td>
-<td style="text-align: right;">31</td>
+<td>Expected outputs or explicitly permitted review for the two OSCOLA presets, Bluebook Law Review and AGLC4, including three Victorian section tests</td>
+<td style="text-align: right;">34</td>
 </tr>
 <tr class="odd">
 <td>International metadata</td>
@@ -63,11 +63,11 @@
 <tr class="odd">
 <td><strong>Total</strong></td>
 <td><strong>Automated tests</strong></td>
-<td style="text-align: right;"><strong>634</strong></td>
+<td style="text-align: right;"><strong>637</strong></td>
 </tr>
 </tbody>
 </table>
-<p>On the archived <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/tree/e349b367473c15f32ae41d6cbe0afc0c330b95f1">1.0.0 revision</a>, 29 of the 75 focused academic, legal and international trials failed. The same expectations now pass. They include seven academic, fourteen legal and eight metadata failures. A rule shared by two presets can account for two failures. The 634 tests have different purposes. Rendering Japanese and Thai labels proves something different from matching a specific footnote in a legal style manual.</p>
+<p>On the archived <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/tree/e349b367473c15f32ae41d6cbe0afc0c330b95f1">1.0.0 revision</a>, 29 of the original 75 focused academic, legal and international trials failed. The same expectations now pass. They include seven academic, fourteen legal and eight metadata failures. A rule shared by two presets can account for two failures. The 637 tests have different purposes. Rendering Japanese and Thai labels proves something different from matching a specific footnote in a legal style manual.</p>
 </section>
 <section id="why-the-errors-occurred" class="level2">
 <h2>Why the errors occurred</h2>
@@ -114,15 +114,20 @@
 </tbody>
 </table>
 <p>The published MLA example for <em>Wolf Hall</em> exposed an additional input limitation. The recogniser did not recognise the imprint Picador and returned the line for manual review. It now reads this record. An unrecognised imprint or other ambiguous boundary can still require a student to identify the source type. <a href="https://style.mla.org/works-cited/citations-by-format/">MLA works-cited examples</a></p>
+<section id="a-neighbouring-provision-in-the-australian-guide" class="level3">
+<h3>A neighbouring provision in the Australian guide</h3>
+<p>Version 1.0.1 recognised the internal hyphen in example 15 of AGLC4 rule 3.1.4. The very next example uses section <code>3.2.1</code> of the <em>Gambling Regulation Act 2003</em> (Vic). The section validator treated the internal full stops as invalid characters and the paste recogniser discarded the structure. Version 1.0.2 recognises integers separated by dots within a provision. The three added trials exercise manual entry, pasted text, and a list of two dotted provisions. The last trial also checks that an empty component (<code>3..2.1</code>) requires review. <a href="https://law.unimelb.edu.au/__data/assets/pdf_file/0011/3090935/AGLC4-with-Bookmarks.pdf#page=95">AGLC4, r 3.1.4, examples 15–16</a></p>
+</section>
 </section>
 <section id="reproducing-the-checks" class="level2">
 <h2>Reproducing the checks</h2>
-<p>Use Node.js 24 from a checkout of this release. <code>npm ci</code> installs the locked dependencies. <code>npm run verify</code> checks the hashes of all 12 style definitions and 13 locale dictionaries, runs the test suite, then reproduces the ten worked outputs and two unresolved-input cases in the white paper. The tests run offline after installation. Running <code>npm run build</code> and <code>git diff --exit-code -- docs/assets/vendor</code> also checks the shipped browser bundle against the lockfile. GitHub Actions checks pushes and pull requests. On <code>main</code> the workflow packages the tested <code>docs/</code> directory. The deployment job requires the verification job to succeed. A failed check therefore leaves the last successful public build in place. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/tree/main/test">Test sources</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/.github/workflows/validate.yml">Verification workflow</a></p>
+<p>Use Node.js 24 from a checkout of this release. <code>npm ci</code> installs the locked dependencies. <code>npm run verify</code> checks the hashes of all 12 style definitions and 13 locale dictionaries, runs the test suite, then reproduces the ten worked outputs and two unresolved-input cases in the white paper. The tests run offline after installation. Running <code>npm run build</code> and <code>git diff --exit-code -- docs/assets/vendor</code> also checks the shipped browser bundle against the lockfile. Use <code>npm run test:writer</code> with LibreOffice Writer and <code>unzip</code> installed to run the file-interchange trial. GitHub Actions checks pushes and pull requests, including the Writer trial. On <code>main</code> the workflow packages the tested <code>docs/</code> directory. The deployment job requires the verification job to succeed. A failed check therefore leaves the last successful public build in place. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/tree/main/test">Test sources</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/.github/workflows/validate.yml">Verification workflow</a></p>
 <p>For a correction, supply one public or invented source record, the style and edition, the actual output, the expected output and the relevant manual provision. An adequate regression includes a neighbouring example that should behave differently. This makes the rule independently auditable when the software or an upstream style changes.</p>
 </section>
 <section id="scope-of-the-evidence" class="level2">
 <h2>Scope of the evidence</h2>
-<p>In Chrome we switched through every preset, imported four input formats, copied both clipboard formats, switched to Arabic and resolved the Grady DOI. Its APA citation read <code>(Grady et al., 2019)</code>. The automated workspace checks also exercise plain-text fallback and manual selection when the clipboard denies access. The tested interface languages are English, Simplified Chinese, Traditional Chinese, Thai, Arabic, Spanish, French, Indonesian and Portuguese. The mixed-script checks preserve entered names and titles. These tests do not establish native-speaker review of every sentence, behaviour in every word processor, or compatibility with every browser and assistive technology.</p>
+<p>In Chrome we switched through every preset, imported four input formats, copied both clipboard formats, switched to Arabic and resolved the Grady DOI. Its APA citation read <code>(Grady et al., 2019)</code>. Further live trials retrieved an IEEE journal article and a DataCite archaeological report. The automated workspace checks also exercise plain-text fallback and manual selection when the clipboard denies access. Two actual formatter outputs were also imported into LibreOffice Writer as native footnotes. Their wording, OSCOLA case-name italics and superscript Chinese page pinpoint survived a DOCX to ODT to DOCX round trip. This trial inspects the footnotes and formatting in both saved DOCX files. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/scripts/check-writer.mjs">Reproduce the Writer trial</a></p>
+<p>The tested interface languages are English, Simplified Chinese, Traditional Chinese, Thai, Arabic, Spanish, French, Indonesian and Portuguese. The mixed-script checks preserve entered names and titles. These tests do not establish native-speaker review of every sentence, behaviour in every word processor, or compatibility with every browser and assistive technology.</p>
 <p>The Organiser formats one reviewed source at a time. A student still needs the judgment or publication to confirm that a pinpoint supports the proposition in the paper. Shortened notes, <em>ibid</em>, repeated-work inference, table compilation, group citations and numbering across a whole manuscript require document context. OSCOLA 5 remains a community preview. The Bluebook Law Review preset has no edition number in its upstream metadata. A course, court or journal can prescribe its own variation. <a href="styles.html">Style coverage</a> · <a href="how-to.html">Student handbook</a></p>
 </section>
 </section>

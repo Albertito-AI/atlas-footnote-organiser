@@ -7,7 +7,7 @@ authors:
     given-names: Albert
     orcid: "https://orcid.org/0009-0001-8996-7933"
 url: "https://albertito-ai.github.io/atlas-footnote-organiser/"
-version: "1.0.1"
+version: "1.0.2"
 date-released: 2026-11-30
 repository-code: "https://github.com/Albertito-AI/atlas-footnote-organiser"
 license: MIT
