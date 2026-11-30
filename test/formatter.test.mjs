@@ -105,3 +105,25 @@ test('an editorial APA title preserves the source title when switching styles',(
   assert.match(render('chicago-notes-bibliography',source).html,/A Distinct Original Title/);
   assert.match(render('apa',source,{output:'reference'}).html,/Paris Agreement/);
 });
+test('AGLC4 distinguishes a medium neutral paragraph from a reported pinpoint page',()=>{
+  const parsed=parseInput('Re Culleton [No 2] [2017] HCA 4, [57].');
+  assert.equal(render('australian-guide-to-legal-citation',parsed).html,'<i>Re Culleton [No 2]</i> [2017] HCA 4, [57].');
+  assert.equal(render('australian-guide-to-legal-citation',parsed,{locator:'57',label:'page'}).message,'manualLegal');
+});
+test('a general docket identifier cannot supply a neutral citation',()=>{
+  const item=normalise({type:'legal_case',title:'Patel v Mirza',issued:{'date-parts':[[2016]]},number:'UKSC/2014/0218',authority:'UKSC',jurisdiction:'gb'});
+  const r=render('oscola-5-preview',{item,label:'paragraph',locator:'120'});assert.equal(r.message,'manualLegal');
+  setField(item,'atlas.neutral','[2016] UKSC 42');
+  assert.equal(render('oscola-5-preview',{item,label:'paragraph',locator:'120'}).html,'<i>Patel v Mirza</i> [2016] UKSC 42 [120].');
+});
+test('editing or clearing the court updates a parsed legal record',()=>{
+  const rec=parseInput('Donoghue v Stevenson [1932] AC 562 (CA) 580.');
+  setField(rec.item,'authority','HL');
+  assert.equal(render('oscola',rec).html,'<i>Donoghue v Stevenson</i> [1932] AC 562 (HL) 580.');
+  setField(rec.item,'authority','');
+  assert.equal(render('oscola',rec).message,'manualLegal');
+});
+test('Australian primary material has an AGLC bibliography entry without a pinpoint or terminal stop',()=>{
+  const rec=parseInput('R v Tang (2008) 237 CLR 1, 8.');
+  assert.equal(render('australian-guide-to-legal-citation',rec,{output:'reference'}).html,'<i>R v Tang</i> (2008) 237 CLR 1');
+});

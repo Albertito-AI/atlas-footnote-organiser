@@ -155,14 +155,14 @@ function caseReference(text) {
   return page ? withLocator(item, page[1]) : null;
 }
 
-// Bare Act titles are shared across jurisdictions. These familiar UK short
-// titles also identify their year. Other UK public Acts need an explicit marker.
-const knownUK = /^(?:Human Rights Act 1998|Equality Act 2010|Data Protection Act (?:1998|2018)|Companies Act (?:1985|2006)|Constitutional Reform Act 2005|Consumer Rights Act 2015|Freedom of Information Act 2000|Climate Change Act 2008|Modern Slavery Act 2015|Theft Act 1968|Police and Criminal Evidence Act 1984|Environmental Protection Act 1990|Online Safety Act 2023)$/u;
+// These teaching examples can be recognised without a URL. Other bare Act
+// titles need an explicit jurisdiction or an official legislation.gov.uk URL.
+const knownUK = /^(?:Equality Act 2010|Human Rights Act 1998)$/u;
 function statuteReference(text, url) {
   const m = /^(.+?\bAct ([12]\d{3}))(?:\s+\((UK|United Kingdom|Cth|NSW|Vic|Qld|WA|SA|Tas|ACT|NT)\))?(?:,?\s+(?:s{1,2}\.?|sections?)\s*([\dA-Z]+(?:\([\da-zA-Z]+\))*(?:[-–][\dA-Z]+(?:\([\da-zA-Z]+\))*)?))?$/iu.exec(text);
   if (!m) return null;
   const [, title, year, place, locator] = m;
-  const uk = /^(?:UK|United Kingdom)$/i.test(place || '') || (!place && (knownUK.test(title) || /^https?:\/\/(?:www\.)?legislation\.gov\.uk\/ukpga\//i.test(url || '')));
+  const uk = /^(?:UK|United Kingdom)$/i.test(place || '') || (!place && ((!url && knownUK.test(title)) || /^https?:\/\/(?:www\.)?legislation\.gov\.uk\/ukpga\//i.test(url || '')));
   if (!uk && !place) return null;
   const atlas = uk ? { jurisdiction: 'uk' } : { jurisdiction: 'au', region: place };
   return withLocator({ type: 'legislation', title, issued: yearDate(year), atlas }, locator, 'section');

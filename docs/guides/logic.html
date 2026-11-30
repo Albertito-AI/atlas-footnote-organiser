@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Albert Tan Sin Hon"><meta name="dcterms.created" content="2026-11-30"><meta name="description" content="Logic and functions for Atlas Footnote Organiser.">
+<title>Logic and functions · Atlas Footnote Organiser</title><link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="../assets/guides.css"></head>
+<body class="handbook"><header class="doc-header"><a class="mast" href="../"><span aria-hidden="true">¶</span> Atlas <i>Footnote Organiser</i></a><a href="../">Open the formatter</a></header>
+<div class="doc-shell"><nav class="documents" aria-label="Project documentation"><a href="how-to.html">Student handbook</a><a href="logic.html" aria-current="page">Logic and functions</a><a href="whitepaper.html">White paper</a><a href="styles.html">Style guide</a></nav><main><article><section id="how-the-formatter-works" class="level1">
+<h1>How the formatter works</h1>
+<p>Atlas Footnote Organiser converts through a source record. When a student changes Chicago to APA, the program renders the same authors, title, journal and publication date through a different style definition. The source's published page range and the passage cited in the paper have separate fields. A student can therefore cite page 194 in a footnote and retain pages 193–200 in the reference entry. For the student workflow, see the <a href="how-to.html">user manual</a>. The <a href="whitepaper.html">white paper</a> explains the design choices and the <a href="styles.html">style guide</a> documents the academic conventions.</p>
+<section id="source-record-and-input" class="level2">
+<h2>Source record and input</h2>
+<p>The manual editor offers seven source types. Structured imports accept the wider set listed in <code>cslTypes</code>. The normaliser requires a recognised <code>type</code> and a non-empty <code>title</code>. It copies the supported fields into a new record, discarding unrecognised properties. A title alone can start a preview. The editor flags certain missing details, including a journal title, book publisher or web page URL. These checks cannot establish that the citation is complete. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/records.mjs">Record functions and field lists</a></p>
+<table>
+<thead>
+<tr class="header">
+<th>Data</th>
+<th>Representation and use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>People and organisations</td>
+<td>Names are ordered objects in arrays such as <code>author</code>, <code>editor</code> and <code>translator</code>. A person can have <code>family</code>, <code>given</code>, particles and a suffix. A corporate or undivided name can use <code>literal</code>. The manual form reads one name per line and recognises <code>Family, Given</code> and <code>{Organisation}</code>.</td>
+</tr>
+<tr class="even">
+<td>Publication</td>
+<td>Fields include <code>container-title</code>, <code>volume</code>, <code>issue</code>, <code>page</code>, <code>publisher</code>, <code>publisher-place</code>, <code>DOI</code> and <code>URL</code>. A structured date takes the form <code>issued: {'date-parts': [[2013, 1]]}</code>. A literal date can preserve wording such as “forthcoming”.</td>
+</tr>
+<tr class="odd">
+<td>Editorial and legal detail</td>
+<td>The optional <code>atlas</code> object holds <code>sentenceTitle</code>, <code>jurisdiction</code>, <code>court</code>, <code>neutral</code>, <code>fullReport</code> and <code>region</code>. An explicitly supplied APA sentence-case title applies to a rendering copy. A verbatim <code>fullReport</code> preserves a report year that differs from the decision year.</td>
+</tr>
+<tr class="even">
+<td>Citation occurrence</td>
+<td><code>locator</code> and <code>label</code> belong to the particular citation. The editor supports page, paragraph, section and chapter. <code>paperNumber</code> is the number already assigned to the source in a numbered reference system.</td>
+</tr>
+</tbody>
+</table>
+<p><code>parseInput(raw)</code> accepts one record. It recognises CSL-JSON first, then BibTeX and RIS, which it passes to Citation.js. Remaining text goes to <code>parseText</code>. That recogniser tries case and statute patterns before scholarly references, including journal, book and selected Chinese GB/T forms. The parser checks punctuation, publication details and name structure. A successful parse is still a draft. Initials, missing publication details and an abbreviated author list may require consulting the work. When unrecognised prose returns <code>null</code>, the editor opens a blank record and retains the original text for comparison. Malformed structured data and multiple records have explicit error paths. The input limits are 100,000 trimmed string units at entry and 12,000 for the prose recogniser. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/records.mjs">Input routing</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/parse-text.mjs">Plain-text recognition</a></p>
+<p>Pasting a DOI opens the lookup controls. Pressing <strong>Find source</strong> calls <code>lookupDoi</code> with a validated identifier. It requests CSL-JSON from DOI.org, with a Crossref fallback, omits credentials and the referrer, and checks a returned DOI against the requested one when present. Editing the identifier or switching modes cancels the pending request. The interface aborts a lookup after 20 seconds. Source details, the original paste and preview are held in the current tab's memory. The interface language is the preference persisted in local storage. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/records.mjs">Lookup</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/app.mjs">Browser state</a></p>
+</section>
+<section id="function-reference" class="level2">
+<h2>Function reference</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Input</th>
+<th>Result or effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>parseInput(raw)</code></td>
+<td>One pasted string</td>
+<td>Returns <code>{item}</code> with optional recognition details such as <code>locator</code> and <code>label</code>. Returns <code>null</code> for unrecognised prose. Throws on invalid structured input or a multi-record export.</td>
+</tr>
+<tr class="even">
+<td><code>normalise(record)</code></td>
+<td>A supported CSL record</td>
+<td>Returns a fresh item containing recognised fields. A missing title or unrecognised type raises <code>invalidData</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>lookupDoi(input, signal)</code></td>
+<td>A DOI or DOI URL and an optional abort signal</td>
+<td>Returns a promise for a normalised record. Invalid input and failed retrieval have distinct errors.</td>
+</tr>
+<tr class="even">
+<td><code>fieldValue(item, key)</code> and <code>setField(item, key, value)</code></td>
+<td>A source, a field key and, for a change, the editor text</td>
+<td>The first reads the display string. The second updates the item in place, converting name and date text to structured values where applicable.</td>
+</tr>
+<tr class="odd">
+<td><code>missingFields(item)</code></td>
+<td>A reviewed source</td>
+<td>Returns keys for details the editor can flag. An empty array does not certify the reference.</td>
+</tr>
+<tr class="even">
+<td><code>renderCitation(options)</code></td>
+<td>Source, style, XML, locales and occurrence settings</td>
+<td>Returns formatted HTML or a message key. The options and a runnable example appear below.</td>
+</tr>
+<tr class="odd">
+<td><code>formatAsync(options)</code></td>
+<td>The same formatting request from the browser</td>
+<td>Resolves the result using the worker when available. A newer waiting request supersedes an older one, which resolves with <code>{cancelled: true}</code>.</td>
+</tr>
+<tr class="even">
+<td><code>safeFragment(html, doc)</code></td>
+<td>Formatted HTML and an optional browser document</td>
+<td>Returns a filtered DOM fragment for the preview and rich clipboard output.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="rendering-a-citation" class="level2">
+<h2>Rendering a citation</h2>
+<p><code>renderCitation</code> accepts a catalogue style, its XML, an object mapping locale tags to XML, and the source item. Its defaults are <code>output: 'cite'</code>, <code>locale: ''</code>, <code>label: 'page'</code>, <code>locator: ''</code> and <code>paperNumber: 1</code>. It returns either <code>{html}</code> or a message key, such as <code>{message: 'noBib'}</code>. A direct caller must also handle exceptions from bad assets or a processor failure. The browser worker and UI convert exceptions into a visible formatting error. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/format.mjs">Formatter</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/catalog.mjs">Style catalogue</a></p>
+<p>Run this example from the repository root with Node.js 20 or later. It reads the shipped assets locally and requires neither a DOM nor a network request.</p>
+<pre class="sh"><code>node --input-type=module &lt;&lt;&#39;JS&#39;
+import { readFile } from &#39;node:fs/promises&#39;;
+import { styles } from &#39;./docs/assets/catalog.mjs&#39;;
+import { parseInput } from &#39;./docs/assets/records.mjs&#39;;
+import { renderCitation } from &#39;./docs/assets/format.mjs&#39;;
+
+const source = &#39;Baron, N. S. (2013). Redefining reading: The impact of digital communication media. PMLA, 128(1), 193–200.&#39;;
+const parsed = parseInput(source);
+if (!parsed) throw new Error(&#39;Review and enter the source details.&#39;);
+const style = styles.find(({ id }) =&gt; id === &#39;apa&#39;);
+const xml = await readFile(&#39;./docs/styles/apa.csl&#39;, &#39;utf8&#39;);
+const locales = { &#39;en-US&#39;: await readFile(&#39;./docs/locales/locales-en-US.xml&#39;, &#39;utf8&#39;) };
+const result = renderCitation({ style, xml, locales, item: parsed.item, locator: &#39;194&#39; });
+if (result.message) throw new Error(result.message);
+console.log(result.html);
+JS</code></pre>
+<p>Expected output is <code>(Baron, 2013, p. 194)</code>.</p>
+<p>For ordinary records, the formatter clones the item, sets a local ID and creates a new citeproc-js engine. It submits a citation cluster with no preceding or following citations. Note styles receive note position 1 and produce a first note. The word processor supplies the footnote number. Repeated-note forms, cross-references, grouped citations and paper-wide disambiguation require a document history. Requesting <code>output: 'reference'</code> returns the first bibliography entry where available. Bluebook Law Review lacks a bibliography layout. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/format.mjs">Processor call and bibliography handling</a></p>
+<p>Numeric styles initially see a single source. The formatter substitutes the student's integer from 1 to 99,999 exclusively at the leading number in the rendered citation or entry. For the example above, IEEE can include the pinpoint inside <code>[17, p. 194]</code>, NLM gives <code>(17)</code>, and GB/T produces a superscript <code>[17]</code>. An empty locale leaves the style's language choice in effect. An explicit locale asks citeproc-js to override that choice. Locale retrieval tries the exact tag, a bundled dictionary for the language, then US English. Wording embedded in a style and native legal abbreviations can remain fixed. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/format.mjs">Locale selection and numbering</a></p>
+</section>
+<section id="primary-legal-sources" class="level2">
+<h2>Primary legal sources</h2>
+<p><code>nativeLegal</code> runs before the general processor. UK cases under OSCOLA can carry both neutral and report citations. A UK or Australian neutral citation must be supplied explicitly, since a docket number in <code>item.number</code> cannot establish one. Australian cases under AGLC prefer the supplied report. A neutral-only AGLC judgment accepts a numbered paragraph pinpoint, preceded by a comma. A paragraph alone for a reported AGLC judgment prompts a manual check. For US reported decisions, the Bluebook and OSCOLA paths need the reporter volume, abbreviation, first page and decision year. A reporter other than <code>U.S.</code> also requires court information. Editing the court field updates the parsed record used for formatting. The formatter relies on the student to check abbreviations and select the authoritative report.</p>
+<p>Other dedicated paths handle UK and Australian Acts under OSCOLA, Australian Acts under AGLC and US Code provisions under Bluebook. AGLC4 also supplies a bibliography entry for supported Australian cases and Acts. Following rule 1.13, it omits the pinpoint and terminal full stop. The OSCOLA and Bluebook primary-law branches return a first note. Selected academic styles delegate a complete US case record to the CSL engine. When an unsupported combination returns <code>manualLegal</code>, the app displays a message and disables copying. Consult the <a href="styles.html#entering-primary-law">jurisdiction and pinpoint examples</a> and the <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/research/OSCOLA-5.md">OSCOLA 5 community preview record</a>.</p>
+</section>
+<section id="preview-clipboard-and-maintenance" class="level2">
+<h2>Preview, clipboard and maintenance</h2>
+<p>Every change invalidates the last copyable result. A revision counter prevents a late render replacing a newer edit. The worker keeps at most one running and one waiting job. A new request replaces the waiting job, and a worker failure falls back to rendering on the main thread. The UI caches successfully loaded style and locale XML. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/app.mjs">Interface state</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/render-client.mjs">Job scheduling</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/worker.mjs">Worker</a></p>
+<p><code>safeFragment</code> rebuilds the returned HTML in the browser using permitted elements, link schemes, classes and typographic properties. It preserves features such as italics and superscripts. Copy writes cleaned HTML and whitespace-normalised plain text. If rich copying fails, it attempts plain text, then selects the result for manual copying. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/format.mjs">HTML filtering</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/app.mjs">Clipboard handling</a></p>
+<p>For a change in recognition, add a public or synthetic input to the <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/test/parse-text.test.mjs">parser tests</a> and check the fields and locator independently. For rendering, add an assertion for the expected output to the <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/test/formatter.test.mjs">formatter tests</a>, citing the guide and edition that supply the rule. For a new preset, add an independent, pinned style file, preserve its rights metadata, record its checksum in the <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/research/csl-assets.json">asset register</a> and add its identifier, mode and guide to the catalogue. Test the citation and available reference entry, including the behaviour on an unsupported primary authority. Run <code>npm test</code> and <code>node scripts/verify-assets.mjs</code> from the repository root. Rebuilding modified vendor dependencies uses <code>npm ci</code> followed by <code>npm run build</code>. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/scripts/build.mjs">Build script</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/THIRD-PARTY.md">Third-party licences</a></p>
+</section>
+</section>
+</article></main></div>
+<footer class="doc-footer"><a href="../">Atlas Footnote Organiser</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser">Source code</a></footer></body></html>

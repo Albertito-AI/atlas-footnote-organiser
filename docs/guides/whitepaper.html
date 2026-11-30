@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Albert Tan Sin Hon"><meta name="dcterms.created" content="2026-11-30"><meta name="description" content="White paper for Atlas Footnote Organiser.">
+<title>White paper · Atlas Footnote Organiser</title><link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="../assets/guides.css"></head>
+<body class="whitepaper"><header class="doc-header"><a class="mast" href="../"><span aria-hidden="true">¶</span> Atlas <i>Footnote Organiser</i></a><a href="../">Open the formatter</a></header>
+<div class="doc-shell"><nav class="documents" aria-label="Project documentation"><a href="how-to.html">Student handbook</a><a href="logic.html">Logic and functions</a><a href="whitepaper.html" aria-current="page">White paper</a><a href="styles.html">Style guide</a><a class="download" href="atlas-footnote-organiser-whitepaper.pdf" download>Download PDF</a></nav><main><article><section id="atlas-footnote-organiser" class="level1">
+<h1>Atlas Footnote Organiser</h1>
+<p><em>An open-source method for converting and teaching academic citations</em></p>
+<p>Albert Tan Sin Hon · Project white paper · 30 November 2026</p>
+<section id="abstract" class="level2">
+<h2>Abstract</h2>
+<p>A student converting an existing reference must decide which details identify the work and which identify the passage cited. Conflating the two can produce an attractive footnote that sends the reader to the wrong page. Atlas Footnote Organiser addresses this problem by keeping a source record, a passage locator and the choice of citation style separate. This paper explains the design through a journal article, judgments and legislation. It examines what can be recovered from a formatted reference, where human judgement enters legal citation and how a multilingual interface can preserve the names and titles of the original publication. The accompanying reproduction script checks ten exact outputs and two inputs that require further information. These checks establish what the specified software produces for those records. The educational question of whether students learn to cite more accurately remains open.</p>
+</section>
+<section id="1-what-survives-a-change-of-style" class="level2">
+<h2>1. What survives a change of style?</h2>
+<p>Naomi S. Baron’s article on digital reading appeared on pages 193–200 of the January 2013 issue of <em>PMLA</em>. A student discussing page 194 has two legitimate page values. The range helps a reader identify the complete article in a reference list. The single page locates the material used in the student’s argument. If a converter stores both in a single box, changing the output can replace either the range or the passage. The resulting reference can look entirely plausible. The Modern Language Association uses this very article and page to explain an in-text citation. <a href="https://doi.org/10.1632/pmla.2013.128.1.193">Publisher’s record</a> · <a href="https://style.mla.org/in-text-citations-overview/">Modern Language Association, in-text citations</a></p>
+<p>The design therefore separates three decisions. The first is <em>identification</em>. Who created the work, what was it called, and where and when was it published? The second is <em>location</em>. Which page, paragraph, chapter or section supports this sentence? The third is <em>presentation</em>. Does the assignment require a full footnote, an author-page pointer, an author-date citation, a reference number or a reference-list entry? A change in that third decision should preserve what the student knows about the first two. Chicago, for example, offers both notes and bibliography and author-date. A student needs to know which system the course expects. <a href="https://www.chicagomanualofstyle.org/tools_citationguide.html">University of Chicago Press, citation guide</a></p>
+</section>
+<section id="2-recovering-a-source-record" class="level2">
+<h2>2. Recovering a source record</h2>
+<p>The formatter accepts one source at a time. A student can type the details, paste a formatted reference or a structured record, or request metadata for a digital object identifier. Structured input can preserve authors as separate people, dates as components and the journal and article as distinct titles. The app accepts BibTeX, RIS and Citation Style Language JSON. Plain-text recognition uses local rules for recognisable patterns. It retains the original citation for comparison when the reader opens the fields. A short form such as <em>ibid</em> cannot by itself identify a publication. The app leaves the source to be supplied by the student. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/records.mjs">Source-entry logic</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/docs/assets/parse-text.mjs">Recognition rules</a></p>
+<p>Conversion is asymmetric. A full record can produce a short citation. Reconstructing the record from that citation may be impossible. Even the full footnote to a journal article can name only the page used in the argument. A personal name reduced to initials is another example. The interface gives the student an opportunity to compare the result with the work. It has no grounds for expanding initials by guesswork. A DOI lookup can recover fuller information from a deposited record, though the student must still check the edition, publication date and title against the version actually read. <a href="https://citation.doi.org/docs.html">DOI Foundation, content negotiation</a> · <a href="https://www.crossref.org/documentation/retrieve-metadata/content-negotiation/">Crossref, metadata retrieval</a></p>
+<p>The application keeps the reviewed source and the current citation settings in the browser tab. A switch from Chicago to APA changes the formatting request. The source pages remain available even when the output displays only an author, year and pinpoint. A numeric paper also supplies a number. The same source may be the seventh item in one student’s paper and the second in another’s. That number belongs to the paper’s order of citation.</p>
+</section>
+<section id="3-legal-authorities-and-the-cost-of-a-plausible-error" class="level2">
+<h2>3. Legal authorities and the cost of a plausible error</h2>
+<p>In <em>Patel v Mirza</em>, 2016 is the year of the UK Supreme Court’s decision. The court assigned neutral citation number 42. The selected law report appeared in 2017, beginning at page 467, while the student’s passage is paragraph 120. The court’s website also gives <code>UKSC/2014/0218</code> as the case file identifier. Combining that docket identifier with the decision year would manufacture a false neutral citation. The Organiser accepts the neutral citation as an explicit value and keeps the report and pinpoint separately. <a href="https://www.supremecourt.uk/cases/uksc-2014-0218">UK Supreme Court, case details</a> · <a href="https://supremecourt.uk/uploads/uksc_2014_0218_judgment_550b6bc9f0.pdf#page=40">Judgment, paragraph 120</a> · <a href="https://www.law.ox.ac.uk/sites/default/files/2026-03/OSCOLA%205.pdf">Oxford, fifth edition, §§1.1 and 2.1</a></p>
+<table>
+<thead>
+<tr class="header">
+<th>Record</th>
+<th>Checked output</th>
+<th>What the reader can recover</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>United Kingdom, OSCOLA 5 community preview</td>
+<td><em>Patel v Mirza</em> [2016] UKSC 42, [2017] AC 467 [120].</td>
+<td>The judgment, the law report and the numbered paragraph.</td>
+</tr>
+<tr class="even">
+<td>United States, Bluebook Law Review</td>
+<td>Brown v. Bd. of Educ., 347 U.S. 483, 495 (1954).</td>
+<td>Volume 347, the opinion opening at page 483 and the passage at page 495.</td>
+</tr>
+<tr class="odd">
+<td>United Kingdom, OSCOLA 4</td>
+<td>Equality Act 2010, s 13(1).</td>
+<td>The Act and subsection rather than a page in one printed copy.</td>
+</tr>
+</tbody>
+</table>
+<p>The US example uses a case name already abbreviated for a law-review footnote. The source scan confirms that the opinion opens at page 483 and that the passage falls at page 495. Legal citation requires editorial choices about party names, courts and reports. An Australian case offers a further distinction. Under AGLC4, a reported judgment generally takes priority over its medium neutral counterpart. A case included in an AGLC bibliography has a different job from a note pinpointing a passage. For <em>R v Tang</em>, the reproducible bibliography entry is <em>R v Tang</em> (2008) 237 CLR 1. The note’s pinpoint is omitted. <a href="https://www.govinfo.gov/content/pkg/USREPORTS-347/pdf/USREPORTS-347-483.pdf#page=13">US Reports, p 495</a> · <a href="https://www.legislation.gov.uk/ukpga/2010/15/section/13">Equality Act 2010, s 13</a> · <a href="https://law.unimelb.edu.au/__data/assets/pdf_file/0011/3090935/AGLC4-with-Bookmarks.pdf">AGLC4, rr 1.13, 2.2.2 and 2.3.1</a></p>
+<p>An Act’s title can itself be insufficient evidence of jurisdiction. The United Kingdom and Ireland each enacted a <em>Data Protection Act 2018</em>. A student pasting the bare title and a section must identify the jurisdiction before the program can determine the legal format. The legal renderer also returns a manual-review message for source and style combinations beyond its coverage. <a href="https://www.legislation.gov.uk/ukpga/2018/12/contents/enacted">United Kingdom, 2018 c 12</a> · <a href="https://revisedacts.lawreform.ie/eli/2018/act/7/revised/en/html">Ireland, Act No 7 of 2018</a> · <a href="styles.html#entering-primary-law">Coverage by source and jurisdiction</a></p>
+</section>
+<section id="4-language-editions-and-scholarly-responsibility" class="level2">
+<h2>4. Language, editions and scholarly responsibility</h2>
+<p>The language of the interface, the language of the publication and the language selected for generated citation terms are independent. A Thai-speaking student can use Thai instructions while preparing an English-language paper that cites a Chinese-language work. Switching the interface leaves the bibliographic record intact. A citation locale can change terms, quotation marks or date forms where a style uses those features. An authoritative translated title or a transliteration requires its own evidence. The program preserves an organisation or an undivided personal name as a literal value. Where the division is known, the student can identify family and given names explicitly. <a href="https://docs.citationstyles.org/en/stable/specification.html">Citation Style Language specification, locale files and names</a></p>
+<p>A style name also needs a version or a variant. At the date of this paper, Oxford had published the fifth OSCOLA manual, while the established community style file identified itself as fourth edition. The Organiser makes the earlier file and a frozen fifth-edition community proposal separately selectable. The definition for Bluebook Law Review covers academic notes and gives no numbered edition. The software labels the particular Leeds Harvard variant and distinguishes Chicago’s two systems. Every shipped style is tied to a source file, rights notice and checksum. This gives a student a way to investigate a difference and a maintainer a way to reproduce it. <a href="https://www.law.ox.ac.uk/oscola">Oxford’s OSCOLA materials</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/research/OSCOLA-5.md">OSCOLA proposal record</a> · <a href="https://guides.library.harvard.edu/law/bluebook">Harvard Law School Library, Bluebook</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/research/csl-assets.json">Asset register</a></p>
+</section>
+<section id="5-a-reproducible-check" class="level2">
+<h2>5. A reproducible check</h2>
+<p>The following comparison holds the author, work, year and selected page constant. It assigns the article the number seven for the three numeric presets. All six rows are outputs of the included command. The Chinese numeric style also carries superscript formatting in rich text. NLM’s citation marker points to the source and leaves the writer to follow the journal’s rules for identifying the particular passage. <a href="https://style.mla.org/in-text-citations-overview/">MLA, in-text citations</a> · <a href="https://apastyle.apa.org/style-grammar-guidelines/citations/basic-principles/author-date">APA, author-date system</a> · <a href="https://www.nlm.nih.gov/bsd/uniform_requirements.html">NLM sample references</a></p>
+<table>
+<thead>
+<tr class="header">
+<th>Selected style</th>
+<th>Citation for the same record</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>APA 7</td>
+<td>(Baron, 2013, p. 194)</td>
+</tr>
+<tr class="even">
+<td>Chicago 18, author-date</td>
+<td>(Baron 2013, 194)</td>
+</tr>
+<tr class="odd">
+<td>MLA 9</td>
+<td>(Baron 194)</td>
+</tr>
+<tr class="even">
+<td>IEEE</td>
+<td>[7, p. 194]</td>
+</tr>
+<tr class="odd">
+<td>Vancouver, NLM citation-sequence</td>
+<td>(7)</td>
+</tr>
+<tr class="even">
+<td>GB/T 7714–2025, numeric</td>
+<td><sup>[7]</sup></td>
+</tr>
+</tbody>
+</table>
+<p>Run <code>node scripts/reproduce-paper.mjs</code> from the repository root with Node.js 20 or later. The command uses the bundled processor, styles and locale data. It checks the six rows above, the three first notes in section 3 and the Australian bibliography entry. It also checks that an isolated <em>ibid</em> and a bare, jurisdictionally ambiguous Act citation return no inferred record. A mismatch in any expected output stops execution. The wider <code>npm test</code> suite covers additional inputs, field edits, lookup failure and source-number handling. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/scripts/reproduce-paper.mjs">Reproduction script</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/test/formatter.test.mjs">Regression tests</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/test/parse-text.test.mjs">Parser tests</a></p>
+<p>The cases were chosen to expose particular errors. They constitute neither a representative sample of student references nor an estimate of conversion accuracy in another language or jurisdiction. A successful string comparison also cannot establish whether a passage supports the proposition for which it is cited. A source can be perfectly formatted and substantively irrelevant. Those questions require inspection of the work and the argument in which the student uses it.</p>
+</section>
+<section id="6-teaching-with-the-tool" class="level2">
+<h2>6. Teaching with the tool</h2>
+<p>A tutor can give students one source and a sentence relying on it, then ask them to produce both a first note and a reference-list entry. Ask each student to explain what happened to the passage locator, the article’s opening page and the journal title. Repeat the exercise with the decision year and report year in <em>Patel</em>. The student has to explain which piece of information performs which function. A comparison of answers can reveal whether an incorrect output came from a source-selection error, a transcription error or a style choice.</p>
+<p>A useful evaluation would give learners previously unseen sources and assess their unaided ability to identify them, choose the correct pinpoint and recognise information they must verify. A separate test would compare outputs with independently annotated examples from the relevant jurisdictions and languages. This paper reports the software checks above. It makes no claim about measured effects on student learning. The practical handbook gives readers an immediate exercise, while the technical reference explains the decisions a contributor would need to revisit to extend coverage. <a href="how-to.html">Student handbook</a> · <a href="logic.html">Logic and function reference</a></p>
+</section>
+<section id="availability" class="level2">
+<h2>Availability</h2>
+<p>The tool is available without an account. The application code and original documentation are released under the MIT licence. The processor, style definitions, language files and fonts retain their respective licences. Manual formatting can run offline from a downloaded copy. DOI lookup requires a network connection. <a href="https://albertito-ai.github.io/atlas-footnote-organiser/">Open the formatter</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser">Source and issue tracker</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/THIRD-PARTY.md">Third-party credits</a></p>
+</section>
+</section>
+</article></main></div>
+<footer class="doc-footer"><a href="../">Atlas Footnote Organiser</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser">Source code</a></footer></body></html>

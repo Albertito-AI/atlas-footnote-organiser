@@ -1,6 +1,6 @@
 # Atlas Footnote Organiser
 
-[Open the citation formatter](https://albertito-ai.github.io/atlas-footnote-organiser/) · [Student style guide and worked examples](research/STYLES.md)
+[Open the citation formatter](https://albertito-ai.github.io/atlas-footnote-organiser/) · [How to use it in your language](https://albertito-ai.github.io/atlas-footnote-organiser/#help)
 
 Atlas Footnote Organiser is a free, open-source writing tool for students. Enter a source once, check its details, then switch citation style without retyping it. The copy button puts formatted text and a plain-text version on the clipboard. Word processors that accept rich text can retain italics, small capitals and superscripts.
 
@@ -11,6 +11,15 @@ Atlas Footnote Organiser is a free, open-source writing tool for students. Enter
 3. For a full footnote, insert a footnote in your word processor, click **Copy citation**, then paste. For an author-date or author-page style, copy the in-text citation and its reference entry separately. For numeric styles, enter the source number assigned in your paper.
 
 Try the UK judgment example. Switching between the OSCOLA presets retains the report publication year and the pinpoint paragraph. Try the Baron article to see how the same page appears in APA, MLA and Chicago.
+
+## Guides for students, teachers and contributors
+
+| Resource | What you can do with it |
+| --- | --- |
+| [Student handbook](https://albertito-ai.github.io/atlas-footnote-organiser/guides/how-to.html) | Follow a journal article, a book and a judgment from source to citation. Includes instructions for inserting footnotes in Word, Google Docs and LibreOffice Writer. |
+| [Style guide and worked examples](https://albertito-ai.github.io/atlas-footnote-organiser/guides/styles.html) | Compare citation systems, look up editions, and check the authorities and pinpoints behind the legal examples. |
+| [Project white paper](https://albertito-ai.github.io/atlas-footnote-organiser/guides/whitepaper.html) · [Download the PDF](https://albertito-ai.github.io/atlas-footnote-organiser/guides/atlas-footnote-organiser-whitepaper.pdf) | Examine the method, reproduce ten worked outputs, and use the classroom exercise to teach the difference between a source and a passage. |
+| [Logic and function reference](https://albertito-ai.github.io/atlas-footnote-organiser/guides/logic.html) | Trace an input through recognition, review, formatting and copying. Run the JavaScript example or use the reference to extend the project. |
 
 ## Style coverage
 
@@ -34,10 +43,13 @@ A downloaded copy works offline for formatting. From the repository root, use No
 
 ```sh
 npm test
+npm run paper:check
 node scripts/verify-assets.mjs
 ```
 
 To regenerate the bundled JavaScript dependencies, run `npm ci` followed by `npm run build`. The lockfile pins the package versions. GitHub Pages serves the contents of `docs/` from the main branch.
+
+The guides are written in Markdown in [research](research/). Regenerate their public HTML with `python3 scripts/build-guides.py` and Pandoc 3 installed. To regenerate the tagged white paper PDF as well, install WeasyPrint 66.0 in a Python environment and use that environment to run `python scripts/build-guides.py --pdf`. These tools are only needed when rebuilding the documentation.
 
 For a correction, include the source type, style and edition, sample input, expected output and a pinpoint in the relevant guide. A public or invented test record makes the discrepancy reproducible. The [asset register](research/csl-assets.json) records upstream commits, authors, licences and checksums.
 

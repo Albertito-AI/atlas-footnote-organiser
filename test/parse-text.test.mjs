@@ -169,3 +169,9 @@ test('unsupported fragments, ambiguous jurisdictions and truncated author lists 
     'Naomi S. Baron, Redefining Reading (January 2013).',
     'Elinor Ostrom, Governing the Commons (1990).', '', null]) assert.equal(parseText(text), null, text);
 });
+test('same-titled Acts do not determine a jurisdiction',()=>{
+  assert.equal(parseText('Data Protection Act 2018, s 13.'),null);
+  assert.equal(parseText('Data Protection Act 2018, s 13. https://www.irishstatutebook.ie/eli/2018/act/7/enacted/en/html'),null);
+  assert.equal(parseText('Data Protection Act 2018 (UK), s 13.').item.atlas.jurisdiction,'uk');
+  assert.equal(parseText('Companies Act 2006, s 7.'),null);
+});

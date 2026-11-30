@@ -1,5 +1,6 @@
 import { styles, locales, examples, kinds, locatorLabels } from './catalog.mjs';
 import { languageNames, messages } from './i18n.mjs';
+import { helpText } from './help-text.mjs';
 import { blank, coreFields, optionalFields, fieldValue, setField, missingFields, parseInput, cleanDoi, lookupDoi } from './records.mjs';
 import { safeFragment } from './format.mjs';
 import { formatAsync } from './render-client.mjs';
@@ -112,7 +113,7 @@ function outputKey(style) { return style.mode==='note' ? 'firstNote' : style.mod
 function renderControls() {
   const style=findStyle();
   const legal=['legal_case','legislation'].includes(state.item.type);
-  const legalNote=legal && ['oscola','oscola-5-preview','bluebook-law-review','australian-guide-to-legal-citation'].includes(style.id);
+  const legalNote=legal && ['oscola','oscola-5-preview','bluebook-law-review'].includes(style.id);
   const hasBib=style.id!=='bluebook-law-review' && !legalNote;
   if (!hasBib) state.output='cite';
   const pairs=[['cite',outputKey(style)],...(hasBib?[['reference','reference']]:[])];
@@ -143,6 +144,14 @@ function drawGuide() {
     card.append(h,p,official,document.createTextNode(' · '),def);return card;
   }));
 }
+function drawHelp() {
+  const text=helpText[language];
+  for (const el of document.querySelectorAll('[data-help]')) el.textContent=text[el.dataset.help];
+  $('help-steps').replaceChildren(...text.steps.map((step,index)=>{
+    const li=document.createElement('li'),h=document.createElement('h2'),p=document.createElement('p');
+    h.textContent=text.stepTitles[index];p.textContent=step;li.append(h,p);return li;
+  }));
+}
 function drawLanguage() {
   document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';
   document.title='Atlas Footnote Organiser · '+t('heading');
@@ -155,7 +164,7 @@ function drawLanguage() {
   $('locale').title=t('citationLanguageHelp')+' '+t('titlesKept');
   $('raw').value=state.raw;$('lookup').textContent=t(state.lookupBusy?'fetching':'find');
   $('pin').value=state.locator;$('paper-number').value=state.paperNumber;
-  drawFields();drawGuide();drawModes();renderControls();sourceStatus(state.sourceStatus);
+  drawFields();drawGuide();drawHelp();drawModes();renderControls();sourceStatus(state.sourceStatus);
   schedule(0);
 }
 function showMessage(key) {
@@ -278,9 +287,9 @@ $('copy').addEventListener('click',async()=>{
   if (seq===copyRevision) $('copy-status').textContent=t(status);
 });
 function route() {
-  const guide=location.hash==='#guide';
-  $('guide').hidden=!guide;$('workspace').hidden=guide;
-  for(const [id,active] of [['nav-work',!guide],['nav-guide',guide]]) {
+  const routeId=['#guide','#help'].includes(location.hash) ? location.hash.slice(1) : 'workspace';
+  for (const id of ['workspace','guide','help']) $(id).hidden=id!==routeId;
+  for(const [id,active] of [['nav-work',routeId==='workspace'],['nav-guide',routeId==='guide'],['nav-help',routeId==='help']]) {
     if(active) $(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');
   }
 }

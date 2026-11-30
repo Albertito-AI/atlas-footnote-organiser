@@ -108,9 +108,9 @@ export function fieldValue(item,key) {
     const name = key.slice(6);
     if (item.atlas && Object.hasOwn(item.atlas,name)) return item.atlas[name];
     if (name==='fullReport' && item.volume && item['container-title'] && item.page) return [item.volume,item['container-title'],item.page].join(' ');
-    if (name==='neutral' && item.number && item.authority && item.issued?.['date-parts']?.[0]?.[0]) return '['+item.issued['date-parts'][0][0]+'] '+item.authority+' '+item.number;
     return '';
   }
+  if (key==='authority' && item.type==='legal_case') return item.atlas?.court ?? item.authority ?? '';
   if (nameFields.includes(key)) return nameLines(item[key]);
   if (dateFields.includes(key)) return displayDate(item[key]);
   return item[key] || '';
@@ -118,6 +118,7 @@ export function fieldValue(item,key) {
 export function setField(item,key,value) {
   if (fieldValue(item,key)===value) return;
   if (key.startsWith('atlas.')) { item.atlas ||= {}; item.atlas[key.slice(6)] = value.trim(); return; }
+  if (key==='authority' && item.atlas && Object.hasOwn(item.atlas,'court')) item.atlas.court=value.trim();
   if (nameFields.includes(key)) { item[key] = readNames(value); return; }
   if (dateFields.includes(key)) { item[key]=fromDate(value); return; }
   item[key] = value.trim();

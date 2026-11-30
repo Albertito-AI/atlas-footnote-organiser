@@ -9,7 +9,7 @@ const { values } = parseArgs({options:{
   host:{type:'string',default:'127.0.0.1'},port:{type:'string',default:'4173'},strictPort:{type:'boolean'}
 }});
 const root=fileURLToPath(new URL('../docs/',import.meta.url));
-const types={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.xml':'application/xml','.csl':'application/xml','.svg':'image/svg+xml','.txt':'text/plain','.woff2':'font/woff2'};
+const types={'.html':'text/html','.mjs':'text/javascript','.css':'text/css','.xml':'application/xml','.csl':'application/xml','.svg':'image/svg+xml','.txt':'text/plain','.woff2':'font/woff2','.pdf':'application/pdf'};
 const server=createServer(async(req,res)=>{
   if (!['GET','HEAD'].includes(req.method)) {res.writeHead(405).end();return;}
   try {
@@ -17,7 +17,9 @@ const server=createServer(async(req,res)=>{
     const path=resolve(root,'.'+(pathname.endsWith('/') ? pathname+'index.html' : pathname));
     const rel=relative(root,path);
     if (rel==='..' || rel.startsWith('..'+sep) || !(await stat(path)).isFile()) throw new Error();
-    res.writeHead(200,{'Content-Type':(types[extname(path)]||'application/octet-stream')+'; charset=utf-8'});
+    const type = types[extname(path)] || 'application/octet-stream';
+    const contentType = type.startsWith('text/') || type.endsWith('xml') ? type + '; charset=utf-8' : type;
+    res.writeHead(200,{'Content-Type':contentType});
     if (req.method==='HEAD') res.end();
     else createReadStream(path).on('error',()=>res.destroy()).pipe(res);
   } catch {res.writeHead(404).end('File unavailable');}

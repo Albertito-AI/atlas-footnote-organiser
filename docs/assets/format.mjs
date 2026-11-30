@@ -38,7 +38,11 @@ function nativeLegal(item, style, locator, label, output) {
     if (country==='us' && item.type==='legal_case' && ['apa','chicago-notes-bibliography','chicago-author-date','modern-language-association'].includes(style.id) && item.volume && item['container-title'] && item.page && date) return null;
     return unsupported;
   }
-  if (output==='reference') return {message:'noBib'};
+  if (output==='reference') {
+    if (!aglc) return {message:bluebook ? 'noBib' : 'manualLegal'};
+    const full = nativeLegal(item,style,'','page','cite');
+    return full.html ? {html:full.html.replace(/\.$/,'')} : full;
+  }
   if (item.type==='legislation') {
     if (country==='uk' && oscola || country==='au' && (aglc || oscola)) {
       if (!date && !/\b\d{4}\b/.test(title)) return unsupported;
@@ -72,15 +76,15 @@ function nativeLegal(item, style, locator, label, output) {
     return {html:finishNote('<i>'+title.replaceAll('.','')+'</i> '+escapeText(report.replaceAll('.',''))+pinpoint+' ('+escapeText(courtName)+date+')')};
   }
   if ((country==='uk' && oscola) || (country==='au' && (aglc || oscola))) {
-    const neutral = item.atlas?.neutral ?? (date && court && item.number ? '['+date+'] '+court+' '+item.number : '');
+    const neutral = item.atlas?.neutral || '';
     const report = item.atlas?.fullReport ?? (item.volume && reporter && item.page ? modelReport(item) : '');
     if (!neutral && !report) return unsupported;
     if (!neutral && country==='uk' && !court && !/\([^()]+\)\s*$/.test(report)) return unsupported;
     if (locator && !['page','paragraph'].includes(label)) return unsupported;
-    if (aglc && report && locator && label==='paragraph') return unsupported; // Reported judgments require the pinpoint page as well.
+    if (aglc && locator && ((report && label!=='page') || (!report && label!=='paragraph'))) return unsupported;
     let ref = (aglc ? report || neutral : [neutral,report].filter(Boolean).join(', '));
     if (!neutral && oscola && court && !/\([^()]+\)\s*$/.test(ref)) ref += ' ('+court+')';
-    const pin = !locator ? '' : (aglc && report ? ', ' : ' ') + (label==='paragraph' ? para(locator) : loc);
+    const pin = !locator ? '' : (aglc ? ', ' : ' ') + (label==='paragraph' ? para(locator) : loc);
     return {html:finishNote('<i>'+title+'</i> '+escapeText(ref)+pin)};
   }
   return unsupported;

@@ -7,6 +7,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test",
+    "paper:check": "node scripts/reproduce-paper.mjs",
     "dev": "node scripts/serve.mjs"
   },
   "repository": "github:Albertito-AI/atlas-footnote-organiser",

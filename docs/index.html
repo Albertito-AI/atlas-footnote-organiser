@@ -15,7 +15,7 @@
   <a class="skip" href="#workspace" data-t="workspace">Workspace</a>
   <header><div class="shell navbar">
     <a class="brand" href="#workspace" aria-label="Atlas Footnote Organiser"><span class="bookmark" aria-hidden="true">¶</span><span class="brand-name">Atlas <i>Footnote Organiser</i></span></a>
-    <nav><a id="nav-work" href="#workspace" data-t="workspace">Workspace</a><a id="nav-guide" href="#guide" data-t="guide">Style guide</a></nav>
+    <nav><a id="nav-work" href="#workspace" data-t="workspace">Workspace</a><a id="nav-guide" href="#guide" data-t="guide">Style guide</a><a id="nav-help" href="#help" data-help="heading">How to use</a></nav>
     <div class="nav-tools"><span class="globe icon" aria-hidden="true">◎</span><label for="ui-lang" class="sr" data-t="interfaceLang">Interface language</label><select id="ui-lang"></select>
     <a class="source-link" href="https://github.com/Albertito-AI/atlas-footnote-organiser"><span aria-hidden="true" class="code-mark">{ }</span><span data-t="sourceLink">Source code</span></a></div>
   </div></header>
@@ -73,8 +73,21 @@
     </section>
     <section id="guide" hidden>
       <div class="hero"><div><h1 data-t="guide">Style guide</h1><p data-t="guideIntro"></p></div></div>
-      <div class="guide-tools"><a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/research/STYLES.md" data-t="researchGuide">Research and worked examples (English)</a></div>
+      <div class="guide-tools"><a href="./guides/styles.html" data-t="researchGuide">Research and worked examples (English)</a></div>
       <div id="guide-cards" class="guide-cards"></div>
+    </section>
+    <section id="help" hidden>
+      <div class="hero"><div><h1 data-help="heading">How to use</h1><p data-help="intro"></p></div></div>
+      <div class="help-layout">
+        <ol id="help-steps" class="help-steps"></ol>
+        <aside class="card help-reading"><h2 data-help="reading">Guides and documentation</h2>
+          <a href="./guides/how-to.html" data-help="student">Student handbook (English)</a>
+          <a href="./guides/whitepaper.html" data-help="whitepaper">White paper (English)</a>
+          <a href="./guides/logic.html" data-help="technical">Logic and function reference (English)</a>
+          <a href="./guides/atlas-footnote-organiser-whitepaper.pdf" download data-help="pdf">Download the white paper as a PDF</a>
+          <a class="return-link" href="#workspace" data-help="return">Open the formatter</a>
+        </aside>
+      </div>
     </section>
     <noscript><p>This formatter needs JavaScript. Its research guide and source are available in the GitHub repository.</p></noscript>
   </main>

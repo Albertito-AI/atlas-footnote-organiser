@@ -1,0 +1,66 @@
+# How to use Atlas Footnote Organiser
+
+Have your assignment brief and the source you actually read beside you. The brief tells you which style to choose. The source tells you whose work you are citing, where it appeared and which passage supports your sentence. You can use the same source details to produce a footnote, a citation in the text or an entry at the end of your paper. [Open Atlas Footnote Organiser](https://albertito-ai.github.io/atlas-footnote-organiser/)
+
+## Make your first citation
+
+1. Under **Try an example**, choose **Journal article**. The example is Naomi S. Baron’s article in *PMLA*. Switch to **Enter details** to inspect the fields. **Source pages** contains `193–200`, the pages occupied by the whole article. [Publisher’s article record](https://doi.org/10.1632/pmla.2013.128.1.193)
+2. Under **Citation style**, choose **APA 7** and select **In-text citation**. Set **Locator type** to **Page** and put `194` in **Pinpoint**. The result is **(Baron, 2013, p. 194)**. Use that beside the sentence referring to this particular page. [APA’s guidance on quoting paginated material](https://apastyle.apa.org/style-grammar-guidelines/citations/quotations/page-numbers)
+3. Choose **Reference entry**. The entry now identifies the author, title, journal, volume, issue, complete page range and DOI. Copy it into your reference list. The page range is still `193–200`. Page 194 was the location of your passage.
+4. Change **Citation style** to **MLA 9**. Its **In-text citation** reads **(Baron 194)**. If your sentence already names Baron, MLA’s own example uses **(194)**. The wording of your sentence matters. [MLA’s worked example](https://style.mla.org/in-text-citations-overview/)
+
+## Enter your own source
+
+| What you have | What to do |
+| --- | --- |
+| A citation copied from a paper or reading list | Choose **Paste a citation**, paste one complete reference in **Existing citation**, then choose **Read citation**. Review the extracted names, source type, date and publication details. Expand **Original citation** to compare them with what you pasted. |
+| A DOI, such as `10.1632/pmla.2013.128.1.193` | Choose **Look up DOI**, enter the identifier and choose **Find source**. Compare the returned details with the publication. A DOI identifies a work. You supply the pinpoint from your own reading. |
+| A book, website, judgment or another source in front of you | Choose **Clear source** to start a blank record. Under **Enter details**, select the **Source type** and transcribe the details. For a chapter in an edited book, choose **Book chapter**. Enter the chapter writer under **Authors** and the book editor under **Editors**. |
+| An export from a reference manager or academic database | Paste one BibTeX, RIS or CSL-JSON record through **Paste a citation**, then choose **Read citation**. A multi-record export needs to be split into individual records. |
+
+For example, paste this BibTeX record, choose **Read citation**, then select **Chicago 18 · Notes & bibliography** and **Full footnote**. Leave **Pinpoint** blank to cite the whole book. [Publisher’s book record](https://doi.org/10.1017/CBO9780511807763)
+
+```bibtex
+@book{ostrom1990,
+  author = {Ostrom, Elinor},
+  title = {Governing the Commons: The Evolution of Institutions for Collective Action},
+  publisher = {Cambridge University Press},
+  year = {1990}
+}
+```
+
+
+> Elinor Ostrom, *Governing the Commons: The Evolution of Institutions for Collective Action* (Cambridge University Press, 1990).
+
+## Put the result in the right place
+
+For **Full footnote**, choose **Copy citation**. Place the cursor in your paper where the note belongs, use your editor’s footnote command, then paste into the new note. Your editor inserts its own note number and matching marker. Typing a second number into the note creates a duplicate.
+
+| Desktop editor | Footnote command |
+| --- | --- |
+| Microsoft Word | On **References**, choose **Insert Footnote**. [Microsoft Support](https://support.microsoft.com/en-us/word/training/insert-footnotes-and-endnotes-in-word) |
+| Google Docs in a browser | Choose **Insert** → **Page elements** → **Footnote**. In a pageless document, Google Docs displays the notes together at the end. [Google Docs Editors Help](https://support.google.com/docs/answer/86629?hl=en) |
+| LibreOffice Writer | Choose **Insert** → **Footnote and Endnote** → **Footnote**. The cursor moves into the note for pasting. [LibreOffice Help](https://help.libreoffice.org/latest/en-US/text/swriter/menu/insert_footnote_endnote.html) |
+
+A **Citation marker** belongs in the body of a numbered-reference paper. With the Baron example, choose **IEEE**, set **Number in your paper** to `7` and keep page `194`. The result is **[7, p. 194]**. Use 7 only if that is the number assigned to Baron’s article in your paper. Later citations to that article reuse 7. The corresponding full **Reference entry** goes in the numbered reference list. [IEEE Reference Guide, part I](https://journals.ieeeauthorcenter.ieee.org/wp-content/uploads/sites/7/IEEE_Reference_Guide.pdf?WT.ac=journals)
+
+## Cite a judgment
+
+Choose **UK judgment** under **Try an example**. The example selects **OSCOLA 5 · Community preview** and **Paragraph**. Enter `120` in **Pinpoint**.
+
+> *Patel v Mirza* [2016] UKSC 42, [2017] AC 467 [120].
+
+The court decided the case in 2016. The law report appeared in the 2017 volume and starts on page 467. The final brackets direct the reader to paragraph 120 of the judgment. Check the edition your course requires. For a later footnote to the same judgment, use your document’s earlier notes and the applicable guide to construct the cross-reference. [Judgment, paragraph 120](https://supremecourt.uk/uploads/uksc_2014_0218_judgment_550b6bc9f0.pdf#page=40) · [Oxford Faculty of Law](https://www.law.ox.ac.uk/oscola)
+
+## Languages, copying and common difficulties
+
+- **Names and languages.** The language menu in the header changes the interface. **Citation language** controls words and date forms generated by a style. Choose **Style default** if that suits your assignment. Enter names in their published script, one author per line. Use `Family, Given` when you know those parts and `{UNESCO}` or `{陳信宏}` to keep a name together. **Language of source** under **More source details** describes the work itself. The source title stays in its original language.
+- **Lost italics.** **Copy citation** offers formatted text and plain text where the browser allows it. Use your editor’s ordinary paste first. If you see **Copied as plain text**, check italics against the preview. If clipboard access fails, the tool selects the citation. Press Ctrl+C or Command+C and paste it yourself.
+- **Incomplete or unfamiliar input.** If a plain-text reference cannot be read, use the manual fields and compare them with **Original citation**. An abbreviated note such as *ibid* depends on an earlier citation. If a DOI lookup fails, check the identifier against the source or enter the details manually. For an unsupported legal combination, follow **Official guide** and check jurisdiction, report and pinpoint.
+- **Your data.** Pasted citations and manual entries are processed in the browser. **Find source** sends the DOI to DOI.org and can try Crossref. The app stores the interface-language preference in browser storage. Keep your citations in your paper or reference manager before refreshing or closing the page.
+
+## A classroom self-check
+
+You quote Baron on page 194. Your reference list gives the article’s pages as 193–200. A classmate changes **Source pages** to 194 before generating the reference. Which field should they change?
+
+**Answer.** Restore `193–200` to **Source pages**. Put `194` in **Pinpoint**, with **Locator type** set to **Page**. The reference list identifies the entire article. The citation beside the quotation identifies the passage. [Compare styles and worked examples](STYLES.md)
