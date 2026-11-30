@@ -17,6 +17,8 @@ The manual editor offers eight source types. Structured imports accept the wider
 
 Pasting a standalone DOI shows the lookup notice. Selecting **Convert now** calls `lookupDoi` with a validated identifier. It requests CSL-JSON from DOI.org, with a Crossref fallback, omits credentials and the referrer, and checks a returned DOI against the requested one when present. Editing the identifier or switching modes cancels the pending request. The interface aborts a lookup after 20 seconds. Source details, the original paste and preview are held in the current tab's memory. The interface language is the preference persisted in local storage. [Lookup](../docs/assets/records.mjs) · [Browser state](../docs/assets/app.mjs)
 
+For a recognised journal reference with an “et al.” byline, the app shows a lookup notice when the text is pasted. **Convert now** uses the supplied DOI or queries Crossref for the article title. Atlas compares the candidate title, journal, year, supplied author names and available publication details. It uses a single matching DOI whose deposited byline extends the supplied names. A failed or ambiguous lookup leaves the original paste available and explains how to retry in the result box. [Author matching](../docs/assets/records.mjs) · [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)
+
 ## Function reference
 
 | Function | Input | Result or effect |

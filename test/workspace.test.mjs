@@ -259,4 +259,62 @@ test('a failed paste offers explicit DOI recovery and keeps the supplied referen
   change('raw',raw,'input');$('convert').click();assert.equal(button.hidden,false);
   change('raw','ibid.','input');assert.ok(button.hidden);assert.ok($('copy').disabled);
 });
+const aloudat=JSON.parse(readFileSync(new URL('./fixtures/crossref-aloudat.json',import.meta.url),'utf8'));
+test('the reported Aloudat paste converts in all menu formats with one author lookup and a copyable APA reference',async()=>{
+  change('ui-lang','en');change('locale','');click('[data-mode="paste"]');
+  const calls=[];let finish;
+  remote=(url,options)=>{calls.push({url,options});return new Promise(resolve=>{finish=resolve;});};
+  change('raw',aloudat.paste,'input');change('target','chicago-notes-bibliography:cite');
+  assert.equal(calls.length,0);assert.equal($('raw-author-hint').hidden,false);
+  assert.match($('raw-author-hint').textContent,/article title to Crossref/);
+  $('convert').click();assert.equal(calls.length,1);assert.equal($('citation').textContent,messages.en.fetching);
+  assert.equal($('convert').disabled,true);assert.ok($('copy-row').hidden);
+  finish(Response.json({message:{items:[aloudat.work]}}));await ready();
+  assert.equal($('source-status').textContent,messages.en.authorsFound);
+  assert.equal($('raw-author-hint').hidden,true);assert.match($('citation').textContent,/Mohammad Z\. Aloudat et al\./);
+  assert.match($('citation').textContent,/IEEE Access/);
+  let copied;
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async x=>{copied=x;}}});
+  const options=[...$('target').options].map(option=>option.value);
+  assert.equal(options.length,23);
+  for (const target of options) {
+    change('target',target);$('convert').click();await ready();
+    const text=$('citation').textContent;
+    assert.ok(text.trim(),target);assert.equal($('copy-row').hidden,false);
+    if (target==='apa:cite') assert.equal(text,'(Aloudat et al., 2025)');
+    if (target==='apa:reference') {
+      for (const {family} of aloudat.work.author) assert.ok(text.includes(family),family);
+      assert.match(text,/IEEE Access, 13, 58302[–-]58350/);
+      assert.match(text,/6G/);assert.ok(text.includes(aloudat.work.DOI));
+      $('copy').click();await waitFor(()=>copied===text);
+    }
+  }
+  assert.equal(calls.length,1);assert.equal($('raw').value,aloudat.paste);
+});
+test('selecting a different style during lookup finishes the ongoing conversion in the chosen style',async()=>{
+  let finish;let request;let calls=0;
+  remote=(_url,options)=>{calls++;request=options;return new Promise(resolve=>{finish=resolve;});};
+  change('raw',aloudat.paste,'input');convertTo('chicago-notes-bibliography');
+  change('target','apa:cite');
+  assert.equal(request.signal.aborted,false);assert.equal($('citation').textContent,messages.en.fetching);
+  finish(Response.json({message:{items:[aloudat.work]}}));await ready();
+  assert.equal(calls,1);assert.equal($('citation').textContent,'(Aloudat et al., 2025)');
+});
+test('no match or service failure gives a visible, retryable result and cannot replace a newer citation',async()=>{
+  let finish;let request;
+  remote=async()=>Response.json({message:{items:[]}});
+  change('raw',aloudat.paste,'input');convertTo('apa');
+  await waitFor(()=>$('citation').textContent===messages.en.authorsNoMatch);
+  assert.equal($('raw').value,aloudat.paste);assert.ok($('copy-row').hidden);
+  remote=async()=>new Response('',{status:503});$('convert').click();
+  await waitFor(()=>$('citation').textContent===messages.en.authorsUnavailable);
+  assert.ok($('copy').disabled);assert.equal($('convert').disabled,false);
+  remote=(_url,options)=>{request=options;return new Promise(resolve=>{finish=resolve;});};
+  $('convert').click();change('raw','Mantel, Hilary. Wolf Hall. Picador, 2010.','input');
+  assert.ok(request.signal.aborted);$('convert').click();await ready();
+  finish(Response.json({message:{items:[aloudat.work]}}));await new Promise(ok=>setTimeout(ok,45));
+  assert.equal($('citation').textContent,'(Mantel, 2010)');
+  change('raw','ibid.','input');$('convert').click();
+  assert.equal($('citation').textContent,messages.en.fixPaste);assert.ok($('copy-row').hidden);
+});
 test.after(()=>dom.window.close());

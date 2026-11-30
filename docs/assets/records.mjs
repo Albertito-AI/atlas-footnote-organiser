@@ -174,6 +174,7 @@ const registryTypes=new Map(Object.entries({
 function doiRecord(data) {
   const preprint=data?.type==='posted-content' && data.subtype==='preprint';
   const record={...data,type:preprint ? 'article' : registryTypes.get(data?.type) || data?.type};
+  record['container-title-short'] ||= data['short-container-title'];
   if (record.type==='article-journal' && (string(record.volume) || string(record.issue))) {
     // Crossref "issued" can be the online-first date even after an article
     // has been assigned to a later issue. Cite the dated version we display.
@@ -206,6 +207,77 @@ export async function lookupDoi(input, signal) {
     } catch { if (signal?.aborted) break; }
   }
   throw new Error('lookupFail');
+}
+
+const words = value=>(string(value).normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}\d]+/gu) || []).join(' ');
+function sameContributor(known, found) {
+  if (!found) return false;
+  if (known.literal) return words(known.literal)===words(found.literal);
+  const surname = name=>words([name['non-dropping-particle'],name.family].filter(Boolean).join(' '));
+  if (!known.family || surname(known)!==surname(found)) return false;
+  if (!known.given) return true;
+  const offered=words(found.given).split(' ');
+  return words(known.given).split(' ').every((part,i)=>{
+    const other=offered[i];
+    return part===other || other && Math.min(part.length,other.length)===1 && part[0]===other[0];
+  });
+}
+function pageRange(value) {
+  const pages=string(value).toLowerCase().replace(/\s+/gu,'').replace(/[–—]/gu,'-');
+  return pages.replace(/^(\d+)-(\d+)$/u, (_,start,end)=>start+'-'+start.slice(0,Math.max(0,start.length-end.length))+end);
+}
+function sameJournalArticle(source, item, journalNames) {
+  if (item.type!=='article-journal' || !cleanDoi(item.DOI) || words(source.title)!==words(item.title) ||
+      source.issued['date-parts'][0][0]!==item.issued?.['date-parts']?.[0]?.[0]) return false;
+  if (!journalNames.some(name=>words(name)===words(source['container-title']))) return false;
+  if (['volume','issue','number'].some(k=>source[k] && words(source[k])!==words(item[k]))) return false;
+  const supplied=pageRange(source.page), registered=pageRange(item.page);
+  if (supplied && supplied!==registered && supplied!==registered.split('-')[0]) return false;
+  return source.author.every((name,i)=>sameContributor(name,item.author?.[i]));
+}
+function completeByline(item, source) {
+  if (item.author.length<=source.author.length || item.author.some(n=>{
+    const identity=words(n.family || n.literal);
+    return !identity || ['others','et al','unknown','and others'].includes(identity);
+  })) throw new Error('authorsNoMatch');
+  return {...item, title:source.title, ...(source.URL && {URL:source.URL}), ...(source.accessed && {accessed:source.accessed})};
+}
+function waitForRegistry(response,signal) {
+  const retry=response.headers.get('Retry-After');
+  const delay=retry && !/^\d+$/u.test(retry) ? Date.parse(retry)-Date.now() : Number(retry)*1000;
+  if (delay>6000 || signal?.aborted) throw new Error('lookupFail');
+  return new Promise((resolve,reject)=>{
+    const abort=()=>{clearTimeout(timer);reject(new Error('lookupFail'));};
+    const timer=setTimeout(()=>{signal?.removeEventListener('abort',abort);resolve();},Math.max(1500,delay || 0));
+    signal?.addEventListener('abort',abort,{once:true});
+  });
+}
+export async function resolveJournalAuthors(source, signal) {
+  if (source.DOI) {
+    const item=await lookupDoi(source.DOI,signal);
+    if (!sameJournalArticle(source,item,[item['container-title'],item['container-title-short']])) throw new Error('authorsNoMatch');
+    return completeByline(item,source);
+  }
+  const params=new URLSearchParams({'query.bibliographic':source.title,rows:'5'});
+  const url='https://api.crossref.org/works?'+params;
+  const options={headers:{Accept:'application/json'},credentials:'omit',referrerPolicy:'no-referrer',signal};
+  let response=await fetch(url,options);
+  if ([429,502,503,504].includes(response.status)) {
+    await waitForRegistry(response,signal);
+    response=await fetch(url,options);
+  }
+  if (!response.ok) throw new Error('lookupFail');
+  const data=await response.json();
+  if (!Array.isArray(data?.message?.items)) throw new Error('lookupFail');
+  const matches=new Map();
+  for (const work of data.message.items) {
+    let item;
+    try { item=doiRecord(work); } catch { continue; }
+    const names=[item['container-title']].concat(work['short-container-title'] || []);
+    if (sameJournalArticle(source,item,names)) matches.set(item.DOI.toLowerCase(),item);
+  }
+  if (matches.size!==1) throw new Error('authorsNoMatch');
+  return completeByline(matches.values().next().value,source);
 }
 export function fieldValue(item,key) {
   if (key==='atlas.jurisdiction') return sourceJurisdiction(item);

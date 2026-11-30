@@ -1,0 +1,59 @@
+{
+  "paste": "Aloudat, Mohammad Z., et al. \"Metaverse unbound: A survey on synergistic integration between semantic communication, 6G, and edge learning.\" IEEe Access 13 (2025): 58302-58350.",
+  "work": {
+    "type": "journal-article",
+    "DOI": "10.1109/access.2025.3555753",
+    "title": [
+      "Metaverse Unbound: A Survey on Synergistic Integration Between Semantic Communication, 6G, and Edge Learning"
+    ],
+    "container-title": [
+      "IEEE Access"
+    ],
+    "short-container-title": [
+      "IEEE Access"
+    ],
+    "volume": "13",
+    "page": "58302-58350",
+    "issued": {
+      "date-parts": [
+        [
+          2025
+        ]
+      ]
+    },
+    "author": [
+      {
+        "given": "Mohammad Z.",
+        "family": "Aloudat"
+      },
+      {
+        "given": "Abdulla",
+        "family": "Aboumadi"
+      },
+      {
+        "given": "Abdelrahman",
+        "family": "Soliman"
+      },
+      {
+        "given": "Hasan Abbas",
+        "family": "Al-Mohammed"
+      },
+      {
+        "given": "Muhammed",
+        "family": "Al-Ali"
+      },
+      {
+        "given": "Asma",
+        "family": "Mahgoub"
+      },
+      {
+        "given": "Mahmoud",
+        "family": "Barhamgi"
+      },
+      {
+        "given": "Elias",
+        "family": "Yaacoub"
+      }
+    ]
+  }
+}

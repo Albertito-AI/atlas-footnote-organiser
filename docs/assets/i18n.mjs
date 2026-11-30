@@ -12,6 +12,10 @@ export const languageNames = Object.freeze({
 });
 
 const en = {
+  authorsHint: 'Convert now sends the article title to Crossref to find the authors omitted by “et al.”',
+  authorsFound: 'Full author list retrieved from the matching publication record.',
+  authorsNoMatch: 'The full author list could not be verified from a single matching record. Paste the DOI on its own or replace “et al.” with the authors’ names.',
+  authorsUnavailable: 'The author lookup is unavailable. Try Convert now again, paste the DOI on its own, or enter the authors’ names.',
   licences: "Licences",
   sentenceTitle: "Title in sentence case (APA)",
   caseHelp: "For an APA reference, check title capitalisation. You can enter a sentence-case title under More source details while preserving proper nouns.",
@@ -174,6 +178,10 @@ const en = {
 };
 
 const zhHans = {
+  authorsHint: '这条文献用“et al.”省略了作者。点击“立即转换”会将文章标题发送至 Crossref 以查找完整作者名单。',
+  authorsFound: '已从匹配的出版记录中取得完整作者名单。',
+  authorsNoMatch: '未能从唯一匹配的记录中核实完整作者名单。请单独粘贴 DOI，或将“et al.”替换为作者姓名。',
+  authorsUnavailable: '暂时无法查询作者。请重新转换、单独粘贴 DOI 或输入作者姓名。',
   licences: "许可协议",
   sentenceTitle: "句首大写形式的标题（APA）",
   caseHelp: "请检查 APA 参考文献中标题的大小写。可在“更多来源信息”中另填句首大写形式，并保留专有名词的大写。",
@@ -336,6 +344,10 @@ const zhHans = {
 };
 
 const zhHant = {
+  authorsHint: '這筆文獻用「et al.」省略了作者。按下「立即轉換」會將文章標題傳送至 Crossref 以查詢完整作者名單。',
+  authorsFound: '已從相符的出版紀錄取得完整作者名單。',
+  authorsNoMatch: '未能從唯一相符的紀錄核實完整作者名單。請單獨貼上 DOI，或將「et al.」換成作者姓名。',
+  authorsUnavailable: '暫時無法查詢作者。請重新轉換、單獨貼上 DOI 或輸入作者姓名。',
   licences: "授權條款",
   sentenceTitle: "句首大寫形式的標題（APA）",
   caseHelp: "請檢查 APA 參考文獻中標題的大小寫。可在「更多來源資料」中另填句首大寫形式，並保留專有名詞的大寫。",
@@ -498,6 +510,10 @@ const zhHant = {
 };
 
 const es = {
+  authorsHint: 'Esta referencia abrevia la autoría con «et al.». Al convertir, se envía el título a Crossref para obtener la lista completa de autores.',
+  authorsFound: 'Se ha recuperado la lista completa de autores del registro coincidente.',
+  authorsNoMatch: 'No se pudo verificar la lista de autores en un único registro. Pega solo el DOI o sustituye «et al.» por los nombres de los autores.',
+  authorsUnavailable: 'La consulta de autores no está disponible. Intenta convertir de nuevo, pega solo el DOI o escribe los nombres de los autores.',
   licences: "Licencias",
   sentenceTitle: "Título con mayúsculas de tipo oración (APA)",
   caseHelp: "En una referencia APA, comprueba las mayúsculas del título. En los detalles adicionales puedes introducir una versión con mayúscula inicial que respete los nombres propios.",
@@ -660,6 +676,10 @@ const es = {
 };
 
 const fr = {
+  authorsHint: 'Cette référence abrège la liste des auteurs avec « et al. ». La conversion envoie le titre à Crossref pour rechercher la liste complète.',
+  authorsFound: 'La liste complète des auteurs provient de la notice correspondante.',
+  authorsNoMatch: 'Impossible de vérifier la liste des auteurs à partir d’une seule notice concordante. Collez le DOI seul ou remplacez « et al. » par les noms des auteurs.',
+  authorsUnavailable: 'La recherche des auteurs est indisponible. Relancez la conversion, collez le DOI seul ou saisissez les noms des auteurs.',
   licences: "Licences",
   sentenceTitle: "Titre avec une majuscule en début de phrase (APA)",
   caseHelp: "Pour une référence APA, vérifiez les majuscules du titre. Dans les détails supplémentaires, vous pouvez saisir une version avec une majuscule initiale en conservant celles des noms propres.",
@@ -822,6 +842,10 @@ const fr = {
 };
 
 const th = {
+  authorsHint: 'รายการนี้ใช้ “et al.” เพื่อย่อรายชื่อผู้เขียน เมื่อกดแปลง ระบบจะส่งชื่อบทความไปยัง Crossref เพื่อค้นหารายชื่อผู้เขียนทั้งหมด',
+  authorsFound: 'ได้รายชื่อผู้เขียนทั้งหมดจากระเบียนบทความที่ตรงกันแล้ว',
+  authorsNoMatch: 'ไม่สามารถยืนยันรายชื่อผู้เขียนทั้งหมดจากระเบียนที่ตรงกันเพียงรายการเดียวได้ โปรดวางเฉพาะ DOI หรือแทนที่ “et al.” ด้วยรายชื่อผู้เขียน',
+  authorsUnavailable: 'ขณะนี้ค้นหารายชื่อผู้เขียนไม่ได้ โปรดลองแปลงอีกครั้ง วางเฉพาะ DOI หรือกรอกรายชื่อผู้เขียน',
   licences: "สัญญาอนุญาต",
   sentenceTitle: "ชื่อเรื่องแบบ sentence case (APA)",
   caseHelp: "ตรวจการใช้ตัวพิมพ์ใหญ่ในชื่อเรื่องตาม APA ในส่วนรายละเอียดแหล่งข้อมูลเพิ่มเติม คุณสามารถใส่ชื่อเรื่องแบบ sentence case โดยคงตัวพิมพ์ใหญ่ของชื่อเฉพาะไว้",
@@ -984,6 +1008,10 @@ const th = {
 };
 
 const id = {
+  authorsHint: 'Referensi ini memakai “et al.”. Saat dikonversi, judul artikel dikirim ke Crossref untuk mencari daftar lengkap penulis.',
+  authorsFound: 'Daftar lengkap penulis diperoleh dari rekaman publikasi yang cocok.',
+  authorsNoMatch: 'Daftar penulis tidak dapat diverifikasi dari satu rekaman yang cocok. Tempel DOI saja atau ganti “et al.” dengan nama para penulis.',
+  authorsUnavailable: 'Pencarian penulis tidak tersedia. Coba konversi lagi, tempel DOI saja, atau masukkan nama para penulis.',
   licences: "Lisensi",
   sentenceTitle: "Judul dalam format huruf kapital awal kalimat (APA)",
   caseHelp: "Periksa huruf kapital pada judul untuk referensi APA. Di bagian rincian tambahan, Anda dapat memasukkan judul dengan huruf kapital awal kalimat dan mempertahankan huruf kapital pada nama diri.",
@@ -1146,6 +1174,10 @@ const id = {
 };
 
 const ar = {
+  authorsHint: 'اختُصرت أسماء المؤلفين في هذا المرجع بعبارة «et al.». عند التحويل يُرسَل عنوان المقال إلى Crossref للبحث عن القائمة الكاملة.',
+  authorsFound: 'استُرجعت قائمة المؤلفين الكاملة من سجل النشر المطابق.',
+  authorsNoMatch: 'تعذّر التحقق من قائمة المؤلفين من سجل واحد مطابق. ألصق معرّف DOI وحده أو استبدل عبارة «et al.» بأسماء المؤلفين.',
+  authorsUnavailable: 'البحث عن المؤلفين غير متاح الآن. أعد المحاولة أو ألصق معرّف DOI وحده أو أدخل أسماء المؤلفين.',
   licences: "التراخيص",
   sentenceTitle: "العنوان وفق قواعد كتابة الجملة بأسلوب APA",
   caseHelp: "راجِع مواضع الأحرف الكبيرة في عنوان المرجع وفق أسلوب APA. يمكنك إدخال صيغة أخرى للعنوان في تفاصيل المصدر الإضافية، مع إبقاء الأحرف الكبيرة في أسماء الأعلام.",
@@ -1308,6 +1340,10 @@ const ar = {
 };
 
 const pt = {
+  authorsHint: 'Esta referência usa “et al.”. Ao converter, o título do artigo é enviado à Crossref para buscar a lista completa de autores.',
+  authorsFound: 'A lista completa de autores foi obtida do registro de publicação correspondente.',
+  authorsNoMatch: 'Não foi possível verificar a lista de autores em um único registro correspondente. Cole apenas o DOI ou substitua “et al.” pelos nomes dos autores.',
+  authorsUnavailable: 'A busca por autores está indisponível. Tente converter novamente, cole apenas o DOI ou digite os nomes dos autores.',
   licences: "Licenças",
   sentenceTitle: "Título com maiúsculas de frase (APA)",
   caseHelp: "Confira as maiúsculas do título na referência APA. Nos detalhes adicionais, você pode inserir uma versão com maiúscula inicial e conservar as maiúsculas dos nomes próprios.",
