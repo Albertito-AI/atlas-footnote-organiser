@@ -25,8 +25,12 @@ function sectionParts(input, country) {
   const prefix=/^(§§?|ss?\.?|sections?)\s*(?=\d)/iu.exec(raw);
   const value=prefix ? raw.slice(prefix[0].length) : raw;
   const sections=value.split(/,\s*(?:and\s+)?|\s+(?:and|to)\s+/iu);
-  const id=/^\d+[a-z\d]*(?:[–-]\d+[a-z\d]*)*(?:\([a-z\d]+\))*(?:\s*[-–]\s*(?:\([a-z\d]+\))+)?$/iu;
-  const span=/^\d+[a-z\d-]*(?:\([a-z\d]+\))*\s*[-–]\s*\d+[a-z\d-]*(?:\([a-z\d]+\))*$/iu;
+  // Some Acts use hierarchical numbers (Victoria's s 3.2.1). Each dot or
+  // internal hyphen belongs to the identifier, independently of its label.
+  const base=String.raw`\d+[a-z\d]*(?:[.–-]\d+[a-z\d]*)*`;
+  const provision=base+String.raw`(?:\([a-z\d]+\))*`;
+  const id=new RegExp('^'+provision+String.raw`(?:\s*[-–]\s*(?:\([a-z\d]+\))+)?$`,'iu');
+  const span=new RegExp('^'+provision+String.raw`\s*[-–]\s*`+provision+'$','iu');
   if (sections.some(part=>!id.test(part.trim()) && !span.test(part.trim()))) return null;
   const statedPlural=/^(?:§§|ss\.?|sections)$/iu.test(prefix?.[1] || '');
   const bare=value.replace(/\s+/gu,'');

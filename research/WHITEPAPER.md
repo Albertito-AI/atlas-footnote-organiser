@@ -65,7 +65,7 @@ A tutor can give students one source and a sentence relying on it, then ask them
 
 A useful evaluation would give learners previously unseen sources and assess their unaided ability to identify them, choose the correct pinpoint and recognise information they must verify. A separate test would compare outputs with independently annotated examples from the relevant jurisdictions and languages. This paper reports the software checks above. It makes no claim about measured effects on student learning. The practical handbook gives readers an immediate exercise, while the technical reference explains the decisions a contributor would need to revisit to extend coverage. [Student handbook](HOW_TO.md) · [Logic and function reference](LOGIC.md)
 
-The follow-up [accuracy study](VALIDATION.md) reports 634 automated trials and identifies which examples required corrections in release 1.0.1.
+The follow-up [accuracy study](VALIDATION.md) reports 637 automated trials and identifies which examples required corrections in releases 1.0.1 and 1.0.2.
 
 ## Availability
 

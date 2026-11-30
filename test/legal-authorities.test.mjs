@@ -118,3 +118,19 @@ test('a named judge in a reported-case field is not the required court identifie
   const result=output('uk5',incomplete,{label:'page',locator:'547'});
   assert.ok(result.message==='manualLegal' || result.message==='invalidData',JSON.stringify(result));
 });
+
+// AGLC4 r 3.1.4 examples 15 and 16 place hyphenated and dotted statutory
+// identifiers next to one another. The dots in example 16 are part of one section.
+const victorianAct={type:'legislation',title:'Gambling Regulation Act 2003',atlas:{jurisdiction:'au',region:'Vic'}};
+const victorianPin='<i>Gambling Regulation Act 2003</i> (Vic) s 3.2.1.';
+test('AGLC4 rule 3.1.4 example 16 through manual fields',()=>{
+  assert.equal(output('au',victorianAct,{label:'section',locator:'3.2.1'}).html,victorianPin);
+});
+test('AGLC4 rule 3.1.4 example 16 through pasted text',()=>{
+  assert.equal(output('au','Gambling Regulation Act 2003 (Vic) s 3.2.1.').html,victorianPin);
+});
+test('a list of dotted provisions is plural and an empty component is flagged',()=>{
+  const multiple=output('au','Gambling Regulation Act 2003 (Vic) ss 3.2.1, 3.2.2.');
+  assert.equal(multiple.html,'<i>Gambling Regulation Act 2003</i> (Vic) ss 3.2.1, 3.2.2.');
+  assert.equal(output('au',victorianAct,{label:'section',locator:'3..2.1'}).message,'manualLegal');
+});
