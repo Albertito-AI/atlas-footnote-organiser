@@ -9,8 +9,43 @@
 <h1>Citation accuracy and regression report</h1>
 <p><strong>Atlas Footnote Organiser 1.1.0 · 30 November 2026</strong></p>
 <p>The first release could produce a convincing citation after changing the identity of an author or the meaning of a pinpoint. We tested published examples, traced the discrepancies to the import, editing or rendering step, and reran the same inputs after correcting the code. The original 42 tests had concentrated on a small number of well-formed examples. Similar-looking negative examples and a real metadata response exposed faults that those examples could never detect.</p>
-<section id="results" class="level2">
-<h2>Results</h2>
+<section id="what-happens-when-readers-paste-published-references" class="level2">
+<h2>What happens when readers paste published references?</h2>
+<p>We pasted eleven references into the same recognition function used by <strong>Convert now</strong>. The set includes three journal articles in APA form, one journal article from the Leeds guide, three book chapters, three webpages and a Singapore judgment. On the preceding release, one of the eleven produced the expected source type, first author or organisation, container, and page, paragraph or article number where applicable. The revised parser matched those fields for all eleven. The set targets particular failure modes. Its proportions do not estimate accuracy across all citations. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/test/fixtures/pasted-references.json">Exact inputs</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/test/parse-text.test.mjs">Field assertions</a></p>
+<table>
+<thead>
+<tr class="header">
+<th>What the pasted reference exposed</th>
+<th>What the regression checks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>An article title beginning with a question continued into a second sentence. An electronic article used a number in place of pages.</td>
+<td>The following sentence stays in the title. The journal, issue, article number, DOI and authors occupy separate fields. The APA, IEEE and Leeds reference entries retain the article number. <a href="https://apastyle.apa.org/style-grammar-guidelines/references/examples/journal-article-references">APA examples</a> · <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0193972">PLOS record</a> · <a href="https://library.leeds.ac.uk/referencing-examples/9/leeds-harvard/11/journal-article">Leeds examples</a></td>
+</tr>
+<tr class="even">
+<td>A chapter could render from structured data while the same reference failed when pasted.</td>
+<td>The Dillard, Aron and Thestrup examples distinguish chapter authors from volume editors, and retain a supplied edition, chapter page range or ebook link. <a href="https://apastyle.apa.org/style-grammar-guidelines/references/examples/edited-book-chapter-references">APA chapter examples</a></td>
+</tr>
+<tr class="odd">
+<td>An institutional website became a book, and an undated page had a retrieval date.</td>
+<td>The mental health institute, census bureau and World Health Organization examples retain the organisations, site names and date precision supplied in the paste. <a href="https://apastyle.apa.org/style-grammar-guidelines/references/examples/webpage-website-references">APA webpage examples</a></td>
+</tr>
+<tr class="even">
+<td>A Singapore judgment had both a neutral citation and a Singapore Law Reports citation.</td>
+<td>Combining the two public identifiers for <em>GCK</em> tests report preference. The report starts on page 486 and the cited passage is paragraph 126. A neutral citation alone prompts a report check. <a href="https://www.elitigation.sg/gdviewer/s/2020_SGCA_2">Official judgment</a> · <a href="https://www.judiciary.gov.sg/docs/default-source/judgments-docs/oj_ppvpritamsingh_17feb2025c7c4adc4-cb9d-44ad-bd85-c15254347ef4.pdf">Citation of paragraph 126</a> · <a href="https://epd2021-supremecourt.judiciary.gov.sg/part-11-conduct-of-court-proceedings#id-106-citation-of-judgments">Court directions</a></td>
+</tr>
+<tr class="odd">
+<td>Two pasted references produced one copyable result.</td>
+<td>Paired author–date references are tried on one line and across line breaks, with and without DOIs. The workspace clears the previous result and asks for a single source. A reference broken across lines can still convert. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/test/workspace.test.mjs">Workspace tests</a></td>
+</tr>
+</tbody>
+</table>
+<p>The suite for this release passed 728 automated tests. A separate Writer check carried two native footnotes through DOCX and ODT, retaining their text and formatting.</p>
+</section>
+<section id="earlier-regression-results" class="level2">
+<h2>Earlier regression results</h2>
 <table>
 <thead>
 <tr class="header">

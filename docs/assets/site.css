@@ -125,3 +125,4 @@ footer{border-top:1px solid var(--line);background:#fafbfc}
 @media(max-width:52rem){.conversion{padding-inline:1rem}.source-tools{padding-inline:1rem}}
 @media(max-width:43rem){.workspace-hero{align-items:flex-start;flex-direction:column;gap:.85rem}}
 @media(max-width:26rem){.convert-row{gap:.35rem}.convert-row button{padding-inline:.65rem}}
+#recover-doi{max-width:100%;overflow-wrap:anywhere;text-align:start}

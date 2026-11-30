@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseText } from '../docs/assets/parse-text.mjs';
+import { parseText, trailingCitationDoi } from '../docs/assets/parse-text.mjs';
 import { parseInput, cleanDoi } from '../docs/assets/records.mjs';
 
 const ssrnPaste = readFileSync(new URL('./fixtures/ssrn-cheng-owen.txt', import.meta.url), 'utf8').trim();
@@ -218,7 +218,7 @@ test('unsupported fragments, ambiguous jurisdictions and truncated author lists 
     'This is not an author (2012). Some words. More text.', 'Smith et al. (2000). Title. Example University Press.',
     'Baron, N. S. (2013). Title. https://example.com',
     'Chan, A. (2020). First. Example Press.\nChan, B. (2021). Second. Example Press.',
-    'Chan, A. (2020). A chapter. In B. Lee (Ed.), An edited book. Example Press.',
+    'Chan, A. (2020). A chapter. In B. Lee (Ed.),',
     'Naomi S. Baron, Redefining Reading (January 2013).',
     'Elinor Ostrom, Governing the Commons (1990).', '', null]) assert.equal(parseText(text), null, text);
 });
@@ -227,4 +227,107 @@ test('same-titled Acts do not determine a jurisdiction',()=>{
   assert.equal(parseText('Data Protection Act 2018, s 13. https://www.irishstatutebook.ie/eli/2018/act/7/enacted/en/html'),null);
   assert.equal(parseText('Data Protection Act 2018 (UK), s 13.').item.atlas.jurisdiction,'uk');
   assert.equal(parseText('Companies Act 2006, s 7.'),null);
+});
+
+const references = JSON.parse(readFileSync(new URL('./fixtures/pasted-references.json', import.meta.url), 'utf8'));
+
+test('a question and its following sentence belong to the same article title', () => {
+  const {item} = parseInput(references.question);
+  assert.equal(item.title, 'Is the goal intrinsic or extrinsic? Examining self-determination theory researchers’ and the general publics’ perceptions of exercise goals');
+  assert.equal(item['container-title'], 'Canadian Journal of Behavioural Science/Revue canadienne des sciences du comportement');
+  assert.deepEqual(item.author.map(n=>n.family), ['Pope','Wall']);
+  assert.equal(item.page, '239–248');
+  assert.equal(item.DOI, '10.1037/cbs0000411');
+  const abbreviated = parseInput('Tan, M. (2024). Who decides? A second sentence. J. Med. Ethics, 1(2), 10–12.');
+  assert.equal(abbreviated.item['container-title'], 'J. Med. Ethics');
+  assert.equal(abbreviated.item.title, 'Who decides? A second sentence');
+});
+
+for (const [key,id,count] of [['number','e0193972',7],['leeds','25809',6]]) {
+  test('labelled article number survives as an identifier in the '+key+' reference', () => {
+    const {item,locator} = parseInput(references[key]);
+    assert.equal(item.type, 'article-journal');
+    assert.equal(item.number, id);
+    assert.equal(item.page, undefined);
+    assert.equal(locator, undefined);
+    assert.equal(item.author.length, count);
+    if (key === 'number') assert.equal(item.title, 'Teaching medicine with the help of “Dr. House”');
+    if (key === 'leeds') assert.deepEqual(item.accessed['date-parts'], [[2024,9,4]]);
+  });
+}
+
+for (const [key,fields] of Object.entries({
+  chapter:['Currents in the study of persuasion', 'Media effects: Advances in theory and research', 'Dillard', ['Oliver','Raney','Bryant'], '115–129', '4', 'Routledge'],
+  aron:['Culinary arts: Talent and their development', 'The psychology of high performance: Developing human potential into domain-specific talent', 'Aron', ['Subotnik','Olszewski-Kubilius','Worrell'], '345–359', undefined, 'American Psychological Association'],
+  ebook:['To transform, to communicate, to play—The experimenting community in action', 'Early childhood education: Values and practices in Denmark', 'Thestrup', ['Hygum','Pedersen'], undefined, undefined, 'Hans Reitzels Forlag']
+})) {
+  test('edited book retains chapter authors, editors and publication details for '+key, () => {
+    const {item,locator} = parseInput(references[key]);
+    assert.equal(item.type, 'chapter');
+    assert.deepEqual([item.title,item['container-title'],item.author[0].family,item.editor.map(n=>n.family),item.page,item.edition,item.publisher], fields);
+    assert.equal(locator, undefined);
+    if (key === 'aron') assert.equal(item.DOI,'10.1037/0000120-016');
+    if (key === 'ebook') assert.equal(item.URL,'https://earlychildhoodeducation.digi.hansreitzel.dk/?id=192');
+  });
+}
+for (const [key,author,title,site,issued] of [
+  ['gov','National Institute of Mental Health','Anxiety disorders','U.S. Department of Health and Human Services, National Institutes of Health',[[2018,7]]],
+  ['undated','U.S. Census Bureau','U.S. and world population clock','U.S. Department of Commerce',undefined],
+  ['who','World Health Organization','The top 10 causes of death',undefined,[[2018,5,24]]]
+]) {
+  test('webpage preserves organisation, website and stated date precision for '+key, () => {
+    const {item} = parseInput(references[key]);
+    assert.equal(item.type,'webpage');
+    assert.deepEqual(item.author,[{literal:author}]);
+    assert.deepEqual([item.title,item['container-title'],item.issued?.['date-parts']], [title,site,issued]);
+    assert.equal(item.publisher,undefined);
+    if (key === 'undated') assert.deepEqual(item.accessed['date-parts'],[[2020,1,9]]);
+  });
+}
+
+test('two references stay separate on the same line, with or without identifiers', () => {
+  for (const separator of [' ', '\n', '\n\n']) {
+    assert.throws(()=>parseInput(references.ordinary+separator+references.question), /singleOnly/);
+    const withoutDoi = raw=>raw.split(' https://')[0];
+    assert.throws(()=>parseInput(withoutDoi(references.ordinary)+separator+withoutDoi(references.question)), /singleOnly/);
+    assert.throws(()=>parseInput(references.gov+separator+references.undated), /singleOnly/);
+  }
+  const orphan = references.ordinary.replace('Ageing and Society', 'https://doi.org/10.1000/other Ageing and Society');
+  assert.equal(parseInput(orphan),null);
+  assert.deepEqual(parseInput(references.ordinary.replace(' and e-commerce', '\nand e-commerce')),parseInput(references.ordinary));
+});
+test('Singapore report, neutral citation and paragraph locators remain separate', () => {
+  const {item,locator,label} = parseInput(references.court);
+  assert.equal(item.type,'legal_case');
+  assert.equal(item.title,'Public Prosecutor v GCK and another matter');
+  assert.deepEqual(item.atlas,{neutral:'[2020] SGCA 2',fullReport:'[2020] 1 SLR 486',jurisdiction:'sg'});
+  assert.equal(item.page,'486');assert.equal(locator,'126');assert.equal(label,'paragraph');
+  for (const suffix of ['[2020] 1 SLR 486, at [3], [8]', '[2020] 1 SLR(R) 486 at [3]–[8]', '[2021] SGHC(A) 5, at [3]']) {
+    const r = parseInput('A v B '+suffix);
+    assert.equal(r.item.atlas.jurisdiction,'sg');assert.equal(r.label,'paragraph');
+  }
+  assert.equal(parseInput('A v B [2020] SGCA 2, [2020] 1 AC 486'),null);
+  assert.equal(parseInput('A v B [2020] SGXX 2, [2020] 1 SLR 486'),null);
+});
+test('journal identifier stays visible after BibLaTeX or registry-style JSON import', () => {
+  const bib='@article{example,author={Tan, Mei},title={Article title},journaltitle={Journal},year={2024},volume={12},number={3},eid={e10001}}';
+  const record={type:'article-journal',title:'Article title','article-number':'e10001',issue:'3'};
+  for (const raw of [bib,JSON.stringify(record)]) {
+    const {item}=parseInput(raw);
+    assert.equal(item.number,'e10001');
+    assert.equal(item.issue,'3');
+  }
+});
+test('DOI recovery recognises a single supplied identifier and excludes ambiguous or version-sensitive pastes', () => {
+  const id='10.1000/ref(2)';
+  for (const link of [id, 'doi: '+id, 'https://doi.org/'+id+'?utm_source=copy#details']) {
+    assert.equal(trailingCitationDoi('Unrecognised single reference | '+link+'.'),id);
+  }
+  assert.equal(cleanDoi('https://doi.org/10.1000%2Fref%282%29?utm_source=copy'),id);
+  assert.equal(cleanDoi('10.1000/ref?literal'), '10.1000/ref?literal');
+  assert.equal(cleanDoi('https://doi.org/10.1000/ref?utm=copy second reference'), '');
+  for (const raw of [references.ordinary+' '+references.question, 'WITHDRAWN: Some text '+id,
+    'Retraction of original: '+id, 'Different links https://example.org/other '+id,
+    'Bad link [https://doi.org/'+id+'](https://doi.org/10.1000/other)',
+    'Several versions 10.1000/old and https://doi.org/'+id]) assert.equal(trailingCitationDoi(raw),'');
 });

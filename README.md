@@ -10,7 +10,7 @@ Atlas Footnote Organiser is a free, open-source writing tool for students. Enter
 2. Open **Convert to** and choose the style and output you need, for example **OSCOLA 4 · Full footnote** or **APA 7 · Reference entry**. Select **Convert now**. The result appears immediately below the form.
 3. Choose **Copy citation** and paste the result into your paper. For a footnote, insert the note in your word processor first.
 
-**Source details** lets you check the extracted fields against the publication. **Citation options** contains the pinpoint, the citation language and, for numeric styles, the number assigned in your paper. **More source tools** contains manual entry, DOI lookup and worked examples. A pasted DOI can also be looked up directly with **Convert now**.
+**Source details** lets you check the extracted fields against the publication. **Citation options** contains the pinpoint, the citation language and, for numeric styles, the number assigned in your paper. **More source tools** contains manual entry, DOI lookup and worked examples. A pasted DOI can also be looked up directly with **Convert now**. If a reference has an unfamiliar layout and ends with one identifiable DOI, **Look up DOI** retrieves the record and keeps the original paste for comparison.
 
 The [interactive demo](https://albertito-ai.github.io/atlas-footnote-organiser/#demo) starts with a journal reference. Convert it, try a different output and copy the result. **Back to my citation** returns to the draft in the same tab.
 

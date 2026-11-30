@@ -4,7 +4,7 @@ const YEAR = '[12]\\d{3}';
 const PAGE = '[A-Za-z]?\\d+(?:\\s*[-–—]\\s*[A-Za-z]?\\d+)?';
 const PARAGRAPH = /^(?:at\s+)?\[(\d+[A-Za-z]?)\](?:\s*([-–—])\s*\[(\d+[A-Za-z]?)\])?$/i;
 const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-const groupWord = /\b(?:universit(?:y|ies)|institut(?:e|ion)|organi[sz]ation|department|ministry|committee|association|council|commission|foundation|society|agency|office|academy|united nations|world bank|government|collaboration|working group|research group)\b/i;
+const groupWord = /\b(?:universit(?:y|ies)|institut(?:e|ion)|organi[sz]ation|department|ministry|committee|association|council|commission|foundation|society|agency|office|academy|bureau|cent(?:re|er)|united nations|world bank|government|collaboration|working group|research group)\b/i;
 const publisherWord = /\b(?:press|publish(?:er|ers|ing)|books|editions|verlag|routledge|wiley|bloomsbury|springer|elsevier|macmillan|penguin|picador|pearson|sage|harpercollins|oup|cup)\b/i;
 const particle = /^(?:al|bin|binti|da|de|del|della|den|der|di|dos|du|el|la|le|van|von|y)$/i;
 const yearDate = year => ({ 'date-parts': [[Number(year)]] });
@@ -85,12 +85,20 @@ function names(value, mode = 'normal') {
   return result.length ? result : null;
 }
 
+export function doiFromUrl(value) {
+  if (/\s/u.test(value) || !/^https?:\/\/(?:dx\.)?doi\.org\//iu.test(value)) return '';
+  try {
+    const id = decodeURIComponent(new URL(value).pathname.slice(1));
+    return /^10\.\d{4,9}\/[^\s<>"]+$/iu.test(id) ? id : '';
+  } catch { return ''; }
+}
+
 function tailLink(text) {
   const match = /(?:\s+|^)(?:<)?(?:doi\s*:\s*(10\.\d{4,9}\/[^\s<>]+)|(https?:\/\/[^\s<>]+))(?:>[.,]?)?$/iu.exec(text);
   if (!match) return { text, metadata: {} };
   let link = (match[1] || match[2]).replace(/[.,;>]+$/u, '');
   while (link.endsWith(')') && link.split(')').length > link.split('(').length) link = link.slice(0, -1);
-  const doi = match[1] ? link : /^https?:\/\/(?:dx\.)?doi\.org\/(10\.\d{4,9}\/\S+)$/iu.exec(link)?.[1];
+  const doi = match[1] ? link : doiFromUrl(link);
   const metadata = doi ? { DOI: doi } : { URL: link };
   let before = text.slice(0, match.index).trimEnd().replace(/(?:available (?:at|from)\s*:|[,;])$/iu, '').trimEnd();
   const accessed = /\[Accessed\s+([^\]]+)\]\.?$/iu.exec(before);
@@ -98,6 +106,14 @@ function tailLink(text) {
     const accessDate = dateParts(accessed[1]);
     if (accessDate) metadata.accessed = accessDate;
     before = before.slice(0, accessed.index).trimEnd();
+  }
+  const retrieved = /\bRetrieved\s+([a-z]{3,9}\s+\d{1,2},\s+[12]\d{3}|\d{1,2}\s+[a-z]{3,9}\s+[12]\d{3}),?\s+from$/iu.exec(before);
+  if (retrieved) {
+    const date = dateParts(retrieved[1]);
+    if (date?.['date-parts'][0].length === 3) {
+      metadata.accessed = date;
+      before = before.slice(0, retrieved.index).trimEnd();
+    }
   }
   return { text: before, metadata };
 }
@@ -107,6 +123,18 @@ function tailLink(text) {
 export function unwrapCitationLinks(text) {
   return text.replace(/\[(https?:\/\/[^\s\]]+)\]\(<?\1>?\)/gu, '$1')
     .replace(/\[(?:SSRN|abstract|DOI)\]\((https?:\/\/[^\s()<>]+)\)/giu, '$1');
+}
+
+// Offer an explicit registry lookup only if an unrecognised reference ends
+// with one unambiguous DOI. A correction or withdrawal can cite a second
+// version whose registry record differs from the work described in the paste.
+export function trailingCitationDoi(input) {
+  if (!input || input.length > 12000 || multipleReferences(input)) return '';
+  const clean = unwrapCitationLinks(input.trim());
+  if (/^(?:[@{]|\[\s*\{|TY\s+-)|\]\(|\b(?:SSRN|withdrawn|withdrawal|retracted|retraction|erratum|corrigendum)\b/iu.test(clean)) return '';
+  if ((clean.match(/\b10\.\d{4,9}\//gu) || []).length !== 1) return '';
+  const {text, metadata} = tailLink(clean.replace(/\s+(10\.\d{4,9}\/\S+)$/u, ' doi: $1'));
+  return text && !/https?:\/\//iu.test(text) ? metadata.DOI || '' : '';
 }
 
 const ssrnMarker = /\bavailable\s+at\s+SSRN\s*:\s*/iu;
@@ -168,8 +196,13 @@ const isCaseName = name => /(?:\s(?:v\.?|vs\.?)\s|^(?:Re |In re |Ex parte ))/iu.
 const usCite = new RegExp('^(.+?),?\\s+(\\d{1,4})\\s+(U\\.\\s*S\\.|S\\.\\s*Ct\\.|L\\.\\s*Ed\\.(?:\\s*2d)?|F\\.\\s*Supp\\.(?:\\s*(?:2d|3d))?|F\\.\\s*(?:2d|3d|4th|App[’\']x)|F\\.|[AP]\\.(?:2d|3d)?|N\\.[EW]\\.(?:2d|3d)?|S\\.[EW]\\.(?:2d|3d)?|N\\.W\\.(?:2d|3d)?|So\\.(?:\\s*(?:2d|3d))?)\\s+(\\d+)(?:,\\s*(' + PAGE + '))?\\s+\\((?:([^()]*)\\s+)?(' + YEAR + ')\\)$', 'iu');
 const neutralPattern = /\[([12]\d{3})\]\s+(UKSC|UKHL|EWCA (?:Civ|Crim)|EWHC|EWFC|UKUT|UKFTT|CSIH|CSOH|NICA|NIQB|NIKB|HCA|FCAFC|FCA|NSWCA|NSWCCA|NSWSC|VSCA|VSC|QCA|QSC|WASCA|WASC|SASCA|SASC|TASSC|ACTCA|ACTSC|NTCA|NTSC)\s+(\d+)(?:\s+\((?:Admin|Ch|KB|QB|Fam|Comm|TCC|Pat|IPEC|Costs|Admlty|AAC|IAC|LC|TC|HESC)\))?/u;
 const australianCourt = /^(?:HCA|FCA|NSW|VS[CA]|Q[CS]|WA|SA|TAS|ACT|NT)/u;
-const reportPattern = /(\[([12]\d{3})\]|\(([12]\d{3})\))\s+(?:(\d+)\s+)?(AC|WLR|All ER|QB|KB|Ch|Fam|ICR|IRLR|Cr App R|SLT|SC|CLR|FCR|NSWLR|VR|Qd R|WAR|SASR|ALR|ALJR)\s+(\d+)/u;
+const reportPattern = /(\[[12]\d{3}\]|\([12]\d{3}\))\s+(?:(\d+)\s+)?(AC|WLR|All ER|QB|KB|Ch|Fam|ICR|IRLR|Cr App R|SLT|SC|CLR|FCR|NSWLR|VR|Qd R|WAR|SASR|ALR|ALJR)\s+(\d+)/u;
 const australianReport = /^(?:CLR|FCR|NSWLR|VR|Qd R|WAR|SASR|ALR|ALJR)$/u;
+const singaporeNeutral = /\[([12]\d{3})\]\s+(SGCA|SGHC(?:\([AI]\)|R)?)\s+(\d+)/u;
+const singaporeReport = /(\[[12]\d{3}\])\s+(\d+)\s+(SLR(?:\s?\(R\))?)\s+(\d+)/u;
+export function validSingaporeCaseId(text, report) {
+  return !!text && (report ? singaporeReport : singaporeNeutral).exec(text)?.[0] === text;
+}
 
 function caseReference(text) {
   const us = usCite.exec(text);
@@ -180,14 +213,16 @@ function caseReference(text) {
     if (court) { item.authority = court; item.atlas.court = court; }
     return withLocator(item, locator);
   }
-  const neutral = neutralPattern.exec(text);
-  const report = reportPattern.exec(text);
+  const neutral = neutralPattern.exec(text) || singaporeNeutral.exec(text);
+  const report = reportPattern.exec(text) || singaporeReport.exec(text);
   const first = [neutral, report].filter(Boolean).sort((a, b) => a.index - b.index)[0];
   if (!first) return null;
   const title = text.slice(0, first.index).replace(/[,;\s]+$/u, '');
-  if (!isCaseName(title)) return null;
-  const jurisdiction = neutral ? (australianCourt.test(neutral[2]) ? 'au' : 'uk') : (australianReport.test(report[5]) ? 'au' : 'uk');
-  if (report && (jurisdiction === 'au') !== australianReport.test(report[5])) return null;
+  if (!isCaseName(title) || /[\[(][12]\d{3}[\])]\s+(?:\d+\s+)?[A-Z][\w().]*\s+\d+/u.test(title)) return null;
+  const neutralCountry = neutral && (neutral[2].startsWith('SG') ? 'sg' : australianCourt.test(neutral[2]) ? 'au' : 'uk');
+  const reportCountry = report && (report[3].startsWith('SLR') ? 'sg' : australianReport.test(report[3]) ? 'au' : 'uk');
+  if (neutralCountry && reportCountry && neutralCountry !== reportCountry) return null;
+  const jurisdiction = neutralCountry || reportCountry;
   const item = { type: 'legal_case', title, atlas: { jurisdiction } };
   let tail = text.slice(first.index);
   for (const part of [neutral, report].filter(Boolean).sort((a, b) => a.index - b.index)) {
@@ -200,11 +235,12 @@ function caseReference(text) {
     item.authority = neutral[2]; item.number = neutral[3];
   }
   if (report) {
-    item.atlas.fullReport = report[0]; item.volume = report[4] || report[1];
-    item['container-title'] = report[5]; item.page = report[6];
+    item.atlas.fullReport = report[0]; item.volume = report[2] || report[1];
+    item['container-title'] = report[3]; item.page = report[4];
     // A report year can differ from the year of judgment. Preserve it in fullReport.
   }
   tail = tail.replace(/^[,;\s]+/u, '');
+  if (jurisdiction === 'sg') tail = tail.replace(/^at\s+(?=\[)/iu, '');
   const court = /^\((HL|SC|CA|PC|HC|KB|QB|KBD|QBD|Ch D|Ch|Fam)\)(?:,?\s*|$)/u.exec(tail);
   if (court) { item.atlas.court = court[1]; item.authority ||= court[1]; tail = tail.slice(court[0].length); }
   if (!tail) return { item };
@@ -242,15 +278,22 @@ function quoted(text) {
   return null;
 }
 
-const volumesPages = new RegExp('(?:,\\s*|\\.\\s*|\\s+)(?:vol\\.?\\s*)?(\\d{1,5})(?:\\s*\\(([^()\\s]+)\\)|,?\\s+(?:no\\.?|issue)\\s+([\\w-]+))?\\s*[,.:]\\s*(?:pp?\\.?\\s*)?(' + PAGE + ')$', 'iu');
-function titleAndJournal(text) {
+const articleId = 'article(?:\\s+(?:no\\.?|number))?\\s*:?\\s+((?=[\\w.-]*\\d)[a-z\\d]+(?:[.-][a-z\\d]+)*)(?:\\s+\\[no pagination\\])?';
+const volumesPages = new RegExp('(?:,\\s*|\\.\\s*|\\s+)(?:vol\\.?\\s*)?(\\d{1,5})(?:\\s*\\(([^()\\s]+)\\)|,?\\s+(?:no\\.?|issue)\\s+([\\w-]+))?\\s*[,.:]\\s*(?:' + articleId + '|(?:pp?\\.?\\s*)?(' + PAGE + '))$', 'iu');
+// A full reference may place its final separator inside a closing quote.
+const endTitle = value => value.trim().replace(/\.([”’"]?)$/u, '$1');
+function titleAndContainer(text) {
   const q = quoted(text);
   if (q && !q.before && q.after) return [q.title, q.after];
-  // The publication title can itself contain abbreviations such as J. Med.
-  for (const pos of text.matchAll(/[\p{L}\d][\p{L}\d)”’]{1,}[.!?]\s+(?=[\p{Lu}\p{Lo}])/gu)) {
-    if (/^(?:Dr|Mr|Mrs|Ms|Prof|St|vs|fig)\.\s+$/iu.test(pos[0])) continue;
+  // Work back from the container so that a question or first sentence in
+  // the article title survives. An initial or journal abbreviation can also
+  // contain a full stop, as in "U.S. Department" or "J. Med. Ethics".
+  const boundaries = [...text.matchAll(/[.!?][”’"]?\s+(?=[\p{Lu}\p{Lt}\p{Lo}])/gu)];
+  for (const pos of boundaries.reverse()) {
     const end = pos.index + pos[0].trimEnd().length;
-    return [lastStop(text.slice(0, end)), text.slice(end).trim()];
+    const left = text.slice(0, end);
+    if (/(?:^|[\s.“"])(?:\p{L}|Dr|Mr|Mrs|Ms|Prof|St|vs|fig|Am|Br|Int|Med|Sci|Res|Rev|Soc|Clin|Acad|Psychol|Educ|Biol|Chem|Phys|Econ)\.$/iu.test(left)) continue;
+    return [endTitle(left), text.slice(end).trim()];
   }
   return null;
 }
@@ -278,20 +321,47 @@ function bookPublication(text, requirePublisher) {
   return result;
 }
 
-function authorDate(text) {
-  const head = /^(.+?)\s*\(([12]\d{3}[a-z]?(?:,\s*[\p{L}\d .]+)?)\)\s*[.,]?\s+(.+)$/u.exec(text)
+function editedChapter(body, author, issued) {
+  const marker = /([.!?][”’"]?)\s+In\s+(.+?)\s+\((?:Eds?\.?|editors?)\),\s+(.+)$/iu.exec(body);
+  if (!marker) return null;
+  const editor = names(marker[2]);
+  const title = endTitle(body.slice(0, marker.index) + marker[1]);
+  if (!editor || !title) return null;
+  const imprint = titleAndContainer(marker[3]);
+  if (!imprint || /[()]/u.test(imprint[1])) return null;
+  let [container, publisher] = imprint;
+  const info = /\s+\((?:(\d+)(?:st|nd|rd|th)\s+ed\.?(?:,\s*)?)?(?:pp?\.\s*([a-z]?\d+(?:\s*[-–—]\s*[a-z]?\d+)?))?\)$/iu.exec(container);
+  if (info && (info[1] || info[2])) container = container.slice(0, info.index);
+  else if (/\([^()]*\b(?:ed|pp?)\./iu.test(container)) return null;
+  return {item:{...fields('chapter', title, author, issued), editor, 'container-title':container, publisher,
+    ...(info?.[1] && {edition:info[1]}), ...(info?.[2] && {page:info[2]})}};
+}
+
+function authorDate(text, metadata) {
+  const head = /^(.+?)\s*\(([12]\d{3}[a-z]?(?:,\s*[\p{L}\d .]+)?|n\.d\.)\)\s*[.,]?\s+(.+)$/iu.exec(text)
     || /^(.+?)(?:,\s*|\s+)([12]\d{3}[a-z]?)\.\s+(.+)$/u.exec(text);
   if (!head) return null;
-  const author = names(head[1]);
+  const byline = head[1].trimEnd();
+  const author = names(groupWord.test(byline) || /^[A-Z]{2,}\.$/u.test(byline) ? lastStop(byline) : byline);
   if (!author) return null;
   const issued = dateParts(head[2]);
   const body = head[3].replace(/\.?\s+\[Online\]\.\s+/iu, ', ');
-  if (/\.\s+In\s+.+?\((?:Eds?\.?|editors?)\)/iu.test(body)) return null;
+  if (/[.!?][”’"]?\s+In\s+.+?\((?:Eds?\.?|editors?)\)/iu.test(body)) return editedChapter(body, author, issued);
   const tail = volumesPages.exec(body);
   if (tail) {
-    const parts = titleAndJournal(body.slice(0, tail.index));
+    const parts = titleAndContainer(body.slice(0, tail.index));
     if (!parts || !parts.every(Boolean)) return null;
-    return { item: journalRecord(author, parts[0], parts[1], issued, tail[1], tail[2] || tail[3], tail[4]) };
+    const item = journalRecord(author, parts[0], parts[1], issued, tail[1], tail[2] || tail[3], tail[5]);
+    if (tail[4]) item.number = tail[4];
+    return { item };
+  }
+  // A bare year and a link can also describe a book or a report. Recognise
+  // website references when the date, byline and URL provide additional cues.
+  if (metadata.URL && (head[2] === 'n.d.' || issued?.['date-parts'][0].length > 1 || metadata.accessed)) {
+    if (/\bRetrieved\b|(?:^|\s)https?:\/\/|\b(?:report|paper)\s+(?:no\.?|number)\s+\d/iu.test(body)) return null;
+    const parts = titleAndContainer(body);
+    if (parts && !publisherWord.test(parts[1])) return {item:{...fields('webpage', parts[0], author, issued), 'container-title':parts[1]}};
+    if (!parts && author.length === 1 && author[0].literal) return {item:fields('webpage', body, author, issued)};
   }
   const split = /^(.*?)[.]\s+([^.!?]+)$/u.exec(body);
   if (!split || /^(?:in\b|https?:)/i.test(split[2])) return null;
@@ -415,11 +485,25 @@ function gbReference(text) {
   return pub ? { item: { ...fields('book', m[2], author, yearDate(pub[3])), 'publisher-place': pub[1], publisher: pub[2] } } : null;
 }
 
-export function parseText(input) {
-  if (typeof input !== 'string' || !input.trim() || input.length > 12000) return null;
+export function multipleReferences(input) {
   const lines = input.trim().split(/\r?\n/u);
-  if (lines.filter(line => /^\s*(?:\[\d+\]|\d+\.)\s*/u.test(line)).length > 1 ||
-      lines.filter(line => /^\s*[^()]{1,140}\([12]\d{3}\)[.]?\s+\S/u.test(line)).length > 1) return null;
+  if (lines.filter(line => /^\s*(?:\[\d{1,3}\]|\d{1,3}\.)\s*(?=\p{L})/u.test(line)).length > 1) return true;
+  const dates = [...input.matchAll(/\((?:[12]\d{3}[a-z]?(?:,\s*[\p{L}\d .]+)?|n\.d\.)\)\.?\s+(?=\S)/giu)];
+  return dates.slice(1).some((date,index) => {
+    const previous = dates[index];
+    const between = input.slice(previous.index + previous[0].length, date.index).trimEnd();
+    // Look for a fresh byline as well as a second year. A year in a title
+    // or a parenthesised report year alone is insufficient evidence.
+    for (const boundary of between.matchAll(/(?:[.!?;]\s+|\n\s*|https?:\/\/\S+\s+)/giu)) {
+      const candidate = between.slice(boundary.index + boundary[0].length);
+      if ((candidate.includes(',') || groupWord.test(candidate)) && names(candidate)) return true;
+    }
+    return false;
+  });
+}
+
+export function parseText(input) {
+  if (typeof input !== 'string' || !input.trim() || input.length > 12000 || multipleReferences(input)) return null;
   const clean = unwrapCitationLinks(input.normalize('NFC').trim()).replace(/\*([^*\n]+)\*/gu, '$1')
     .replace(/^(?:\[\d{1,3}\]\s*|\d{1,3}\.\s*(?=[\p{L}]))/u, '').replace(/\s+/gu, ' ');
   return ssrnMarker.test(clean) ? ssrnPaper(clean) : ordinaryReference(clean);
@@ -428,8 +512,9 @@ export function parseText(input) {
 function ordinaryReference(clean) {
   const { text, metadata } = tailLink(clean);
   const citation = lastStop(text);
+  if (/https?:\/\/|\bdoi:\s*10\.\d{4,9}\//iu.test(citation)) return null;
   const result = caseReference(citation) || statuteReference(citation, metadata.URL)
-    || gbReference(citation) || authorDate(citation) || quotedJournal(citation)
+    || gbReference(citation) || authorDate(citation, metadata) || quotedJournal(citation)
     || vancouverJournal(citation) || lawReviewJournal(citation) || bookNote(citation) || bibliographyBook(citation);
   if (result) Object.assign(result.item, metadata);
   return result;
