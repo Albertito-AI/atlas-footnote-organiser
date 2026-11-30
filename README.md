@@ -49,7 +49,7 @@ npm run paper:check
 node scripts/verify-assets.mjs
 ```
 
-To regenerate the bundled JavaScript dependencies, run `npm ci` followed by `npm run build`. The lockfile pins the package versions. GitHub Pages serves the contents of `docs/` from the main branch.
+To regenerate the bundled JavaScript dependencies, run `npm ci` followed by `npm run build`. The lockfile pins the package versions. GitHub Pages receives the `docs/` artifact from the verification workflow after the tests and the reproducible bundle check pass on `main`.
 
 The guides are written in Markdown in [research](research/). Regenerate their public HTML with `python3 scripts/build-guides.py` and Pandoc 3 installed. To regenerate the tagged white paper PDF as well, install WeasyPrint 66.0 in a Python environment and use that environment to run `python scripts/build-guides.py --pdf`. These tools are only needed when rebuilding the documentation.
 
