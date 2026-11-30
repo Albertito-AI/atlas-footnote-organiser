@@ -156,6 +156,7 @@ function renderControls() {
   const h=style.mode==='numeric'?'numHelp':style.mode==='note'?'noteHelp':'textHelp';
   $('placement').textContent=t(state.output==='reference' && style.mode==='note' ? 'styleChange' : h);
   const tips=[];
+  if (/^\s*(?:withdrawn\s*:|\[withdrawn\])/iu.test(state.item.title)) tips.push(t('withdrawnSource'));
   if (state.locator && state.output==='cite' && (style.id==='nlm-citation-sequence' || style.id==='china-national-standard-gb-t-7714-2025-numeric' && state.label!=='page')) tips.push(t('pinIgnored'));
   if (style.id==='apa' && state.output==='reference' && !legal && !state.item.atlas?.sentenceTitle &&
       (state.item.title.match(/\b[A-Z][a-z]{2,}\b/g)||[]).length>=3) tips.push(t('caseHelp'));

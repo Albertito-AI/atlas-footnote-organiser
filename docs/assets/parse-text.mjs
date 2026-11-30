@@ -102,6 +102,64 @@ function tailLink(text) {
   return { text: before, metadata };
 }
 
+// Clipboard text can contain a Markdown link whose label repeats its URL.
+// Leave conflicting visible URLs and destinations intact for review.
+export function unwrapCitationLinks(text) {
+  return text.replace(/\[(https?:\/\/[^\s\]]+)\]\(<?\1>?\)/gu, '$1')
+    .replace(/\[(?:SSRN|abstract|DOI)\]\((https?:\/\/[^\s()<>]+)\)/giu, '$1');
+}
+
+const ssrnMarker = /\bavailable\s+at\s+SSRN\s*:\s*/iu;
+const ssrnName = String.raw`[\p{L}\p{M}.’ʼ'-]+(?:\s+(?!and\b)[\p{L}\p{M}.’ʼ'-]+)*`;
+const ssrnPerson = ssrnName + ',\\s*' + ssrnName;
+const ssrnByline = new RegExp('^(' + ssrnPerson + '(?:,?\\s+(?:and|&)\\s+' + ssrnPerson + ')*),\\s*(.+)$', 'iu');
+const monthName = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\.?';
+const monthDay = '(?:0?[1-9]|[12]\\d|3[01])';
+const datedMonth = monthName + '(?:\\s+' + monthDay + ')?[,\\s]+';
+const datedDay = monthDay + '\\s+' + monthName + '\\s+';
+const ssrnDate = new RegExp('\\s*\\(((?:' + datedMonth + '|' + datedDay + ')?' + YEAR + ')\\)[.,]?$', 'iu');
+
+function ssrnIdentifiers(footer) {
+  const metadata = {};
+  let abstractId;
+  const links = lastStop(footer).split(/\s+or\s+/iu);
+  if (links.length > 2) return null;
+  for (const entry of links) {
+    const link = entry.trim().replace(/^<(.+)>$/u, '$1');
+    const doi = /^(?:(?:https?:\/\/(?:dx\.)?doi\.org\/)|(?:doi:\s*)?)(10\.2139\/ssrn\.(\d+))$/iu.exec(link);
+    const abstract = /^https?:\/\/(?:www\.)?ssrn\.com\/abstract=(\d+)\/?(?:[?#][^\s<>]*)?$/iu.exec(link)
+      || /^https?:\/\/(?:papers\.)?ssrn\.com\/sol3\/papers\.cfm\?abstract_id=(\d+)(?:[&#][^\s<>]*)?$/iu.exec(link);
+    const id = doi?.[2] || abstract?.[1];
+    if (!id || (abstractId && abstractId !== id)) return null;
+    abstractId = id;
+    if (doi) metadata.DOI = doi[1].toLowerCase();
+    else metadata.URL = 'https://ssrn.com/abstract=' + id;
+  }
+  return metadata;
+}
+
+function ssrnPaper(text) {
+  const unquoted = text.replace(/^(?:"(.+)"|“(.+)”|'(.+)'|‘(.+)’)\.?$/u,
+    (_, straight, curly, single, curlySingle) => straight || curly || single || curlySingle);
+  const parts = unquoted.replace(/^suggested citation:\s*/iu, '').split(ssrnMarker);
+  if (parts.length !== 2) return null;
+  const metadata = ssrnIdentifiers(parts[1]);
+  if (!metadata) return null;
+  const head = parts[0].trimEnd();
+  const date = ssrnDate.exec(head);
+  const byline = date && ssrnByline.exec(head.slice(0, date.index).trimEnd());
+  const author = byline && names(byline[1]);
+  if (author) {
+    // The date printed in an SSRN citation can precede the repository posting.
+    return { item: { ...fields('article', byline[2], author, dateParts(date[1])), publisher: 'SSRN', ...metadata } };
+  }
+  // A published journal reference can use SSRN merely as its access link.
+  const published = ordinaryReference(head);
+  if (published?.item.type !== 'article-journal') return null;
+  if (published.item.DOI && metadata.DOI && published.item.DOI.toLowerCase() !== metadata.DOI) return null;
+  return { ...published, item: { ...metadata, ...published.item } };
+}
+
 function withLocator(item, value, label = 'page') {
   return value ? { item, label, locator: value.trim() } : { item };
 }
@@ -362,8 +420,12 @@ export function parseText(input) {
   const lines = input.trim().split(/\r?\n/u);
   if (lines.filter(line => /^\s*(?:\[\d+\]|\d+\.)\s*/u.test(line)).length > 1 ||
       lines.filter(line => /^\s*[^()]{1,140}\([12]\d{3}\)[.]?\s+\S/u.test(line)).length > 1) return null;
-  const clean = input.normalize('NFC').trim().replace(/\*([^*\n]+)\*/gu, '$1')
+  const clean = unwrapCitationLinks(input.normalize('NFC').trim()).replace(/\*([^*\n]+)\*/gu, '$1')
     .replace(/^(?:\[\d{1,3}\]\s*|\d{1,3}\.\s*(?=[\p{L}]))/u, '').replace(/\s+/gu, ' ');
+  return ssrnMarker.test(clean) ? ssrnPaper(clean) : ordinaryReference(clean);
+}
+
+function ordinaryReference(clean) {
   const { text, metadata } = tailLink(clean);
   const citation = lastStop(text);
   const result = caseReference(citation) || statuteReference(citation, metadata.URL)

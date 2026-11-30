@@ -6,7 +6,7 @@ Atlas Footnote Organiser is a free, open-source writing tool for students. Enter
 
 ## Use it in a paper
 
-1. Paste one complete citation in the box. BibTeX, RIS and CSL-JSON records also work.
+1. Paste one complete citation in the box. You can paste an SSRN suggested citation with its abstract link, DOI or both, including links copied as Markdown. BibTeX, RIS and CSL-JSON records also work.
 2. Open **Convert to** and choose the style and output you need, for example **OSCOLA 4 · Full footnote** or **APA 7 · Reference entry**. Select **Convert now**. The result appears immediately below the form.
 3. Choose **Copy citation** and paste the result into your paper. For a footnote, insert the note in your word processor first.
 
@@ -31,7 +31,7 @@ The [interactive demo](https://albertito-ai.github.io/atlas-footnote-organiser/#
 
 Oxford publishes the fifth edition of OSCOLA. The fifth-edition software preset is a pinned community proposal, alongside the established fourth-edition preset. Bluebook Law Review is a community implementation for academic writing. Its upstream metadata identifies no numbered edition. [Oxford](https://www.law.ox.ac.uk/oscola) · [Fifth-edition preset record](research/OSCOLA-5.md) · [Bluebook guidance](https://guides.library.harvard.edu/law/bluebook)
 
-The editor has forms for journal articles, books, chapters, web pages, reports, cases and legislation. Primary legal sources need jurisdiction-specific fields. See the [legal coverage table](research/STYLES.md#entering-primary-law) for the combinations supported. A course or journal can also specify local variations.
+The editor has forms for journal articles, preprints and working papers, books, chapters, web pages, reports, cases and legislation. Primary legal sources need jurisdiction-specific fields. See the [legal coverage table](research/STYLES.md#entering-primary-law) for the combinations supported. A course or journal can also specify local variations.
 
 [Accuracy tests and corrections](https://albertito-ai.github.io/atlas-footnote-organiser/guides/validation.html) documents the published examples, the causes of errors found in version 1.0.0, the regression cases and the limits of the evidence. Run `npm ci` and `npm run verify` to run the automated tests. With LibreOffice Writer and `unzip` installed, `npm run test:writer` also checks case-name italics and raised page pinpoints in two native footnotes through a DOCX and ODT round trip.
 

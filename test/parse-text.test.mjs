@@ -1,6 +1,59 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { parseText } from '../docs/assets/parse-text.mjs';
+import { parseInput, cleanDoi } from '../docs/assets/records.mjs';
+
+const ssrnPaste = readFileSync(new URL('./fixtures/ssrn-cheng-owen.txt', import.meta.url), 'utf8').trim();
+test('SSRN suggested citations preserve both authors, the stated date, withdrawal prefix and both identifiers', () => {
+  const plain = ssrnPaste.replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1');
+  for (const citation of [ssrnPaste, plain, '"' + ssrnPaste + '".', '“' + plain + '”', 'Suggested Citation:\n' + plain.replace(' or ', '\nor\n')]) {
+    const { item } = parseInput(citation);
+    assert.equal(item.type, 'article');
+    assert.deepEqual(item.author, [{family:'Cheng',given:'Lee'}, {family:'Owen',given:'Oliver'}]);
+    assert.equal(item.title, 'WITHDRAWN: Adoption Intentions for Agri-Food E-Commerce Platforms in Developing Economies: A Hybrid Model Integrating UTAUT2 and Perceived Value Theory');
+    assert.deepEqual(item.issued['date-parts'], [[2024, 5, 15]]);
+    assert.equal(item.publisher, 'SSRN');
+    assert.equal(item.URL, 'https://ssrn.com/abstract=5241306');
+    assert.equal(item.DOI, '10.2139/ssrn.5241306');
+  }
+});
+test('other SSRN bylines, title punctuation, date precision and a single supplied link are retained', () => {
+  const head = 'de la Cruz, Ana María and Tan, Mei and O’Neil, Jo, Rules, reasons and results (part II)';
+  const { item } = parseInput(head + ' (29 February 2024). Available at SSRN: [SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=12345)');
+  assert.deepEqual(item.author.map(n=>n.family), ['de la Cruz', 'Tan', 'O’Neil']);
+  assert.equal(item.title, 'Rules, reasons and results (part II)');
+  assert.deepEqual(item.issued['date-parts'], [[2024, 2, 29]]);
+  assert.equal(item.URL, 'https://ssrn.com/abstract=12345');
+  assert.equal(item.DOI, undefined);
+  const single = parseInput('Tan, Mei, A title, with commas (2020). Available at SSRN: https://doi.org/10.2139/SSRN.12345.').item;
+  assert.deepEqual(single.author, [{family:'Tan',given:'Mei'}]);
+  assert.equal(single.title, 'A title, with commas');
+  assert.deepEqual(single.issued['date-parts'], [[2020]]);
+  assert.equal(single.DOI, '10.2139/ssrn.12345');assert.equal(single.URL, undefined);
+});
+test('a journal reference with an SSRN access link retains its publication details', () => {
+  const { item } = parseInput('Tan, M. (2021). Evidence and attribution. Example Review, 12(1), 44–60. Available at SSRN: https://ssrn.com/abstract=12345');
+  assert.equal(item.type,'article-journal');assert.equal(item['container-title'],'Example Review');
+  assert.equal(item.page,'44–60');assert.equal(item.URL,'https://ssrn.com/abstract=12345');
+  assert.equal(item.publisher,undefined);
+});
+test('SSRN rejects mismatched identifiers, multi-record pastes and impossible dates', () => {
+  const head = 'Tan, Mei, Research in context (February 29, 2024). Available at SSRN: ';
+  for (const tail of [
+    'https://ssrn.com/abstract=4 or https://doi.org/10.2139/ssrn.5',
+    '[https://ssrn.com/abstract=4](https://ssrn.com/abstract=5)',
+    'https://example.org/abstract=4',
+    'https://ssrn.com/abstract=4\n' + head + 'https://ssrn.com/abstract=5'
+  ]) assert.equal(parseInput(head + tail), null);
+  assert.throws(()=>parseInput(head.replace('2024','2023') + 'https://ssrn.com/abstract=4'), /invalidData/);
+});
+test('a DOI copied as a Markdown link works on its own and on an ordinary journal reference', () => {
+  const doi = '10.1632/pmla.2013.128.1.193', url = 'https://doi.org/' + doi;
+  const link = '[' + url + '](' + url + ')';
+  assert.equal(cleanDoi(link), doi);
+  assert.equal(parseInput('Baron, N. S. (2013). Redefining reading. PMLA, 128(1), 193–200. ' + link).item.DOI, doi);
+});
 
 // Full journal details and the teaching example's page 194:
 // https://doi.org/10.1632/pmla.2013.128.1.193 and https://style.mla.org/in-text-citations-overview/

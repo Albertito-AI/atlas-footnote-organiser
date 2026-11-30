@@ -1,5 +1,5 @@
 import { Cite } from './vendor/engine.mjs';
-import { parseText } from './parse-text.mjs';
+import { parseText, unwrapCitationLinks } from './parse-text.mjs';
 
 const textFields = ['title','title-short','container-title','container-title-short','publisher','publisher-place','volume','issue','page','edition','DOI','URL','language','number','authority','collection-title','collection-number','genre','event-title','ISBN','ISSN','jurisdiction','section','version','medium','original-title','archive','archive_location','note'];
 const nameFields = ['author','editor','translator','container-author','collection-editor','original-author','director','recipient'];
@@ -152,7 +152,8 @@ export function parseInput(raw) {
   return {...result, item:normalise(result.item)};
 }
 export function cleanDoi(input) {
-  const value=String(input).trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i,'');
+  const raw=String(input).trim();
+  const value=(raw.startsWith('[') ? unwrapCitationLinks(raw) : raw).replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/i,'');
   return /^10\.\d{4,9}\/[^\s<>"]+$/i.test(value) ? value : '';
 }
 // Registries sometimes return their deposit type in a negotiated CSL response.
@@ -164,7 +165,8 @@ const registryTypes=new Map(Object.entries({
   'monograph':'book', 'edited-book':'book', 'reference-book':'book', 'dissertation':'thesis'
 }));
 function doiRecord(data) {
-  const record={...data,type:registryTypes.get(data?.type) || data?.type};
+  const preprint=data?.type==='posted-content' && data.subtype==='preprint';
+  const record={...data,type:preprint ? 'article' : registryTypes.get(data?.type) || data?.type};
   for (const key of nameFields) {
     if (Array.isArray(record[key])) record[key]=record[key].map(n=>n?.name && !n.family && !n.literal ? {literal:n.name} : n);
   }
@@ -222,6 +224,7 @@ export function setField(item,key,value) {
 export function coreFields(item) {
   const map = {
     'article-journal':['title','author','container-title','issued','volume','issue','page'],
+    article:['title','author','publisher','issued','DOI','URL'],
     book:['title','author','publisher','issued'],
     chapter:['title','author','container-title','editor','publisher','issued','page'],
     webpage:['title','author','container-title','URL','issued','accessed'],
