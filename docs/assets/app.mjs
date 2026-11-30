@@ -35,11 +35,17 @@ const fieldLabel = (key,item) => {
   if (['legal_case','legislation'].includes(item.type) && key==='container-title') return t('reporter');
   return t(fieldKeys[key] || key);
 };
-const first = examples.article;
-const state = {
-  item:structuredClone(first.item),style:first.style,locale:'',mode:'paste',output:'cite',locator:first.locator,label:first.label,
-  paperNumber:'1',raw:first.raw,original:first.raw,sample:'article',dirtyPaste:false,dirtyDoi:false,sourceStatus:'',lookupBusy:false,explanation:''
-};
+function newWorkspace(raw='',style=examples.article.style) {
+  return {
+    item:blank(), style, output:'cite', locale:'', mode:'paste',
+    locator:'', label:'page', locatorEdited:false, paperNumber:'1', explanation:'',
+    raw, original:'', doiInput:'', sample:'', dirtyPaste:!!raw, dirtyDoi:false,
+    needsConversion:true, sourceStatus:'', lookupBusy:false, copied:false, openPanels:[]
+  };
+}
+const workspaceState=newWorkspace();
+const demoState=newWorkspace(examples.article.raw,'apa');
+let state=workspaceState;
 const findStyle = ()=>styles.find(s=>s.id===state.style);
 const xmlCache=new Map();
 const packagedXml=typeof ATLAS_PACKAGED_XML==='undefined' ? null : ATLAS_PACKAGED_XML;
@@ -109,22 +115,39 @@ function drawFields() {
   $('original').textContent=state.original; $('raw-detail').hidden=!state.original;
 }
 function drawModes() {
+  const headings={paste:'paste',manual:'manual',doi:'lookup'};
+  $('source-title').textContent=t(headings[state.mode]);
+  $('clear').hidden=!(state.raw || state.doiInput || state.item.title || state.mode==='manual');
+  $('raw-doi-hint').hidden=!cleanDoi(state.raw);
   for (const btn of $('modes').querySelectorAll('button')) {
     const active=state.mode===btn.dataset.mode;
     $(btn.dataset.mode+'-panel').hidden=!active;btn.setAttribute('aria-pressed',String(active));
   }
 }
 function outputKey(style) { return style.mode==='note' ? 'firstNote' : style.mode==='numeric' ? 'marker' : 'inText'; }
+function drawTargets() {
+  const groups=new Map();
+  for (const style of styles) {
+    const outputs=[[outputKey(style),'cite']];
+    if (style.id!=='bluebook-law-review') outputs.push(['reference','reference']);
+    for (const [label,output] of outputs) {
+      if (!groups.has(label)) {
+        const group=document.createElement('optgroup');
+        group.label=t(label);
+        groups.set(label,group);
+      }
+      groups.get(label).append(option(style.id+':'+output,style.name+' · '+t(label)));
+    }
+  }
+  // Place the reference list after the different citation forms.
+  const reference=groups.get('reference');
+  groups.delete('reference');
+  $('target').replaceChildren(...groups.values(),reference);
+  $('target').value=state.style+':'+state.output;
+}
 function renderControls() {
   const style=findStyle();
   const legal=['legal_case','legislation'].includes(state.item.type);
-  const legalNote=legal && ['oscola','oscola-5-preview','bluebook-law-review'].includes(style.id);
-  const hasBib=style.id!=='bluebook-law-review' && !legalNote;
-  if (!hasBib) state.output='cite';
-  const pairs=[['cite',outputKey(style)],...(hasBib?[['reference','reference']]:[])];
-  $('outputs').replaceChildren(...pairs.map(([v,key])=>{
-    const btn=document.createElement('button'); btn.type='button'; btn.dataset.output=v;btn.textContent=t(key);btn.setAttribute('aria-pressed',String(v===state.output));return btn;
-  }));
   $('out-label').textContent=style.name+' · '+t(state.output==='reference'?'reference':outputKey(style));
   const canLocate=state.output!=='reference';
   $('label').disabled=!canLocate; $('pin').disabled=!canLocate;
@@ -137,7 +160,7 @@ function renderControls() {
   if (style.id==='apa' && state.output==='reference' && !legal && !state.item.atlas?.sentenceTitle &&
       (state.item.title.match(/\b[A-Z][a-z]{2,}\b/g)||[]).length>=3) tips.push(t('caseHelp'));
   if (legal) tips.push(t('reviewLegal'));
-  $('checks').textContent=tips.join(' ');$('checks').hidden=!tips.length;
+  $('checks').textContent=tips.join(' ');$('checks').hidden=state.needsConversion || !tips.length;
 }
 function drawGuide() {
   $('guide-cards').replaceChildren(...styles.map(s=>{
@@ -157,23 +180,35 @@ function drawHelp() {
     h.textContent=text.stepTitles[index];p.textContent=step;li.append(h,p);return li;
   }));
 }
-function drawLanguage() {
+function drawDemo() {
+  const demo=state===demoState;
+  $('workspace-heading').textContent=t(demo?'tryDemo':'heading');
+  $('workspace-intro').textContent=t(demo?'demoIntro':'intro');
+  $('demo-link').hidden=demo;
+  $('leave-demo').hidden=!demo;
+  $('demo-tip').hidden=!demo || !currentCopy;
+  $('demo-tip').textContent=demo && currentCopy ? t(state.copied?'demoCopied':'demoReady') : '';
+}
+function drawLanguage(focusResult=false) {
   document.documentElement.lang=language;document.documentElement.dir=language==='ar'?'rtl':'ltr';
   document.title='Atlas Footnote Organiser · '+t('heading');
   for (const el of document.querySelectorAll('[data-t]')) el.textContent=t(el.dataset.t);
   options($('ui-lang'),Object.entries(languageNames),language);
   options($('sample'),[['',t('pickExample')],...Object.entries(examples).map(([k,x])=>[k,t(x.name)])],state.sample);
-  options($('style'),styles.map(s=>[s.id,s.name]),state.style);
+  drawTargets();
   options($('locale'),[['',t('defaultLocale')],...Object.entries(locales)],state.locale);
   options($('label'),locatorLabels.map(k=>[k,t(k==='chapter'?'chapterLoc':k)]),state.label);
   $('locale').title=t('citationLanguageHelp')+' '+t('titlesKept');
-  $('raw').value=state.raw;$('lookup').textContent=t(state.lookupBusy?'fetching':'find');
+  $('raw').value=state.raw;$('doi-in').value=state.doiInput;
+  $('convert').textContent=t(state.lookupBusy?'fetching':'convertNow');
   $('pin').value=state.locator;$('paper-number').value=state.paperNumber;
-  drawFields();drawGuide();drawHelp();drawModes();renderControls();sourceStatus(state.sourceStatus);
-  schedule(0);
+  drawFields();drawGuide();drawHelp();drawModes();drawDemo();renderControls();sourceStatus(state.sourceStatus);
+  schedule(0,focusResult);
 }
 function showMessage(key) {
   const n=$('citation');n.textContent=key==='invalidPhrase'?pt(key):t(key);n.classList.add('empty');$('copy').disabled=true;currentCopy=null;
+  $('proof-label').hidden=true;$('copy-row').hidden=true;$('review-details').hidden=true;$('checks').hidden=true;
+  $('demo-tip').hidden=true;
   if (key==='invalidPhrase') drawParentheses({mode:'legal'});else $('parentheses').hidden=true;
 }
 function drawParentheses(model) {
@@ -200,16 +235,16 @@ function drawParentheses(model) {
   }
   if (model.advice) {extra.textContent=pt(model.advice);extra.hidden=false;}
 }
-function schedule(wait=80) {
+function schedule(wait=80,focusResult=false) {
   const version=++revision; ++copyRevision;clearTimeout(timer);currentCopy=null;$('copy').disabled=true;
   $('copy-status').textContent='';$('copy-label').textContent=t('copy');
   $('named-forms').replaceChildren();
   if (parenthesisMode(findStyle(),state.item,state.output)!=='legal' || $('parentheses').dataset.mode!=='legal') $('parentheses').hidden=true;
-  if ((state.mode==='paste'&&state.dirtyPaste)||(state.mode==='doi'&&state.dirtyDoi)) {showMessage('empty');return;}
+  if (state.needsConversion || state.lookupBusy || (state.mode==='paste'&&state.dirtyPaste)||(state.mode==='doi'&&state.dirtyDoi)) {showMessage('empty');return;}
   if (!state.item.title?.trim()) {showMessage('noSource');return;}
-  timer=setTimeout(()=>render(version),wait);
+  timer=setTimeout(()=>render(version,focusResult),wait);
 }
-async function render(version) {
+async function render(version,focusResult) {
   try {
     const style=findStyle();
     const [styleXml,languageFiles]=await Promise.all([xml('./styles/'+style.id+'.csl'),localeFiles()]);
@@ -231,63 +266,113 @@ async function render(version) {
       const tips=$('checks'); tips.textContent=[tips.textContent,more].filter(Boolean).join(' ');tips.hidden=false;
     }
     $('copy').disabled=!currentCopy.plain;
+    $('proof-label').hidden=false;$('copy-row').hidden=false;$('review-details').hidden=state.mode==='manual';
+    drawDemo();
   } catch { if(version===revision) showMessage('formatError'); }
+  finally { if (focusResult && version===revision) $('result-title').focus(); }
 }
 function stopLookup() {
-  activeLookup?.abort();activeLookup=null;state.lookupBusy=false;$('lookup').disabled=false;$('lookup').textContent=t('find');
+  activeLookup?.abort();activeLookup=null;state.lookupBusy=false;
+  $('convert').disabled=false;$('convert').textContent=t('convertNow');
+}
+function focusSource() {
+  const field={paste:'raw',doi:'doi-in',manual:'f-title'};
+  $(field[state.mode]).focus();
 }
 function setMode(mode) {
-  if (mode==='manual' && (state.mode==='paste' && state.dirtyPaste || state.mode==='doi' && state.dirtyDoi)) {
-    const original = state.mode==='paste' ? state.raw : $('doi-in').value;
-    stopLookup();loadItem(blank(),original,{message:original ? 'manualUnparsed' : ''});return;
+  stopLookup();
+  if (mode==='manual' && ((state.mode==='paste' && state.dirtyPaste) || (state.mode==='doi' && state.dirtyDoi))) {
+    const raw=state.mode==='doi' ? state.doiInput : state.raw;
+    let parsed;
+    try { if (raw && !cleanDoi(raw)) parsed=parseInput(raw); } catch { /* Leave the original available for transcription. */ }
+    loadItem(parsed?.item || blank(),raw,{...parsed,mode,message:raw ? (parsed?'reviewMsg':'manualUnparsed') : ''});
+  } else {
+    state.mode=mode;
+    if ((mode==='doi' && !state.doiInput) || (mode==='paste' && !state.raw)) state.needsConversion=true;
+    drawModes();sourceStatus('');renderControls();schedule(0);
   }
-  stopLookup(); state.mode=mode;drawModes();sourceStatus('');renderControls();schedule(0);
+  $('source-tools').open=false;
+  focusSource();
 }
-function loadItem(item, raw, options={}) {
-  state.explanation='';
+function loadItem(item,raw,settings={}) {
+  state.explanation='';state.copied=false;
   state.item=item;state.original=raw;state.raw=raw;state.dirtyPaste=false;state.dirtyDoi=false;
-  state.sample=options.sample||'';state.locator=options.locator||'';state.label=options.label||'page';
-  if(options.style) state.style=options.style;
-  state.output='cite';state.mode=options.mode||'manual';state.sourceStatus=options.message||'';
-  $('more').open=false;$('raw-detail').open=false;$('doi-in').value='';
-  drawLanguage();
+  state.sample=settings.sample || '';state.locator=settings.locator || '';state.label=settings.label || 'page';
+  state.locatorEdited=false;
+  if (settings.style) {state.style=settings.style;state.output='cite';}
+  state.mode=settings.mode || 'paste';state.sourceStatus=settings.message || '';
+  state.doiInput=settings.doiInput || '';
+  state.needsConversion=!settings.converted;
+  $('more').open=false;$('raw-detail').open=false;
+  drawLanguage(!!settings.converted);
 }
 $('ui-lang').addEventListener('change',e=>{
   language=e.target.value; try{localStorage.setItem('atlas-footnote-organiser.ui',language);}catch{}
   drawLanguage();
 });
 $('modes').addEventListener('click',e=>{if(e.target.dataset.mode) setMode(e.target.dataset.mode);});
-$('raw').addEventListener('input',e=>{state.raw=e.target.value;state.dirtyPaste=true;state.sample='';$('sample').value='';sourceStatus('');schedule(0);});
-$('read').addEventListener('click',()=>{
-  const raw=state.raw;
-  if (!raw.trim()) {sourceStatus('invalidData');return;}
-  if (cleanDoi(raw)) {
-    setMode('doi');$('doi-in').value=raw;state.dirtyDoi=true;schedule(0);$('lookup').focus();return;
-  }
-  try {
-    const result=parseInput(raw);
-    if(!result) {loadItem(blank(),raw,{message:'notParsed'});return;}
-    loadItem(result.item,raw,{...result,message:'reviewMsg'});
-  } catch(error) {sourceStatus(error.message==='singleOnly'?'singleOnly':'invalidData'); state.dirtyPaste=true;schedule(0);}
+$('review-details').addEventListener('click',()=>setMode('manual'));
+function editInput() {
+  stopLookup();state.needsConversion=true;state.copied=false;state.sample='';
+  $('sample').value='';sourceStatus('');drawModes();schedule(0);
+}
+function clearSourceLocator() {
+  state.locator='';state.label='page';state.locatorEdited=false;state.explanation='';
+  $('pin').value='';$('label').value='page';
+}
+$('raw').addEventListener('input',e=>{
+  if (!state.dirtyPaste && state.original) clearSourceLocator();
+  state.raw=e.target.value;state.dirtyPaste=true;editInput();
 });
-$('doi-in').addEventListener('input',()=>{stopLookup();state.dirtyDoi=true;sourceStatus('');schedule(0);});
-$('doi-in').addEventListener('keydown',e=>{if(e.key==='Enter') $('lookup').click();});
-$('lookup').addEventListener('click',async()=>{
-  stopLookup();const ctl=new AbortController();activeLookup=ctl;state.lookupBusy=true;state.dirtyDoi=true;schedule(0);
-  $('lookup').disabled=true;$('lookup').textContent=t('fetching');sourceStatus('');
+$('doi-in').addEventListener('input',e=>{
+  if (!state.dirtyDoi && state.item.title) clearSourceLocator();
+  state.doiInput=e.target.value;state.dirtyDoi=true;editInput();
+});
+$('doi-in').addEventListener('keydown',e=>{if(e.key==='Enter') $('convert').click();});
+function explicitLocator() {
+  return state.locatorEdited ? {locator:state.locator,label:state.label} : {};
+}
+async function convertDoi(value) {
+  const ctl=new AbortController();activeLookup=ctl;state.lookupBusy=true;
+  $('convert').disabled=true;$('convert').textContent=t('fetching');sourceStatus('');schedule(0);
   const timeout=setTimeout(()=>ctl.abort(),20000);
   try {
-    const item=await lookupDoi($('doi-in').value,ctl.signal);
-    if (activeLookup===ctl) loadItem(item,'',{message:'received'});
+    const item=await lookupDoi(value,ctl.signal);
+    if (activeLookup===ctl) {
+      state.lookupBusy=false;
+      loadItem(item,value,{mode:state.mode,doiInput:value,...explicitLocator(),message:'received',converted:true});
+    }
   } catch(error) {
     if (activeLookup===ctl) sourceStatus(error.message==='noDoi'?'noDoi':'lookupFail');
   } finally {clearTimeout(timeout);if(activeLookup===ctl) stopLookup();}
+}
+$('convert').addEventListener('click',()=>{
+  if (state.mode==='doi' && (state.dirtyDoi || !state.doiInput || !state.item.title)) {
+    convertDoi(state.doiInput);return;
+  }
+  if (state.mode==='paste') {
+    const raw=state.raw;
+    if (!raw.trim()) {sourceStatus('pasteFirst');$('raw').focus();return;}
+    if (state.dirtyPaste) {
+      if (cleanDoi(raw)) {convertDoi(raw);return;}
+      let result;
+      try { result=parseInput(raw); }
+      catch(error) {sourceStatus(error.message==='singleOnly'?'singleOnly':'invalidData');$('raw').focus();return;}
+      if (!result) {
+        sourceStatus('fixPaste');$('source-tools').open=true;$('raw').focus();return;
+      }
+      loadItem(result.item,raw,{...result,...explicitLocator(),converted:true});return;
+    }
+  }
+  if (!state.item.title?.trim()) {sourceStatus('noSource');focusSource();return;}
+  state.needsConversion=false;renderControls();schedule(0,true);
 });
 $('manual-panel').addEventListener('input',e=>{
   const key=e.target.dataset.field;if(!key) return;
   state.explanation='';
   setField(state.item,key,e.target.value);state.sample='';$('sample').value='';state.dirtyDoi=false;
   if(key==='atlas.jurisdiction') {drawFields();document.getElementById('f-'+key)?.focus();}
+  if (state.sourceStatus) sourceStatus('');
   renderControls();schedule();
 });
 $('source-type').addEventListener('change',e=>{
@@ -299,13 +384,24 @@ $('source-type').addEventListener('change',e=>{
   state.sample='';$('sample').value='';state.locator='';state.label=value==='legislation'?'section':'page';
   drawLanguage();
 });
-$('clear').addEventListener('click',()=>{stopLookup();loadItem(blank(),'');$('f-title').focus();});
-$('sample').addEventListener('change',e=>{const k=e.target.value,ex=examples[k];if(!ex)return;stopLookup();loadItem(structuredClone(ex.item),ex.raw,{...ex,sample:k,mode:'paste',message:'exampleLoaded'});});
-$('style').addEventListener('change',e=>{state.style=e.target.value;state.output='cite';renderControls();schedule(0);});
+$('clear').addEventListener('click',()=>{
+  stopLookup();loadItem(blank(),'',{mode:state.mode});focusSource();
+});
+$('sample').addEventListener('change',e=>{
+  const key=e.target.value,ex=examples[key];
+  if (!ex) return;
+  stopLookup();
+  loadItem(structuredClone(ex.item),ex.raw,{...ex,sample:key,message:'exampleLoaded'});
+  $('source-tools').open=false;$('target').focus();
+});
+$('target').addEventListener('change',e=>{
+  stopLookup();
+  [state.style,state.output]=e.target.value.split(':');
+  state.needsConversion=true;state.copied=false;renderControls();schedule(0);
+});
 $('locale').addEventListener('change',e=>{state.locale=e.target.value;renderControls();schedule(0);});
-$('outputs').addEventListener('click',e=>{if(e.target.dataset.output){state.output=e.target.dataset.output;renderControls();schedule(0);}});
 for (const [id,prop] of [['label','label'],['pin','locator'],['paper-number','paperNumber']]) {
-  $(id).addEventListener('input',e=>{if(prop==='label' || prop==='locator') state.explanation='';state[prop]=e.target.value;renderControls();schedule();});
+  $(id).addEventListener('input',e=>{if(prop==='label' || prop==='locator') {state.explanation='';state.locatorEdited=true;}state[prop]=e.target.value;renderControls();schedule();});
 }
 $('case-explanation').addEventListener('input',e=>{state.explanation=e.target.value;schedule();});
 $('copy').addEventListener('click',()=>copyToClipboard(currentCopy,$('citation')));
@@ -322,10 +418,23 @@ async function copyToClipboard(result,node) {
       status='copyFail';
     }
   }
-  if (seq===copyRevision) $('copy-status').textContent=t(status);
+  if (seq===copyRevision) {
+    $('copy-status').textContent=t(status);
+    if (node===$('citation') && status!=='copyFail') {state.copied=true;drawDemo();}
+  }
 }
 function route() {
   const routeId=['#guide','#help'].includes(location.hash) ? location.hash.slice(1) : 'workspace';
+  if (routeId==='workspace') {
+    const next=location.hash==='#demo' ? demoState : workspaceState;
+    if (next!==state) {
+      const panels=['source-tools','citation-options','more','raw-detail'];
+      state.openPanels=panels.filter(id=>$(id).open);
+      stopLookup();state=next;
+      for (const id of panels) $(id).open=state.openPanels.includes(id);
+      drawLanguage();
+    }
+  }
   for (const id of ['workspace','guide','help']) $(id).hidden=id!==routeId;
   for(const [id,active] of [['nav-work',routeId==='workspace'],['nav-guide',routeId==='guide'],['nav-help',routeId==='help']]) {
     if(active) $(id).setAttribute('aria-current','page');else $(id).removeAttribute('aria-current');

@@ -4,21 +4,21 @@ Have your assignment brief and the source you actually read beside you. The brie
 
 ## Make your first citation
 
-1. Under **Try an example**, choose **Journal article**. The example is Naomi S. Baron’s article in *PMLA*. Switch to **Enter details** to inspect the fields. **Source pages** contains `193–200`, the pages occupied by the whole article. [Publisher’s article record](https://doi.org/10.1632/pmla.2013.128.1.193)
-2. Under **Citation style**, choose **APA 7** and select **In-text citation**. Set **Locator type** to **Page** and put `194` in **Pinpoint**. The result is **(Baron, 2013, p. 194)**. Use that beside the sentence referring to this particular page. [APA’s guidance on quoting paginated material](https://apastyle.apa.org/style-grammar-guidelines/citations/quotations/page-numbers)
-3. Choose **Reference entry**. The entry now identifies the author, title, journal, volume, issue, complete page range and DOI. Copy it into your reference list. The page range is still `193–200`. Page 194 was the location of your passage.
-4. Change **Citation style** to **MLA 9**. Its **In-text citation** reads **(Baron 194)**. If your sentence already names Baron, MLA’s own example uses **(194)**. The wording of your sentence matters. [MLA’s worked example](https://style.mla.org/in-text-citations-overview/)
+1. Open the [interactive demo](https://albertito-ai.github.io/atlas-footnote-organiser/#demo). It puts Naomi S. Baron’s journal reference in the same paste box you will use for your own sources. [Publisher’s article record](https://doi.org/10.1632/pmla.2013.128.1.193)
+2. Under **Convert to**, choose **APA 7 · In-text citation** and select **Convert now**. The result is **(Baron, 2013)**. To quote page 194, open **Citation options**, leave **Locator type** on **Page** and enter `194` in **Pinpoint**. The citation updates to **(Baron, 2013, p. 194)**. [APA’s guidance on quoting paginated material](https://apastyle.apa.org/style-grammar-guidelines/citations/quotations/page-numbers)
+3. Choose **APA 7 · Reference entry** under **Convert to** and select **Convert now**. The reference gives the article’s full published range, `193–200`. Select **Copy citation** and paste it into your reference list.
+4. To cite the same passage in MLA, choose **MLA 9 · In-text citation** and select **Convert now**. The result is **(Baron 194)**. If your sentence already names Baron, **Using parentheses** offers **(194)**. Choose **Back to my citation** to return to your own work. [MLA’s worked example](https://style.mla.org/in-text-citations-overview/)
 
 ## Enter your own source
 
 | What you have | What to do |
 | --- | --- |
-| A citation copied from a paper or reading list | Choose **Paste a citation**, paste one complete reference in **Existing citation**, then choose **Read citation**. Review the extracted names, source type, date and publication details. Expand **Original citation** to compare them with what you pasted. |
-| A DOI, such as `10.1632/pmla.2013.128.1.193` | Choose **Look up DOI**, enter the identifier and choose **Find source**. Compare the returned details with the publication. A DOI identifies a work. You supply the pinpoint from your own reading. |
-| A book, website, judgment or another source in front of you | Choose **Clear source** to start a blank record. Under **Enter details**, select the **Source type** and transcribe the details. For a chapter in an edited book, choose **Book chapter**. Enter the chapter writer under **Authors** and the book editor under **Editors**. |
-| An export from a reference manager or academic database | Paste one BibTeX, RIS or CSL-JSON record through **Paste a citation**, then choose **Read citation**. A multi-record export needs to be split into individual records. |
+| A citation copied from a paper or reading list | Paste one complete reference, choose the style and output in **Convert to**, then select **Convert now**. Open **Source details** to review the extracted names, source type, date and publication details. Expand **Original citation** to compare them with what you pasted. |
+| A DOI, such as `10.1632/pmla.2013.128.1.193` | Paste the identifier, choose the target format and select **Convert now**. You can also open **More source tools** and choose **Look up DOI**. Compare the returned details with the publication. A DOI identifies a work. You supply the pinpoint from your own reading. |
+| A book, website, judgment or another source in front of you | Start with an empty box or choose **Clear source**. Open **More source tools**, choose **Enter details**, select the **Source type** and transcribe the details. Choose the target format and select **Convert now**. For a chapter in an edited book, choose **Book chapter**. Enter the chapter writer under **Authors** and the book editor under **Editors**. |
+| An export from a reference manager or academic database | Paste one BibTeX, RIS or CSL-JSON record through **Paste a citation**, choose the target format and select **Convert now**. A multi-record export needs to be split into individual records. |
 
-For example, paste this BibTeX record, choose **Read citation**, then select **Chicago 18 · Notes & bibliography** and **Full footnote**. Leave **Pinpoint** blank to cite the whole book. [Publisher’s book record](https://doi.org/10.1017/CBO9780511807763)
+For example, paste this BibTeX record, choose **Chicago 18 · Notes & bibliography · Full footnote**, then select **Convert now**. Leave **Pinpoint** blank to cite the whole book. [Publisher’s book record](https://doi.org/10.1017/CBO9780511807763)
 
 ```bibtex
 @book{ostrom1990,
@@ -42,11 +42,11 @@ For **Full footnote**, choose **Copy citation**. Place the cursor in your paper 
 | Google Docs in a browser | Choose **Insert** → **Page elements** → **Footnote**. In a pageless document, Google Docs displays the notes together at the end. [Google Docs Editors Help](https://support.google.com/docs/answer/86629?hl=en) |
 | LibreOffice Writer | Choose **Insert** → **Footnote and Endnote** → **Footnote**. The cursor moves into the note for pasting. [LibreOffice Help](https://help.libreoffice.org/latest/en-US/text/swriter/menu/insert_footnote_endnote.html) |
 
-A **Citation marker** belongs in the body of a numbered-reference paper. With the Baron example, choose **IEEE**, set **Number in your paper** to `7` and keep page `194`. The result is **[7, p. 194]**. Use 7 only if that is the number assigned to Baron’s article in your paper. Later citations to that article reuse 7. The corresponding full **Reference entry** goes in the numbered reference list. [IEEE Reference Guide, part I](https://journals.ieeeauthorcenter.ieee.org/wp-content/uploads/sites/7/IEEE_Reference_Guide.pdf?WT.ac=journals)
+A **Citation marker** belongs in the body of a numbered-reference paper. With the Baron example, choose **IEEE · Citation marker** and select **Convert now**. In **Citation options**, set **Number in your paper** to `7` and keep page `194`. The result is **[7, p. 194]**. Use 7 only if that is the number assigned to Baron’s article in your paper. Later citations to that article reuse 7. The corresponding full **Reference entry** goes in the numbered reference list. [IEEE Reference Guide, part I](https://journals.ieeeauthorcenter.ieee.org/wp-content/uploads/sites/7/IEEE_Reference_Guide.pdf?WT.ac=journals)
 
 ## Cite a judgment
 
-Choose **UK judgment** under **Try an example**. The example selects **OSCOLA 5 · Community preview** and **Paragraph**. Enter `120` in **Pinpoint**.
+Open **More source tools** and choose **UK judgment** under **Try an example**. The example selects **OSCOLA 5 · Community preview · Full footnote**. Select **Convert now**. In **Citation options**, the locator is **Paragraph** and the pinpoint is `120`.
 
 > *Patel v Mirza* [2016] UKSC 42, [2017] AC 467 [120].
 
@@ -57,7 +57,7 @@ The court decided the case in 2016. The law report appeared in the 2017 volume a
 - **Names and languages.** The language menu in the header changes the interface. **Citation language** controls words and date forms generated by a style. Choose **Style default** if that suits your assignment. Enter names in their published script, one author per line. Use `Family, Given` when you know those parts and `{UNESCO}` or `{陳信宏}` to keep a name together. **Language of source** under **More source details** describes the work itself. The source title stays in its original language.
 - **Lost italics.** **Copy citation** offers formatted text and plain text where the browser allows it. Use your editor’s ordinary paste first. If you see **Copied as plain text**, check italics against the preview. If clipboard access fails, the tool selects the citation. Press Ctrl+C or Command+C and paste it yourself.
 - **Incomplete or unfamiliar input.** If a plain-text reference cannot be read, use the manual fields and compare them with **Original citation**. An abbreviated note such as *ibid* depends on an earlier citation. If a DOI lookup fails, check the identifier against the source or enter the details manually. For an unsupported legal combination, follow **Official guide** and check jurisdiction, report and pinpoint.
-- **Your data.** Pasted citations and manual entries are processed in the browser. **Find source** sends the DOI to DOI.org and can try Crossref. The app stores the interface-language preference in browser storage. Keep your citations in your paper or reference manager before refreshing or closing the page.
+- **Your data.** Pasted citations and manual entries are processed in the browser. Selecting **Convert now** with a standalone DOI sends that identifier to DOI.org and can try Crossref. The app stores the interface-language preference in browser storage. Keep your citations in your paper or reference manager before refreshing or closing the page.
 
 ## A classroom self-check
 
@@ -67,7 +67,7 @@ You quote Baron on page 194. Your reference list gives the article’s pages as 
 
 ## Where parentheses belong
 
-Choose an in-text style and look below the pinpoint fields for **Using parentheses**. The large preview is the usual citation for a source named outside your sentence. If you have already named the author, copy the smaller suggestion where it belongs in the sentence. Each copy button copies exactly the form beside it.
+Convert an in-text citation and look below **Citation options** for **Using parentheses**. The large preview is the usual citation for a source named outside your sentence. If you have already named the author, copy the smaller suggestion where it belongs in the sentence. Each copy button copies exactly the form beside it.
 
 | With the Baron article and page 194 | When your sentence already names Baron |
 | --- | --- |

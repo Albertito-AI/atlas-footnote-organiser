@@ -19,8 +19,8 @@
   <meta name="referrer" content="no-referrer">
   <title>Atlas Footnote Organiser · Citation formatter</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./assets/build/site-PINOKPTY.css">
-  <script type="module" src="./assets/build/app-KG5QDW7B.mjs" data-citation-worker="./assets/build/worker-UQQ5RNO6.mjs"></script>
+  <link rel="stylesheet" href="./assets/build/site-OSORKJXZ.css">
+  <script type="module" src="./assets/build/app-AFUOC35Q.mjs" data-citation-worker="./assets/build/worker-UQQ5RNO6.mjs"></script>
 </head>
 <body>
   <a class="skip" href="#workspace" data-t="workspace">Workspace</a>
@@ -32,28 +32,23 @@
   </div></header>
   <main class="shell">
     <section id="workspace">
-      <div class="hero"><div><h1 data-t="heading">Citation formatter</h1><p data-t="intro">Enter a source once. Switch styles and copy the result into your paper.</p></div>
-        <div class="folio" aria-hidden="true"><div></div><div></div><div><b>¶</b><i></i></div></div>
+      <div class="hero workspace-hero">
+        <div><h1 id="workspace-heading">Citation formatter</h1><p id="workspace-intro"></p></div>
+        <a class="demo-link" id="demo-link" href="#demo" data-t="tryDemo">Try the demo</a>
+        <a class="demo-link" id="leave-demo" href="#workspace" data-t="returnCitation" hidden>Back to my citation</a>
       </div>
       <div class="desk">
         <section class="card source-card" aria-labelledby="source-title">
-          <div class="card-top"><h2 id="source-title" data-t="source">Your source</h2><button type="button" class="quiet" id="clear" data-t="reset">Clear source</button></div>
-          <div class="modes" id="modes" role="group" aria-labelledby="source-title">
-            <button type="button" id="mode-paste" data-mode="paste" data-t="paste">Paste a citation</button>
-            <button type="button" id="mode-manual" data-mode="manual" data-t="manual">Enter details</button>
-            <button type="button" id="mode-doi" data-mode="doi" data-t="lookup">Look up DOI</button>
-          </div>
+          <div class="card-top"><h2 id="source-title">Paste a citation</h2><button type="button" class="quiet" id="clear" data-t="reset" hidden>Clear source</button></div>
           <div id="paste-panel" class="pane">
-            <label for="raw" data-t="rawLabel">Existing citation</label>
-            <textarea id="raw" rows="5" dir="auto" maxlength="100000" aria-describedby="raw-hint"></textarea>
+            <textarea id="raw" rows="3" dir="auto" maxlength="100000" aria-labelledby="source-title" aria-describedby="raw-hint raw-doi-hint"></textarea>
             <p class="hint" id="raw-hint" data-t="rawHint">Paste one reference, a BibTeX or RIS record, or CSL-JSON.</p>
-            <button type="button" class="primary" id="read" data-t="review">Read citation</button>
+            <p class="hint" id="raw-doi-hint" data-t="doiHelp" hidden></p>
           </div>
           <div id="doi-panel" class="pane" hidden>
             <label for="doi-in" data-t="doiLabel">Digital object identifier (DOI)</label>
             <input id="doi-in" type="text" dir="ltr" spellcheck="false" maxlength="2048" placeholder="10.1632/pmla.2013.128.1.193" aria-describedby="doi-hint">
             <p id="doi-hint" class="hint" data-t="doiHelp"></p>
-            <button type="button" class="primary" id="lookup" data-t="find">Find source</button>
           </div>
           <div id="manual-panel" class="pane" hidden>
             <label for="source-type" data-t="type">Source type</label><select id="source-type"></select>
@@ -61,22 +56,38 @@
             <details id="more"><summary data-t="advanced">More source details</summary><div class="form-grid" id="extra-fields"></div></details>
             <details id="raw-detail" hidden><summary data-t="original">Original citation</summary><p id="original" dir="auto"></p></details>
           </div>
+          <div class="conversion">
+            <label for="target" data-t="convertTo">Convert to</label>
+            <div class="convert-row"><select id="target"></select><button type="button" class="primary" id="convert" data-t="convertNow">Convert now</button></div>
+          </div>
           <p class="feedback" id="source-status" role="status" hidden></p>
-          <div class="samples"><label for="sample" data-t="pickExample">Try an example</label><select id="sample"></select></div>
+          <details class="source-tools" id="source-tools">
+            <summary data-t="sourceTools">More source tools</summary>
+            <div class="modes" id="modes" role="group" aria-labelledby="source-title">
+              <button type="button" data-mode="paste" data-t="paste">Paste a citation</button>
+              <button type="button" data-mode="manual" data-t="manual">Enter details</button>
+              <button type="button" data-mode="doi" data-t="lookup">Look up DOI</button>
+            </div>
+            <div class="samples"><label for="sample" data-t="pickExample">Try an example</label><select id="sample"></select></div>
+          </details>
         </section>
         <section class="card result-card" aria-labelledby="result-title">
-          <div class="card-top"><h2 id="result-title" data-t="result">Formatted citation</h2></div>
+          <div class="card-top"><h2 id="result-title" tabindex="-1" data-t="result">Formatted citation</h2></div>
           <div class="result-main">
-            <label for="style" data-t="style">Citation style</label><select class="style-select" id="style"></select>
-            <div class="outputs" role="group" id="outputs"></div>
-            <div class="proof"><div class="proof-label"><span class="proof-mark" aria-hidden="true"></span><span id="out-label"></span></div><div id="citation" dir="auto" aria-live="polite"></div></div>
-            <div class="copy-row"><button type="button" id="copy" class="primary" disabled><span class="copy-icon" aria-hidden="true"></span><span id="copy-label" data-t="copy">Copy citation</span></button><span id="copy-status" class="hint" role="status"></span></div>
-            <div class="form-grid locator-row"><div><label for="label" data-t="locatorType">Locator type</label><select id="label"></select></div>
-              <div><label for="pin" data-t="pinpoint">Pinpoint</label><input id="pin" dir="auto" type="text" maxlength="120" placeholder="194"></div>
-              <div id="number-box" hidden><label for="paper-number" data-t="paperNumber">Number in your paper</label><input type="number" id="paper-number" min="1" max="99999" step="1" value="1"></div>
-              <div class="wide"><label for="locale" data-t="locale">Citation language</label><select id="locale"></select></div>
-            </div>
-            <p id="placement" class="placement"></p><p id="checks" class="hint" hidden></p>
+            <div class="proof"><div class="proof-label" id="proof-label" hidden><span class="proof-mark" aria-hidden="true"></span><span id="out-label"></span></div><div id="citation" dir="auto" aria-live="polite"></div></div>
+            <div class="copy-row" id="copy-row" hidden><button type="button" id="copy" class="primary" disabled><span class="copy-icon" aria-hidden="true"></span><span id="copy-label" data-t="copy">Copy citation</span></button><span id="copy-status" class="hint" role="status"></span></div>
+            <p class="demo-tip" id="demo-tip" role="status" hidden></p>
+            <p id="checks" class="hint" hidden></p>
+            <button type="button" class="quiet" id="review-details" data-t="details" hidden>Source details</button>
+            <details class="citation-options" id="citation-options"><summary data-t="citationOptions">Citation options</summary>
+              <div class="form-grid locator-row"><div><label for="label" data-t="locatorType">Locator type</label><select id="label"></select></div>
+                <div><label for="pin" data-t="pinpoint">Pinpoint</label><input id="pin" dir="auto" type="text" maxlength="120" placeholder="194"></div>
+                <div id="number-box" hidden><label for="paper-number" data-t="paperNumber">Number in your paper</label><input type="number" id="paper-number" min="1" max="99999" step="1" value="1"></div>
+                <div class="wide"><label for="locale" data-t="locale">Citation language</label><select id="locale"></select></div>
+              </div>
+              <p id="placement" class="placement"></p>
+              <div class="read-link"><a id="official-link" href="#guide" data-t="guideOpen">Official guide</a><span>·</span><a href="#guide" data-t="guide">Style guide</a></div>
+            </details>
             <section id="parentheses" class="parentheses" aria-labelledby="parentheses-heading" hidden>
               <h3 id="parentheses-heading"></h3>
               <p id="parentheses-use"></p>
@@ -89,7 +100,6 @@
               </div>
               <a id="parentheses-authority" href="#guide"></a>
             </section>
-            <div class="read-link"><a id="official-link" href="#" data-t="guideOpen">Official guide</a><span>·</span><a href="#guide" data-t="guide">Style guide</a></div>
           </div>
         </section>
       </div>
@@ -103,7 +113,7 @@
       <div class="hero"><div><h1 data-help="heading">How to use</h1><p data-help="intro"></p></div></div>
       <div class="help-layout">
         <ol id="help-steps" class="help-steps"></ol>
-        <aside class="card help-reading"><h2 data-help="reading">Guides and documentation</h2>
+        <aside class="card help-reading"><a class="demo-link" href="#demo" data-t="tryDemo">Try the demo</a><h2 data-help="reading">Guides and documentation</h2>
           <a href="./guides/how-to.html" data-help="student">Student handbook (English)</a>
           <a href="./guides/whitepaper.html" data-help="whitepaper">White paper (English)</a>
           <a href="./guides/logic.html" data-help="technical">Logic and function reference (English)</a>
