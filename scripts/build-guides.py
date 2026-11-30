@@ -16,6 +16,7 @@ GUIDES = {
     'LOGIC.md': ('logic.html', 'Logic and functions'),
     'WHITEPAPER.md': ('whitepaper.html', 'White paper'),
     'STYLES.md': ('styles.html', 'Style guide'),
+    'VALIDATION.md': ('validation.html', 'Accuracy tests'),
 }
 PDF = 'atlas-footnote-organiser-whitepaper.pdf'
 ANCHOR = re.compile(r'(<a\b[^>]*?\bhref=")([^"]+)(")')

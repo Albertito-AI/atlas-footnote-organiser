@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Albert Tan Sin Hon"><meta name="dcterms.created" content="2026-11-30"><meta name="description" content="Accuracy tests for Atlas Footnote Organiser.">
+<link rel="canonical" href="https://albertito-ai.github.io/atlas-footnote-organiser/guides/validation.html">
+<meta property="og:title" content="Accuracy tests · Atlas Footnote Organiser"><meta property="og:type" content="article"><meta property="og:url" content="https://albertito-ai.github.io/atlas-footnote-organiser/guides/validation.html"><meta property="og:image" content="https://albertito-ai.github.io/atlas-footnote-organiser/assets/share.png"><meta name="twitter:card" content="summary_large_image">
+<title>Accuracy tests · Atlas Footnote Organiser</title><link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="../assets/guides.css"></head>
+<body class="handbook"><header class="doc-header"><a class="mast" href="../"><span aria-hidden="true">¶</span> Atlas <i>Footnote Organiser</i></a><a href="../">Open the formatter</a></header>
+<div class="doc-shell"><nav class="documents" aria-label="Project documentation"><a href="how-to.html">Student handbook</a><a href="logic.html">Logic and functions</a><a href="whitepaper.html">White paper</a><a href="styles.html">Style guide</a><a href="validation.html" aria-current="page">Accuracy tests</a></nav><main><article><section id="citation-accuracy-and-regression-report" class="level1">
+<h1>Citation accuracy and regression report</h1>
+<p><strong>Atlas Footnote Organiser 1.0.1 · 30 November 2026</strong></p>
+<p>The first release could produce a convincing citation after changing the identity of an author or the meaning of a pinpoint. We tested published examples, traced the discrepancies to the import, editing or rendering step, and reran the same inputs after correcting the code. The original 42 tests had concentrated on a small number of well-formed examples. Similar-looking negative examples and a real metadata response exposed faults that those examples could never detect.</p>
+<section id="results" class="level2">
+<h2>Results</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Trial</th>
+<th>What it establishes</th>
+<th style="text-align: right;">Cases</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Academic authorities</td>
+<td>Published examples for eight presets, including a chapter, an organisational author, a numbered reference and transfers from pasted references</td>
+<td style="text-align: right;">26</td>
+</tr>
+<tr class="even">
+<td>Legal authorities</td>
+<td>Expected outputs or explicitly permitted review for the two OSCOLA presets, Bluebook Law Review and AGLC4</td>
+<td style="text-align: right;">31</td>
+</tr>
+<tr class="odd">
+<td>International metadata</td>
+<td>Author order, untouched contributors, scripts, import aliases, dates, and language resources</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr class="even">
+<td>Citation-language combinations</td>
+<td>One mixed-script record across 12 presets, 13 language settings and two outputs. There were 299 rendered outputs and 13 expected Bluebook bibliography refusals</td>
+<td style="text-align: right;">312</td>
+</tr>
+<tr class="odd">
+<td>Source forms</td>
+<td>Seven source types across 12 presets and two outputs at the default locale. There were 119 rendered outputs and 49 expected refusals, including UK primary law in unsupported presets</td>
+<td style="text-align: right;">168</td>
+</tr>
+<tr class="even">
+<td>Student workspace</td>
+<td>Nine translated interfaces, 13 citation locales with an Arabic interface, and six workflows covering input, editing, cancellation, stale previews and copying</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr class="odd">
+<td>Additional boundary cases</td>
+<td>Registry response, transport fallback, name preservation for an institutional author, calendar validity, date edits, adjacent legal identifiers, incomplete records and worker recovery, plus jurisdiction and pinpoint agreement</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr class="even">
+<td>Original regression suite</td>
+<td>Previous parser and formatter checks, including the corrected GB/T page expectation</td>
+<td style="text-align: right;">42</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td><strong>Automated tests</strong></td>
+<td style="text-align: right;"><strong>634</strong></td>
+</tr>
+</tbody>
+</table>
+<p>On the archived <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/tree/e349b367473c15f32ae41d6cbe0afc0c330b95f1">1.0.0 revision</a>, 29 of the 75 focused academic, legal and international trials failed. The same expectations now pass. They include seven academic, fourteen legal and eight metadata failures. A rule shared by two presets can account for two failures. The 634 tests have different purposes. Rendering Japanese and Thai labels proves something different from matching a specific footnote in a legal style manual.</p>
+</section>
+<section id="why-the-errors-occurred" class="level2">
+<h2>Why the errors occurred</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Failure seen in the first release</th>
+<th>Cause, correction and neighbouring case</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A US parallel reporter became part of the case name. A judge in parentheses could be mistaken for a court.</td>
+<td>Pattern matching treated all text before the final reporter as a title, and any trailing parenthesis as a court. Ambiguous parallel reports now retain their original text for manual entry. A report-only UK citation checks the court identifier and supports separately cited pages. A court, a High Court division and a judge attribution each have a different place in a note. <a href="https://www.law.ox.ac.uk/sites/default/files/2026-03/OSCOLA%205.pdf#page=27">Oxford, §§2.1.3–2.1.7</a> · <a href="https://www.nycourts.gov/reporter/archives/palsgraf_lirr.htm">New York court record for <em>Palsgraf</em></a></td>
+</tr>
+<tr class="even">
+<td>An Australian tax provision acquired a plural section label. Two UK sections joined by “and” took the singular.</td>
+<td>The old test counted commas and dashes. The revised formatter interprets the jurisdiction, the structure of the identifier and the number of distinct provisions. Tests distinguish <code>20-110(1)(a)</code>, <code>1331–1332</code>, <code>1332(a)–(c)</code> and <code>2000e-2</code>. A supplied section sign is handled once. <a href="https://law.unimelb.edu.au/__data/assets/pdf_file/0011/3090935/AGLC4-with-Bookmarks.pdf#page=95">AGLC4, r 3.1.4, example 15</a> · <a href="https://www.law.ox.ac.uk/sites/default/files/2026-03/OSCOLA%205.pdf#page=33">OSCOLA, §2.4.2</a> · <a href="https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap21-subchapVI-sec2000e-2.htm">US Code, title 42</a></td>
+</tr>
+<tr class="odd">
+<td>OSCOLA supplied a second Australian report and lost the comma before the pinpoint. A statutory short title could acquire a second year.</td>
+<td>The renderer now uses Australian reporting conventions for this foreign material under OSCOLA. A reported Australian case and a neutral-only judgment follow separate paths. Tests cover the Crown as appellant and as respondent. A complete statutory short title keeps its year. US reporter initials and page spans have their own controls. <a href="https://www.law.ox.ac.uk/sites/default/files/2026-03/OSCOLA%205.pdf#page=16">OSCOLA, §1.4</a> · <a href="https://law.unimelb.edu.au/__data/assets/pdf_file/0011/3090935/AGLC4-with-Bookmarks.pdf#page=64">AGLC4, ch 2</a> · <a href="https://www.law.georgetown.edu/academics/wp-content/uploads/sites/58/2026/07/Everything-Bluebook.pdf#page=3">Georgetown Law, reference guide</a></td>
+</tr>
+<tr class="even">
+<td>An APA website entry printed its organisational author twice. Chicago treated pasted and typed ranges differently. Leeds Harvard prefixed a Roman page with <code>p.</code>.</td>
+<td>The formatter applies each exception to the appropriate field and style. An individual APA author keeps a distinct site name. Chicago gives <code>177–78</code> for either <code>177-178</code> or <code>177–178</code>. Leeds uses <code>iv</code> for a Roman page and retains the label for an Arabic-numbered page. Its chapter editor’s initials and role punctuation follow the university’s example. The publisher confirms the editor’s surname as <strong>Crandall</strong>. <a href="https://apastyle.apa.org/style-grammar-guidelines/references/examples/webpage-website-references">APA webpage examples</a> · <a href="https://libguides.library.uu.nl/citing/chicago_examples">Utrecht Chicago examples</a> · <a href="https://library.leeds.ac.uk/referencing-examples/9/leeds-harvard/74/book-chapter-in-an-edited-book">Leeds Harvard chapter and page rules</a> · <a href="https://press.jhu.edu/books/title/2599/evolution-hiv">Johns Hopkins University Press</a></td>
+</tr>
+<tr class="odd">
+<td>The Chinese numeric preset omitted a requested page.</td>
+<td>The upstream style rendered the bracketed marker alone. When a writer enters an assigned number and a specific page, the formatter now keeps them together in superscript, as in <sup>[2]260</sup>. An empty pinpoint yields <sup>[2]</sup>. The paper number belongs to the student's document. The software has no surrounding document from which to infer repeated use. <a href="https://yjs.sbs.edu.cn/docs/2026-03/02e54eca1c234744accb1fd2e3864542.pdf#page=29">GB/T 7714–2025, §9.2.1.3, printed p 24</a></td>
+</tr>
+<tr class="even">
+<td>Editing a coauthor abbreviated an institution, lost name particles or reset a family-first name. Some mixed-tag RIS files lost an author.</td>
+<td>Reconstructing every contributor from display text discarded information. The editor now retains untouched structured names, including explicit name-order and suffix settings. The importer honours braces around a whole BibTeX contributor and recognises a truncated author list. RIS aliases are merged in file order. Mirrored identical entries under two aliases are counted once, while repetitions under one tag retain their multiplicity. Ambiguous names still need comparison with the byline. <a href="https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json">CSL data model</a> · <a href="https://mirrors.ctan.org/biblio/bibtex/base/btxdoc.pdf">BibTeX manual, §4</a> · <a href="https://gris.readthedocs.io/en/latest/specification.html">RIS field definitions</a></td>
+</tr>
+<tr class="odd">
+<td>Correcting a start date erased the closing date and its qualifiers.</td>
+<td>The date editor previously displayed only the first endpoint. It now exposes both endpoints, the circa marker and a supplied season. The formatter rejects an impossible numeric calendar date. Tests include the leap years 2000 and 2024, the common years 1900 and 2023, and literal publication dates such as “forthcoming”. <a href="https://github.com/citation-style-language/schema/blob/master/schemas/input/csl-data.json">CSL date model</a></td>
+</tr>
+<tr class="even">
+<td>A published article with a working DOI returned “No metadata retrieved”.</td>
+<td>A live negotiated response used Crossref’s deposit type <code>journal-article</code>. The earlier resolver expected the CSL spelling <code>article-journal</code>. A conversion at the registry boundary now retains the five credited authors, title, journal, year and pages. The suite includes the bibliographic fields captured from that response, plus a failed first provider, a mismatched identifier, unsupported types and cancellation. <a href="https://www.crossref.org/documentation/retrieve-metadata/content-negotiation/">Crossref content negotiation</a> · <a href="https://doi.org/10.1037/ppm0000185">Article record</a></td>
+</tr>
+</tbody>
+</table>
+<p>The published MLA example for <em>Wolf Hall</em> exposed an additional input limitation. The recogniser did not recognise the imprint Picador and returned the line for manual review. It now reads this record. An unrecognised imprint or other ambiguous boundary can still require a student to identify the source type. <a href="https://style.mla.org/works-cited/citations-by-format/">MLA works-cited examples</a></p>
+</section>
+<section id="reproducing-the-checks" class="level2">
+<h2>Reproducing the checks</h2>
+<p>Use Node.js 24 from a checkout of this release. <code>npm ci</code> installs the locked dependencies. <code>npm run verify</code> checks the hashes of all 12 style definitions and 13 locale dictionaries, runs the test suite, then reproduces the ten worked outputs and two unresolved-input cases in the white paper. The tests run offline after installation. Running <code>npm run build</code> and <code>git diff --exit-code -- docs/assets/vendor</code> also checks the shipped browser bundle against the lockfile. The repository includes a GitHub Actions workflow for pushes and pull requests. <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/tree/main/test">Test sources</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser/blob/main/.github/workflows/validate.yml">Verification workflow</a></p>
+<p>For a correction, supply one public or invented source record, the style and edition, the actual output, the expected output and the relevant manual provision. An adequate regression includes a neighbouring example that should behave differently. This makes the rule independently auditable when the software or an upstream style changes.</p>
+</section>
+<section id="scope-of-the-evidence" class="level2">
+<h2>Scope of the evidence</h2>
+<p>In Chrome we switched through every preset, imported four input formats, copied both clipboard formats, switched to Arabic and resolved the Grady DOI. Its APA citation read <code>(Grady et al., 2019)</code>. The automated workspace checks also exercise plain-text fallback and manual selection when the clipboard denies access. The tested interface languages are English, Simplified Chinese, Traditional Chinese, Thai, Arabic, Spanish, French, Indonesian and Portuguese. The mixed-script checks preserve entered names and titles. These tests do not establish native-speaker review of every sentence, behaviour in every word processor, or compatibility with every browser and assistive technology.</p>
+<p>The Organiser formats one reviewed source at a time. A student still needs the judgment or publication to confirm that a pinpoint supports the proposition in the paper. Shortened notes, <em>ibid</em>, repeated-work inference, table compilation, group citations and numbering across a whole manuscript require document context. OSCOLA 5 remains a community preview. The Bluebook Law Review preset has no edition number in its upstream metadata. A course, court or journal can prescribe its own variation. <a href="styles.html">Style coverage</a> · <a href="how-to.html">Student handbook</a></p>
+</section>
+</section>
+</article></main></div>
+<footer class="doc-footer"><a href="../">Atlas Footnote Organiser</a> · <a href="https://github.com/Albertito-AI/atlas-footnote-organiser">Source code</a></footer></body></html>

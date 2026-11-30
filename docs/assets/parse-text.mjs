@@ -5,7 +5,7 @@ const PAGE = '[A-Za-z]?\\d+(?:\\s*[-–—]\\s*[A-Za-z]?\\d+)?';
 const PARAGRAPH = /^(?:at\s+)?\[(\d+[A-Za-z]?)\](?:\s*([-–—])\s*\[(\d+[A-Za-z]?)\])?$/i;
 const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const groupWord = /\b(?:universit(?:y|ies)|institut(?:e|ion)|organi[sz]ation|department|ministry|committee|association|council|commission|foundation|society|agency|office|academy|united nations|world bank|government|collaboration|working group|research group)\b/i;
-const publisherWord = /\b(?:press|publish(?:er|ers|ing)|books|editions|verlag|routledge|wiley|bloomsbury|springer|elsevier|macmillan|penguin|pearson|sage|harpercollins|oup|cup)\b/i;
+const publisherWord = /\b(?:press|publish(?:er|ers|ing)|books|editions|verlag|routledge|wiley|bloomsbury|springer|elsevier|macmillan|penguin|picador|pearson|sage|harpercollins|oup|cup)\b/i;
 const particle = /^(?:al|bin|binti|da|de|del|della|den|der|di|dos|du|el|la|le|van|von|y)$/i;
 const yearDate = year => ({ 'date-parts': [[Number(year)]] });
 const lastStop = text => text.trim().replace(/\.$/u, '').trimEnd();
@@ -117,6 +117,7 @@ function caseReference(text) {
   const us = usCite.exec(text);
   if (us && isCaseName(us[1])) {
     const [, title, volume, reporter, page, locator, court, year] = us;
+    if (/,\s*\d+\s+[A-Za-z][\w.’'\s]*\s+\d+\b/u.test(title)) return null;
     const item = { type: 'legal_case', title: title.replace(/,$/, ''), volume, 'container-title': reporter, page, issued: yearDate(year), atlas: { jurisdiction: 'us' } };
     if (court) { item.authority = court; item.atlas.court = court; }
     return withLocator(item, locator);
@@ -146,12 +147,13 @@ function caseReference(text) {
     // A report year can differ from the year of judgment. Preserve it in fullReport.
   }
   tail = tail.replace(/^[,;\s]+/u, '');
-  const court = /^\((HL|SC|CA|PC|HC|KB|QB|Ch|Fam)\)(?:,?\s*|$)/u.exec(tail);
+  const court = /^\((HL|SC|CA|PC|HC|KB|QB|KBD|QBD|Ch D|Ch|Fam)\)(?:,?\s*|$)/u.exec(tail);
   if (court) { item.atlas.court = court[1]; item.authority ||= court[1]; tail = tail.slice(court[0].length); }
   if (!tail) return { item };
   const par = PARAGRAPH.exec(tail);
   if (par) return withLocator(item, par[1] + (par[3] ? par[2] + par[3] : ''), 'paragraph');
-  const page = new RegExp('^(?:at\\s+)?(' + PAGE + ')$', 'i').exec(tail);
+  if (/^\[\d+[a-z]?\](?:(?:,\s*|[-–])\[\d+[a-z]?\])+$/iu.test(tail)) return withLocator(item,tail.replace(/[\[\]]/gu,''),'paragraph');
+  const page = new RegExp('^(?:at\\s+)?(' + PAGE + '(?:,\\s*' + PAGE + ')*)$', 'i').exec(tail);
   return page ? withLocator(item, page[1]) : null;
 }
 
@@ -159,7 +161,7 @@ function caseReference(text) {
 // titles need an explicit jurisdiction or an official legislation.gov.uk URL.
 const knownUK = /^(?:Equality Act 2010|Human Rights Act 1998)$/u;
 function statuteReference(text, url) {
-  const m = /^(.+?\bAct ([12]\d{3}))(?:\s+\((UK|United Kingdom|Cth|NSW|Vic|Qld|WA|SA|Tas|ACT|NT)\))?(?:,?\s+(?:s{1,2}\.?|sections?)\s*([\dA-Z]+(?:\([\da-zA-Z]+\))*(?:[-–][\dA-Z]+(?:\([\da-zA-Z]+\))*)?))?$/iu.exec(text);
+  const m = /^(.+?\bAct ([12]\d{3}))(?:\s+\((UK|United Kingdom|Cth|NSW|Vic|Qld|WA|SA|Tas|ACT|NT)\))?(?:,?\s+(?:s{1,2}\.?|sections?)\s*(\d[\da-z()–-]*(?:(?:,\s*|\s+(?:and|to)\s+)\d[\da-z()–-]*)*))?$/iu.exec(text);
   if (!m) return null;
   const [, title, year, place, locator] = m;
   const uk = /^(?:UK|United Kingdom)$/i.test(place || '') || (!place && ((!url && knownUK.test(title)) || /^https?:\/\/(?:www\.)?legislation\.gov\.uk\/ukpga\//i.test(url || '')));

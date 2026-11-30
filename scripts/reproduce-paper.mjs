@@ -13,7 +13,7 @@ const cases=[
   ['Chicago author-date · article','chicago-author-date',examples.article,{},'(Baron 2013, 194)'],
   ['IEEE · number seven','ieee',examples.article,{paperNumber:7},'[7, p. 194]'],
   ['NLM · number seven','nlm-citation-sequence',examples.article,{paperNumber:7},'(7)'],
-  ['GB/T · number seven','china-national-standard-gb-t-7714-2025-numeric',examples.article,{paperNumber:7},'<sup>[7]</sup>'],
+  ['GB/T · number seven','china-national-standard-gb-t-7714-2025-numeric',examples.article,{paperNumber:7},'<sup>[7]194</sup>'],
   ['OSCOLA 5 preview · UK case','oscola-5-preview',parseInput(examples.uk.raw),{},'<i>Patel v Mirza</i> [2016] UKSC 42, [2017] AC 467 [120].'],
   ['Bluebook Law Review · US case','bluebook-law-review',parseInput(examples.us.raw),{},'Brown v. Bd. of Educ., 347 U.S. 483, 495 (1954).'],
   ['OSCOLA 4 · UK Act','oscola',parseInput('Equality Act 2010, s 13(1).'),{},'Equality Act 2010, s 13(1).'],

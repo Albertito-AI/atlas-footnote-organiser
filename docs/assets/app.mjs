@@ -74,7 +74,7 @@ function makeField(key, item) {
   if (key==='atlas.jurisdiction') {
     input=document.createElement('select');
     const known=[['','countryOther'],['uk','countryUK'],['us','countryUS'],['au','countryAU']];
-    options(input,known.map(([v,k])=>[v,t(k)]),item.atlas?.jurisdiction || ({gb:'uk',uk:'uk',us:'us',au:'au'})[item.jurisdiction?.split(/[:;]/)[0]] || '');
+    options(input,known.map(([v,k])=>[v,t(k)]),fieldValue(item,key));
   } else {
     input=document.createElement(person ? 'textarea':'input'); input.dir='auto';
     if (person) input.rows=2;
@@ -128,7 +128,7 @@ function renderControls() {
   const h=style.mode==='numeric'?'numHelp':style.mode==='note'?'noteHelp':'textHelp';
   $('placement').textContent=t(state.output==='reference' && style.mode==='note' ? 'styleChange' : h);
   const tips=[];
-  if (state.locator && state.output==='cite' && ['nlm-citation-sequence','china-national-standard-gb-t-7714-2025-numeric'].includes(style.id)) tips.push(t('pinIgnored'));
+  if (state.locator && state.output==='cite' && (style.id==='nlm-citation-sequence' || style.id==='china-national-standard-gb-t-7714-2025-numeric' && state.label!=='page')) tips.push(t('pinIgnored'));
   if (style.id==='apa' && state.output==='reference' && !legal && !state.item.atlas?.sentenceTitle &&
       (state.item.title.match(/\b[A-Z][a-z]{2,}\b/g)||[]).length>=3) tips.push(t('caseHelp'));
   if (legal) tips.push(t('reviewLegal'));
