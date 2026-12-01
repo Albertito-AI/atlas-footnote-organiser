@@ -288,6 +288,7 @@ function showProblem(key) {
   if (!reason) {drawProblem(null);return;}
   if (attempt.reason) {drawProblem(attempt);return;}
   Object.assign(attempt,{reason,style:state.style,output:state.output});
+  if (attempt.public) $('share-text').value=attempt.original.slice(0,4000);
   if (attempt.public && attempt.id) {void submitProblem(attempt);return;}
   if (attempt.public) attempt.log='unsent';
   drawProblem(attempt);
@@ -296,12 +297,6 @@ $('problem-manual').addEventListener('click',()=>setMode('manual'));
 $('problem-retry').addEventListener('click',()=>{
   const attempt=state.attempt;
   if (attempt?.public && attempt.log==='unsent') void submitProblem(attempt);
-});
-$('problem-share').addEventListener('toggle',()=>{
-  const attempt=state.attempt;
-  if (!attempt?.reason || !$('problem-share').open || attempt.exampleOpened) return;
-  attempt.exampleOpened=true;$('share-text').value=attempt.original.slice(0,4000);
-  drawProblem(attempt);
 });
 $('share-text').addEventListener('input',()=>drawProblem(state.attempt));
 $('share-send').addEventListener('click',()=>{
