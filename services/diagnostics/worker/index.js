@@ -37,7 +37,8 @@ export default {
     if (request.method==='GET' && pathname==='/') {
       return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Atlas citation diagnostics</title><main><h1>Atlas citation diagnostics</h1><p>The organiser records which conversion failed, the selected style and the output. A visitor may choose to send an edited example for private review.</p><p><a href="https://albertito-ai.github.io/atlas-footnote-organiser/">Open the Atlas Footnote Organiser</a></p></main></html>',{headers:{'Content-Type':'text/html; charset=utf-8'}});
     }
-    const example=pathname==='/v1/examples';
+    if (pathname==='/v1/examples') return response(410,{error:'Refresh the organiser to share an edited example'},origin);
+    const example=pathname==='/v2/examples';
     if (!example && pathname!=='/v1/failures') return response(404,{error:'Unknown route'},origin);
     if (origin!==atlas) return response(403,{error:'Origin not allowed'},origin);
     if (request.method==='OPTIONS') return response(204,null,origin);

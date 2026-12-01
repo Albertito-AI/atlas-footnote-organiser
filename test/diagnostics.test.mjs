@@ -26,7 +26,7 @@ test('the automatic request omits text, referrer and credentials, and a receipt 
   assert.deepEqual(Object.keys(body),['id','reason','style','output']);
   assert.equal(init.credentials,'omit');assert.equal(init.referrerPolicy,'no-referrer');
   assert.equal(await recordFailure(event,'Edited example',send),true);
-  assert.match(url,/\/v1\/examples$/u);
+  assert.match(url,/\/v2\/examples$/u);
   assert.equal(body.example,'Edited example');assert.equal(body.consent,true);
   assert.equal(await recordFailure(event,undefined,async()=>new Response('{}',{status:503})),false);
   assert.equal(await recordFailure(event,undefined,async()=>Response.json({recorded:false})),false);

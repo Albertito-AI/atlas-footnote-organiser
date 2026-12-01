@@ -29,8 +29,14 @@ test('public failure receipt, explicit example, delivery retry, stale responses 
     sent[0].reply(false);await wait(()=>!$('problem-retry').hidden);
     $('problem-retry').click();assert.equal(sent.length,2);assert.deepEqual(sent[1].body,sent[0].body);
     sent[1].reply(true);await wait(()=>$('problem-log').textContent.includes('was recorded'));
-    $('problem-share').open=true;await wait(()=>$('share-text').value==='Ibid., 44.');
-    change('share-text','Redacted example');assert.equal(sent.length,2);
+    assert.equal($('share-text').value,'Ibid., 44.');
+    $('problem-share').open=true;
+    // A visitor can type before the browser delivers its queued details toggle.
+    change('share-text','Redacted example');
+    await new Promise(resolve=>setTimeout(resolve,30));
+    assert.equal($('share-text').value,'Redacted example');assert.equal(sent.length,2);
+    $('problem-share').open=false;$('problem-share').open=true;
+    assert.equal($('share-text').value,'Redacted example');
     $('share-send').click();assert.equal(sent.length,3);assert.equal(sent[2].body.example,'Redacted example');
     assert.equal(sent[2].body.id,sent[0].body.id);assert.equal(sent[2].body.consent,true);
     sent[2].reply(true);await wait(()=>$('share-status').textContent.includes('sent for private review'));

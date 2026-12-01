@@ -1,4 +1,4 @@
-const service='https://atlas-citation-diagnostics.travelingbert.chatgpt.site/v1/';
+const service='https://atlas-citation-diagnostics.travelingbert.chatgpt.site/';
 const byMessage={
   pasteFirst:'emptyInput', noSource:'missingTitle', singleOnly:'multipleSources', noDoi:'invalidDoi',
   lookupFail:'lookupUnavailable', authorsUnavailable:'lookupUnavailable', authorsNoMatch:'noAuthorMatch',
@@ -28,7 +28,7 @@ export async function recordFailure({id,reason,style,output}, example, send=fetc
   if (shared) Object.assign(body,{consent:true,example});
   const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),9000);
   try {
-    const response=await send(service+(shared?'examples':'failures'),{
+    const response=await send(service+(shared?'v2/examples':'v1/failures'),{
       method:'POST',mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',
       headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal
     });
