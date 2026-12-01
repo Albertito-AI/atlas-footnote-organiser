@@ -502,10 +502,38 @@ export function multipleReferences(input) {
   });
 }
 
+function cleanReference(input) {
+  return unwrapCitationLinks(input.normalize('NFC').trim()).replace(/\*([^*\n]+)\*/gu, '$1')
+    .replace(/^(?:\[\d{1,3}\]\s*|\d{1,3}\.\s*(?=[\p{L}]))/u, '').replace(/\s+/gu, ' ');
+}
+
+// The known names and publication coordinates can identify a work, but an
+// abbreviated byline must never enter the formatter as a complete author list.
+export function abbreviatedJournal(input) {
+  if (typeof input!=='string' || input.length>12000 || !/\bet\s+al\b/iu.test(input) || multipleReferences(input)) return null;
+  let text=cleanReference(input);
+  const wrapper=/^(?:"(.+)"|“(.+)”|'(.+)'|‘(.+)’)\.?$/u.exec(text);
+  if (wrapper) text=wrapper.slice(1).find(Boolean);
+  const markers=[...text.matchAll(/,?\s+et\s+al\b\.?/giu)];
+  if (markers.length!==1 || ssrnMarker.test(text)) return null;
+  const [marker]=markers;
+  const byline=text.slice(0,marker.index).trim();
+  if (!names(byline) && !names(byline,'vancouver')) return null;
+  const after=text.slice(marker.index+marker[0].length).trimStart();
+  // Quoted notes retain the comma after the byline. Bibliographies and
+  // Vancouver references separate the byline from the title with a stop.
+  const separator=after.startsWith(',') ? '' : /^(?:\([12]\d{3}|[12]\d{3}\.)/u.test(after) ? ' ' : '. ';
+  const head=separator==='. ' ? lastStop(byline) : byline;
+  const result=ordinaryReference(head+separator+after);
+  const item=result?.item;
+  if (item?.type!=='article-journal' || !item.author?.length || !item.issued?.['date-parts']?.[0]?.[0] ||
+      !item['container-title'] || !(item.volume || item.page || item.number) || item.title.length>600) return null;
+  return result;
+}
+
 export function parseText(input) {
   if (typeof input !== 'string' || !input.trim() || input.length > 12000 || multipleReferences(input)) return null;
-  const clean = unwrapCitationLinks(input.normalize('NFC').trim()).replace(/\*([^*\n]+)\*/gu, '$1')
-    .replace(/^(?:\[\d{1,3}\]\s*|\d{1,3}\.\s*(?=[\p{L}]))/u, '').replace(/\s+/gu, ' ');
+  const clean = cleanReference(input);
   return ssrnMarker.test(clean) ? ssrnPaper(clean) : ordinaryReference(clean);
 }
 

@@ -10,6 +10,8 @@ Atlas Footnote Organiser is a free, open-source writing tool for students. Enter
 2. Open **Convert to** and choose the style and output you need, for example **OSCOLA 4 · Full footnote** or **APA 7 · Reference entry**. Select **Convert now**. The result appears immediately below the form.
 3. Choose **Copy citation** and paste the result into your paper. For a footnote, insert the note in your word processor first.
 
+If a journal reference uses “et al.”, paste the whole reference as it appears. **Convert now** can retrieve the full author list from a matching publication record. The same record can then be used for both the short in-text citation and the full reference entry.
+
 **Source details** lets you check the extracted fields against the publication. **Citation options** contains the pinpoint, the citation language and, for numeric styles, the number assigned in your paper. **More source tools** contains manual entry, DOI lookup and worked examples. A pasted DOI can also be looked up directly with **Convert now**. If a reference has an unfamiliar layout and ends with one identifiable DOI, **Look up DOI** retrieves the record and keeps the original paste for comparison.
 
 The [interactive demo](https://albertito-ai.github.io/atlas-footnote-organiser/#demo) starts with a journal reference. Convert it, try a different output and copy the result. **Back to my citation** returns to the draft in the same tab.
@@ -41,7 +43,7 @@ For APA, MLA, Chicago author-date and Leeds Harvard, **Using parentheses** provi
 
 The interface is available in English, Simplified Chinese, Traditional Chinese, Thai, Spanish, French, Indonesian, Arabic and Portuguese. Thirteen citation locales control generated terms and date forms where the selected style permits. Source titles and names retain their original script. Arabic has a right-to-left interface. For a personal name enter one author per line as `Family, Given`. Enclose an organisation or an undivided personal name in braces, such as `{World Health Organization}`.
 
-Formatting, plain-text recognition and file-format parsing run in the browser. Source records stay in the current tab. The app stores the interface language locally. Choosing DOI lookup sends the identifier to DOI.org and, if needed, Crossref to obtain a deposited metadata record. There is no sign-in, analytics or API key. [DOI content negotiation](https://citation.doi.org/docs.html) · [Crossref](https://www.crossref.org/documentation/retrieve-metadata/content-negotiation/)
+Formatting and parsing run in the browser. Pasting text or choosing a style makes no external lookup. Selecting **Convert now** for a recognised journal reference with an abbreviated byline sends its DOI to DOI.org or Crossref if one is supplied. Otherwise it sends the article title to Crossref. A standalone DOI also uses DOI lookup. The app keeps the source in the current tab and saves the interface language locally. [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) · [DOI content negotiation](https://citation.doi.org/docs.html)
 
 ## Run locally or contribute
 

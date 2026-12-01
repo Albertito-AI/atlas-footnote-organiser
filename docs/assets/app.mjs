@@ -1,9 +1,9 @@
 import { styles, locales, examples, kinds, locatorLabels } from './catalog.mjs';
 import { languageNames, messages } from './i18n.mjs';
 import { helpText } from './help-text.mjs';
-import { blank, coreFields, optionalFields, fieldValue, setField, missingFields, parseInput, cleanDoi, lookupDoi } from './records.mjs';
+import { blank, coreFields, optionalFields, fieldValue, setField, missingFields, parseInput, cleanDoi, lookupDoi, resolveJournalAuthors } from './records.mjs';
 import { safeFragment } from './format.mjs';
-import { trailingCitationDoi } from './parse-text.mjs';
+import { abbreviatedJournal, trailingCitationDoi } from './parse-text.mjs';
 import { formatAsync } from './render-client.mjs';
 import {parenthesisMode,parenthesisAuthority} from './parentheses.mjs';
 import {parenthesisText} from './parenthesis-text.mjs';
@@ -69,6 +69,7 @@ function option(value,text) { return new Option(text,value); }
 function options(select, pairs, selected) {
   select.replaceChildren(...pairs.map(([v,s])=>option(v,s))); select.value=selected;
 }
+const inputProblems=new Set(['pasteFirst','fixPaste','singleOnly','invalidData','noDoi','lookupFail','authorsNoMatch','authorsUnavailable','noSource']);
 function sourceStatus(key='') {
   state.sourceStatus=key;
   const doi = state.mode==='paste' && state.dirtyPaste && ['fixPaste','lookupFail'].includes(key) ? trailingCitationDoi(state.raw) : '';
@@ -76,6 +77,7 @@ function sourceStatus(key='') {
   recovery.hidden=!doi;recovery.dataset.doi=doi;
   recovery.textContent=doi ? t('lookup')+' · '+doi : '';
   $('source-status').textContent=key ? t(doi && key==='fixPaste' ? 'doiHelp' : key) : ''; $('source-status').hidden=!key;
+  if (inputProblems.has(key)) showMessage(key);
 }
 function sourceTypeOptions() {
   const types=Object.entries(kinds).map(([k,v])=>[k,t(v)]);
@@ -126,6 +128,9 @@ function drawModes() {
   $('source-title').textContent=t(headings[state.mode]);
   $('clear').hidden=!(state.raw || state.doiInput || state.item.title || state.mode==='manual');
   $('raw-doi-hint').hidden=!cleanDoi(state.raw);
+  const partial=state.mode==='paste' && state.dirtyPaste && abbreviatedJournal(state.raw);
+  $('raw-author-hint').hidden=!partial;
+  if (partial) $('raw-author-hint').textContent=t(partial.item.DOI?'doiHelp':'authorsHint');
   for (const btn of $('modes').querySelectorAll('button')) {
     const active=state.mode===btn.dataset.mode;
     $(btn.dataset.mode+'-panel').hidden=!active;btn.setAttribute('aria-pressed',String(active));
@@ -254,7 +259,10 @@ function schedule(wait=80,focusResult=false) {
   $('copy-status').textContent='';$('copy-label').textContent=t('copy');
   $('named-forms').replaceChildren();
   if (parenthesisMode(findStyle(),state.item,state.output)!=='legal' || $('parentheses').dataset.mode!=='legal') $('parentheses').hidden=true;
-  if (state.needsConversion || state.lookupBusy || (state.mode==='paste'&&state.dirtyPaste)||(state.mode==='doi'&&state.dirtyDoi)) {showMessage('empty');return;}
+  if (state.lookupBusy) {showMessage('fetching');return;}
+  if (state.needsConversion || (state.mode==='paste'&&state.dirtyPaste)||(state.mode==='doi'&&state.dirtyDoi)) {
+    showMessage(inputProblems.has(state.sourceStatus) ? state.sourceStatus : 'empty');return;
+  }
   if (!state.item.title?.trim()) {showMessage('noSource');return;}
   timer=setTimeout(()=>render(version,focusResult),wait);
 }
@@ -346,33 +354,40 @@ $('doi-in').addEventListener('keydown',e=>{if(e.key==='Enter') $('convert').clic
 function explicitLocator() {
   return state.locatorEdited ? {locator:state.locator,label:state.label} : {};
 }
-async function convertDoi(value, original=value) {
+async function convertLookup(original,{doi,abbreviated}={}) {
   const ctl=new AbortController();activeLookup=ctl;state.lookupBusy=true;
   $('convert').disabled=true;$('convert').textContent=t('fetching');sourceStatus('');schedule(0);
   const timeout=setTimeout(()=>ctl.abort(),20000);
   try {
-    const item=await lookupDoi(value,ctl.signal);
+    const item=abbreviated ? await resolveJournalAuthors(abbreviated.item,ctl.signal) : await lookupDoi(doi,ctl.signal);
     if (activeLookup===ctl) {
       state.lookupBusy=false;
-      loadItem(item,original,{mode:state.mode,doiInput:value,...explicitLocator(),message:'received',converted:true});
+      loadItem(item,original,{mode:state.mode,doiInput:doi || item.DOI,locator:abbreviated?.locator,label:abbreviated?.label,
+        ...explicitLocator(),message:abbreviated?'authorsFound':'received',converted:true});
     }
   } catch(error) {
-    if (activeLookup===ctl) sourceStatus(error.message==='noDoi'?'noDoi':'lookupFail');
+    if (activeLookup===ctl) {
+      const message=abbreviated ? (error.message==='authorsNoMatch'?'authorsNoMatch':'authorsUnavailable')
+        : (error.message==='noDoi'?'noDoi':'lookupFail');
+      sourceStatus(message);$('result-title').focus();
+    }
   } finally {clearTimeout(timeout);if(activeLookup===ctl) stopLookup();}
 }
 $('recover-doi').addEventListener('click',()=>{
   const doi=$('recover-doi').dataset.doi;
-  if (doi && !activeLookup) convertDoi(doi,state.raw);
+  if (doi && !activeLookup) convertLookup(state.raw,{doi});
 });
 $('convert').addEventListener('click',()=>{
   if (state.mode==='doi' && (state.dirtyDoi || !state.doiInput || !state.item.title)) {
-    convertDoi(state.doiInput);return;
+    convertLookup(state.doiInput,{doi:state.doiInput});return;
   }
   if (state.mode==='paste') {
     const raw=state.raw;
     if (!raw.trim()) {sourceStatus('pasteFirst');$('raw').focus();return;}
     if (state.dirtyPaste) {
-      if (cleanDoi(raw)) {convertDoi(raw);return;}
+      if (cleanDoi(raw)) {convertLookup(raw,{doi:raw});return;}
+      const abbreviated=abbreviatedJournal(raw);
+      if (abbreviated) {convertLookup(raw,{abbreviated});return;}
       let result;
       try { result=parseInput(raw); }
       catch(error) {sourceStatus(error.message==='singleOnly'?'singleOnly':'invalidData');$('raw').focus();return;}
@@ -417,7 +432,6 @@ $('sample').addEventListener('change',e=>{
   $('source-tools').open=false;$('target').focus();
 });
 $('target').addEventListener('change',e=>{
-  stopLookup();
   [state.style,state.output]=e.target.value.split(':');
   state.needsConversion=true;state.copied=false;renderControls();schedule(0);
 });
