@@ -126,3 +126,12 @@ footer{border-top:1px solid var(--line);background:#fafbfc}
 @media(max-width:43rem){.workspace-hero{align-items:flex-start;flex-direction:column;gap:.85rem}}
 @media(max-width:26rem){.convert-row{gap:.35rem}.convert-row button{padding-inline:.65rem}}
 #recover-doi{max-width:100%;overflow-wrap:anywhere;text-align:start}
+#publisher-record{display:inline-block;margin:0 1.55rem .8rem;color:var(--blue-dark)}
+#numbering-choice{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem}
+
+.conversion-problem{margin:1rem 0;padding:.9rem 1rem;border:1px solid #dbceac;border-inline-start:.22rem solid #967019;border-radius:.35rem;background:#fffaf0}
+.conversion-problem h3{margin:0 0 .4rem;font-size:1.04rem;line-height:1.4}
+.conversion-problem p{margin:.4rem 0}
+.conversion-problem details{margin-top:.7rem}
+.conversion-problem textarea{display:block;width:100%;margin:.4rem 0 .65rem}
+.conversion-problem #share-status{display:block;margin-top:.4rem}

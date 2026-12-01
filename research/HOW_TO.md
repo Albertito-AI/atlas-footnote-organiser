@@ -9,6 +9,14 @@ Have your assignment brief and the source you actually read beside you. The brie
 3. Choose **APA 7 · Reference entry** under **Convert to** and select **Convert now**. The reference gives the article’s full published range, `193–200`. Select **Copy citation** and paste it into your reference list.
 4. To cite the same passage in MLA, choose **MLA 9 · In-text citation** and select **Convert now**. The result is **(Baron 194)**. If your sentence already names Baron, **Using parentheses** offers **(194)**. Choose **Back to my citation** to return to your own work. [MLA’s worked example](https://style.mla.org/in-text-citations-overview/)
 
+## If a conversion stops
+
+Read the box directly below **Formatted citation**. It gives a reason and a next step. For example, “ibid.” needs the full reference from an earlier footnote. Two records pasted together need to be entered separately. If the box offers **Enter details**, the original paste stays available while you fill in the fields.
+
+The public workspace records the error category, style and output for daily review. A message confirms whether it was recorded. To show the maintainer the actual problem, expand **Share an example privately**, edit the text to remove anything you wish to keep private, then select **Send this example**. Sending an example is optional.
+
+If a journal’s numbering has two possible readings, check its issue page and select the matching one. A **Publisher record** link lets you check information restored from a reviewed journal record, including names missing from a pasted byline.
+
 ## Enter your own source
 
 | What you have | What to do |

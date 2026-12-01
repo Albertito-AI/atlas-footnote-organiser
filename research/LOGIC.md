@@ -19,6 +19,14 @@ Pasting a standalone DOI shows the lookup notice. Selecting **Convert now** call
 
 For a recognised journal reference with an “et al.” byline, the app shows a lookup notice when the text is pasted. **Convert now** uses the supplied DOI or queries Crossref for the article title. Atlas compares the candidate title, journal, year, supplied author names and available publication details. It uses a single matching DOI whose deposited byline extends the supplied names. A failed or ambiguous lookup leaves the original paste available and explains how to retry in the result box. [Author matching](../docs/assets/records.mjs) · [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)
 
+## Journal numbering and missing authors
+
+Quoted articles accept labelled volumes and issues, a compound issue number and an author-date record with only journal and pages. A title, journal and year can identify a candidate in the reviewed publisher records. Atlas checks the printed pages, any supplied DOI, the numbering and the order of supplied authors before restoring missing fields. The publisher’s Thai title controls word spacing only after a match. Without sufficient evidence, missing bibliographic fields stay empty. An unlabelled numeric pair with two plausible readings requires a choice for full outputs. [Publisher records](../docs/assets/publisher-records.mjs)
+
+## Conversion failure reports
+
+Only an explicit conversion attempt in the public workspace can send a failure report. An attempt receives a fresh random identifier, independent of the visitor. The service stores its Singapore date, reason, target style and output. A retried report uses the same identifier. A separate submission carries a visitor-edited example only with express consent. The result panel distinguishes delivery, unavailability and optional example submission. The hosted write interface has no public log reader. The daily review checks recurring categories and independently verifies examples before incorporating a test. [Browser reporting code](../docs/assets/diagnostics.mjs)
+
 ## Function reference
 
 | Function | Input | Result or effect |

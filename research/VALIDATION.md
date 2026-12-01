@@ -22,6 +22,12 @@ A live DOI lookup for Rybaczewska and Sparks initially paired the online publica
 
 The automated suite checks parsing, record matching, each style and the conversion form. A separate Writer check carries two native footnotes through DOCX and ODT and compares their text and formatting.
 
+## Ukrainian and Thai journal references
+
+The journal prints Kostenko’s article in issue **4(55)** of 2025, on pages 24–45. Tests preserve the Cyrillic names and title, retain the combined issue and check the DOI. The Thai journal prints the Thedthong article in volume **29**, issue **2**, on pages **69–82**. Its published PDF identifies six authors, including Arachamon Pichetworakoon in second position. The supplied five-author paste and spaced Thai title now match the published record. Unknown articles with pages alone retain the supplied information. Mismatched pages or author order trigger review. [Ukrainian issue](https://il.ippi.org.ua/issue/view/20056) · [Thai article](https://so05.tci-thaijo.org/index.php/psujssh/article/view/264283) · [Published Thai PDF](https://so05.tci-thaijo.org/index.php/psujssh/article/download/264283/179398/1047589)
+
+The workspace regression runs both original pastes through all 23 style and output choices. Failure tests cover abbreviated references, multiple sources, incomplete structured records, date and numbering errors, report delivery and explicit example sharing. [Regression inputs](../test/fixtures/multilingual-pastes.json) · [Workspace trials](../test/workspace.test.mjs)
+
 ## Earlier regression results
 
 | Trial | What it establishes | Cases |

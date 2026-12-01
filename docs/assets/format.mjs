@@ -1,5 +1,5 @@
 import { CSL } from './vendor/engine.mjs';
-import {invalidDate,sourceJurisdiction as jurisdiction} from './records.mjs';
+import {invalidDate,pendingJournalNumbers,sourceJurisdiction as jurisdiction} from './records.mjs';
 import {validSingaporeCaseId} from './parse-text.mjs';
 import {parenthesisMode,explanatoryPhrase,namedRecommendation} from './parentheses.mjs';
 export {jurisdiction};
@@ -150,7 +150,14 @@ export function renderCitation({style, xml, locales, item, locale='', output='ci
     return legal;
   }
   if (output==='reference' && style.id==='bluebook-law-review') return {message:'noBib'};
+  if ((output==='reference' || style.mode==='note') && pendingJournalNumbers(item)) return {message:'chooseNumbering'};
   const record = {...structuredClone(item), id:'source'};
+  // CSL assumes English title case without a source language. Preserve the
+  // printed case of predominantly non-Latin titles without guessing a language.
+  if (!record.language) {
+    const letters=record.title.match(/\p{L}/gu) || [];
+    if (letters.filter(ch=>/\p{Script=Latin}/u.test(ch)).length < letters.length/2) record.language='und';
+  }
   if (style.id==='apa') {
     if (item.atlas?.sentenceTitle?.trim()) record.title=item.atlas.sentenceTitle.trim();
     if (record.type==='webpage' && record.author?.length===1 && record.author[0].literal &&

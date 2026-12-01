@@ -1,12 +1,14 @@
 import { styles, locales, examples, kinds, locatorLabels } from './catalog.mjs';
 import { languageNames, messages } from './i18n.mjs';
 import { helpText } from './help-text.mjs';
-import { blank, coreFields, optionalFields, fieldValue, setField, missingFields, parseInput, cleanDoi, lookupDoi, resolveJournalAuthors } from './records.mjs';
+import { blank, coreFields, optionalFields, fieldValue, setField, invalidDate, missingFields, parseInput, cleanDoi, lookupDoi, resolveJournalAuthors, pendingJournalNumbers, publisherMatch } from './records.mjs';
 import { safeFragment } from './format.mjs';
 import { abbreviatedJournal, trailingCitationDoi } from './parse-text.mjs';
 import { formatAsync } from './render-client.mjs';
 import {parenthesisMode,parenthesisAuthority} from './parentheses.mjs';
 import {parenthesisText} from './parenthesis-text.mjs';
+import {diagnose,isPublicWorkspace,recordFailure} from './diagnostics.mjs';
+import {failureCopy,reportCopy} from './failure-copy.mjs';
 
 const $ = id=>document.getElementById(id);
 function savedLanguage() {
@@ -42,7 +44,7 @@ function newWorkspace(raw='',style=examples.article.style) {
     item:blank(), style, output:'cite', locale:'', mode:'paste',
     locator:'', label:'page', locatorEdited:false, paperNumber:'1', explanation:'',
     raw, original:'', doiInput:'', sample:'', dirtyPaste:!!raw, dirtyDoi:false,
-    needsConversion:true, sourceStatus:'', lookupBusy:false, copied:false, openPanels:[]
+    needsConversion:true, sourceStatus:'', attempt:null, publisherUrl:'', lookupBusy:false, copied:false, openPanels:[]
   };
 }
 const workspaceState=newWorkspace();
@@ -69,7 +71,7 @@ function option(value,text) { return new Option(text,value); }
 function options(select, pairs, selected) {
   select.replaceChildren(...pairs.map(([v,s])=>option(v,s))); select.value=selected;
 }
-const inputProblems=new Set(['pasteFirst','fixPaste','singleOnly','invalidData','noDoi','lookupFail','authorsNoMatch','authorsUnavailable','noSource']);
+const inputProblems=new Set(['pasteFirst','fixPaste','singleOnly','invalidData','noDoi','lookupFail','authorsNoMatch','authorsUnavailable','noSource','publisherConflict']);
 function sourceStatus(key='') {
   state.sourceStatus=key;
   const doi = state.mode==='paste' && state.dirtyPaste && ['fixPaste','lookupFail'].includes(key) ? trailingCitationDoi(state.raw) : '';
@@ -77,6 +79,9 @@ function sourceStatus(key='') {
   recovery.hidden=!doi;recovery.dataset.doi=doi;
   recovery.textContent=doi ? t('lookup')+' · '+doi : '';
   $('source-status').textContent=key ? t(doi && key==='fixPaste' ? 'doiHelp' : key) : ''; $('source-status').hidden=!key;
+  const published=$('publisher-record');
+  published.hidden=!state.publisherUrl || !['publisherMatched','publisherAuthors','publisherConflict'].includes(key);
+  if (published.hidden) published.removeAttribute('href'); else published.href=state.publisherUrl;
   if (inputProblems.has(key)) showMessage(key);
 }
 function sourceTypeOptions() {
@@ -129,7 +134,7 @@ function drawModes() {
   $('clear').hidden=!(state.raw || state.doiInput || state.item.title || state.mode==='manual');
   $('raw-doi-hint').hidden=!cleanDoi(state.raw);
   const partial=state.mode==='paste' && state.dirtyPaste && abbreviatedJournal(state.raw);
-  $('raw-author-hint').hidden=!partial;
+  $('raw-author-hint').hidden=!partial || !!publisherMatch(partial.item,true);
   if (partial) $('raw-author-hint').textContent=t(partial.item.DOI?'doiHelp':'authorsHint');
   for (const btn of $('modes').querySelectorAll('button')) {
     const active=state.mode===btn.dataset.mode;
@@ -168,6 +173,10 @@ function renderControls() {
   const h=style.mode==='numeric'?'numHelp':style.mode==='note'?'noteHelp':'textHelp';
   $('placement').textContent=t(state.output==='reference' && style.mode==='note' ? 'styleChange' : h);
   const tips=[];
+  if (state.item.type==='article-journal' && (state.output==='reference' || style.mode==='note')) {
+    if (state.item.page && !state.item.volume && !state.item.issue && !pendingJournalNumbers(state.item)) tips.push(t('checkMissingNumbers'));
+    if (state.item.issue && !state.item.volume && (style.id.startsWith('oscola') || style.id==='bluebook-law-review')) tips.push(t('issue')+' '+state.item.issue);
+  }
   if (state.item.type==='article-journal' && state.item.number &&
       (state.output==='reference' || style.mode==='note') &&
       (style.id.startsWith('oscola') || ['australian-guide-to-legal-citation','bluebook-law-review'].includes(style.id))) {
@@ -224,10 +233,92 @@ function drawLanguage(focusResult=false) {
   drawFields();drawGuide();drawHelp();drawModes();drawDemo();renderControls();sourceStatus(state.sourceStatus);
   schedule(0,focusResult);
 }
+function clearProblem() {
+  state.attempt=null;
+  $('conversion-problem').hidden=true;
+  $('problem-share').open=false;
+  $('share-text').value='';
+}
+function startAttempt() {
+  clearProblem();
+  state.attempt={
+    id:globalThis.crypto?.randomUUID?.(), reason:'', issue:'', log:'', share:'',
+    public:state===workspaceState && !state.sample && isPublicWorkspace(location),
+    original:state.mode==='doi' ? state.doiInput : state.mode==='paste' ? state.raw : ''
+  };
+}
+function drawProblem(attempt) {
+  const box=$('conversion-problem');
+  box.hidden=!attempt?.reason;
+  if (box.hidden) return;
+  const copy=failureCopy[language], words=reportCopy[language];
+  const [reason,fix]=attempt.reason==='invalidPhrase' ? [pt('invalidPhrase'),pt('simplePhrase')] : copy.reasons[attempt.reason];
+  $('problem-heading').textContent=copy.heading;
+  $('problem-reason').textContent=reason;
+  $('problem-fix-label').textContent=copy.fixLabel+'.';
+  $('problem-fix').textContent=fix;
+  $('problem-manual').hidden=state.mode==='manual' || !['unrecognisedLayout','missingTitle','missingType','invalidExport','lookupUnavailable','noAuthorMatch','publisherConflict'].includes(attempt.reason);
+  $('problem-manual').textContent=t('manual');
+  $('problem-log').textContent=attempt.log==='pending' ? words[6] : attempt.log ?
+    copy[attempt.log]+(attempt.share==='sent' ? '' : ' '+words[7]) : '';
+  $('problem-log').hidden=!attempt.log;
+  $('problem-retry').hidden=attempt.log!=='unsent' || !attempt.public || !attempt.id;
+  $('problem-retry').textContent=words[9];
+  $('problem-share').hidden=!attempt.public || !attempt.id || attempt.reason==='emptyInput';
+  $('share-label').textContent=words[0];$('share-help').textContent=words[1];
+  $('share-text-label').textContent=words[2];$('share-send').textContent=words[3];
+  $('share-text').disabled=['pending','sent'].includes(attempt.share);
+  $('share-send').disabled=$('share-text').disabled || !$('share-text').value.trim();
+  $('share-status').textContent=({sent:words[4],failed:words[5],pending:words[8]})[attempt.share] || '';
+}
+async function submitProblem(attempt,example) {
+  const sharing=typeof example==='string';
+  if (sharing) attempt.share='pending'; else attempt.log='pending';
+  drawProblem(attempt);
+  const success=await recordFailure(attempt,example);
+  if (sharing) attempt.share=success?'sent':'failed';
+  if (success || !sharing && attempt.log!=='logged') attempt.log=success?'logged':'unsent';
+  if (state.attempt===attempt) drawProblem(attempt);
+}
+function showProblem(key) {
+  const attempt=state.attempt;
+  if (!attempt) {drawProblem(null);return;}
+  const reason=diagnose(key,{raw:attempt.original,mode:state.mode,issue:attempt.issue,
+    numeric:!state.dirtyPaste && findStyle().mode==='numeric',paperNumber:state.paperNumber,badDate:!state.dirtyPaste && invalidDate(state.item)});
+  if (!reason) {drawProblem(null);return;}
+  if (attempt.reason) {drawProblem(attempt);return;}
+  Object.assign(attempt,{reason,style:state.style,output:state.output});
+  if (attempt.public && attempt.id) {void submitProblem(attempt);return;}
+  if (attempt.public) attempt.log='unsent';
+  drawProblem(attempt);
+}
+$('problem-manual').addEventListener('click',()=>setMode('manual'));
+$('problem-retry').addEventListener('click',()=>{
+  const attempt=state.attempt;
+  if (attempt?.public && attempt.log==='unsent') void submitProblem(attempt);
+});
+$('problem-share').addEventListener('toggle',()=>{
+  const attempt=state.attempt;
+  if (!attempt?.reason || !$('problem-share').open || attempt.exampleOpened) return;
+  attempt.exampleOpened=true;$('share-text').value=attempt.original.slice(0,4000);
+  drawProblem(attempt);
+});
+$('share-text').addEventListener('input',()=>drawProblem(state.attempt));
+$('share-send').addEventListener('click',()=>{
+  const attempt=state.attempt,example=$('share-text').value.trim();
+  if (attempt?.public && attempt.reason && example && !['pending','sent'].includes(attempt.share)) void submitProblem(attempt,example);
+});
 function showMessage(key) {
+  showProblem(key);
   const n=$('citation');n.textContent=key==='invalidPhrase'?pt(key):t(key);n.classList.add('empty');$('copy').disabled=true;currentCopy=null;
   $('proof-label').hidden=true;$('copy-row').hidden=true;$('review-details').hidden=true;$('checks').hidden=true;
   $('demo-tip').hidden=true;
+  const pair=key==='chooseNumbering' && pendingJournalNumbers(state.item);
+  $('numbering-choice').hidden=!pair;
+  if (pair) {
+    $('number-separate').textContent=t('volume')+' '+pair.volume+' · '+t('issue')+' '+pair.issue;
+    $('number-combined').textContent=t('issue')+' '+pair.printed;
+  }
   if (key==='invalidPhrase') drawParentheses({mode:'legal'});else $('parentheses').hidden=true;
 }
 function drawParentheses(model) {
@@ -255,6 +346,7 @@ function drawParentheses(model) {
   if (model.advice) {extra.textContent=pt(model.advice);extra.hidden=false;}
 }
 function schedule(wait=80,focusResult=false) {
+  $('numbering-choice').hidden=true;
   const version=++revision; ++copyRevision;clearTimeout(timer);currentCopy=null;$('copy').disabled=true;
   $('copy-status').textContent='';$('copy-label').textContent=t('copy');
   $('named-forms').replaceChildren();
@@ -274,6 +366,7 @@ async function render(version,focusResult) {
     const output=await formatAsync({style,xml:styleXml,locales:languageFiles,item:state.item,locale:state.locale,output:state.output,locator:state.locator,label:state.label,paperNumber:state.paperNumber,recommendations:true,explanation:state.explanation});
     if (version!==revision || output.cancelled) return;
     if (output.message) {showMessage(output.message);return;}
+    clearProblem();
     const n=$('citation');
     n.replaceChildren(safeFragment(output.html));n.classList.remove('empty');
     // Preserve the gap between a bibliography number and its text in both clipboard flavours.
@@ -291,18 +384,21 @@ async function render(version,focusResult) {
     $('proof-label').hidden=false;$('copy-row').hidden=false;$('review-details').hidden=state.mode==='manual';
     drawDemo();
   } catch { if(version===revision) showMessage('formatError'); }
-  finally { if (focusResult && version===revision) $('result-title').focus(); }
+  finally { if (focusResult && version===revision) focusResultArea(); }
 }
 function stopLookup() {
   activeLookup?.abort();activeLookup=null;state.lookupBusy=false;
   $('convert').disabled=false;$('convert').textContent=t('convertNow');
+}
+function focusResultArea() {
+  ($('conversion-problem').hidden ? $('result-title') : $('problem-heading')).focus();
 }
 function focusSource() {
   const field={paste:'raw',doi:'doi-in',manual:'f-title'};
   $(field[state.mode]).focus();
 }
 function setMode(mode) {
-  stopLookup();
+  clearProblem();stopLookup();
   if (mode==='manual' && ((state.mode==='paste' && state.dirtyPaste) || (state.mode==='doi' && state.dirtyDoi))) {
     const raw=state.mode==='doi' ? state.doiInput : state.raw;
     let parsed;
@@ -317,12 +413,14 @@ function setMode(mode) {
   focusSource();
 }
 function loadItem(item,raw,settings={}) {
+  if (!settings.converted) clearProblem();
   state.explanation='';state.copied=false;
   state.item=item;state.original=raw;state.raw=raw;state.dirtyPaste=false;state.dirtyDoi=false;
   state.sample=settings.sample || '';state.locator=settings.locator || '';state.label=settings.label || 'page';
   state.locatorEdited=false;
   if (settings.style) {state.style=settings.style;state.output='cite';}
   state.mode=settings.mode || 'paste';state.sourceStatus=settings.message || '';
+  state.publisherUrl=settings.publisherUrl || '';
   state.doiInput=settings.doiInput || '';
   state.needsConversion=!settings.converted;
   $('more').open=false;$('raw-detail').open=false;
@@ -335,7 +433,8 @@ $('ui-lang').addEventListener('change',e=>{
 $('modes').addEventListener('click',e=>{if(e.target.dataset.mode) setMode(e.target.dataset.mode);});
 $('review-details').addEventListener('click',()=>setMode('manual'));
 function editInput() {
-  stopLookup();state.needsConversion=true;state.copied=false;state.sample='';
+  clearProblem();stopLookup();state.needsConversion=true;state.copied=false;state.sample='';
+  state.publisherUrl='';
   $('sample').value='';sourceStatus('');drawModes();schedule(0);
 }
 function clearSourceLocator() {
@@ -354,6 +453,13 @@ $('doi-in').addEventListener('keydown',e=>{if(e.key==='Enter') $('convert').clic
 function explicitLocator() {
   return state.locatorEdited ? {locator:state.locator,label:state.label} : {};
 }
+function convertParsed(result,raw) {
+  if (result.message==='publisherConflict') {
+    state.publisherUrl=result.publisherUrl;sourceStatus('publisherConflict');$('source-tools').open=true;
+    focusResultArea();return;
+  }
+  loadItem(result.item,raw,{...result,...explicitLocator(),converted:true});
+}
 async function convertLookup(original,{doi,abbreviated}={}) {
   const ctl=new AbortController();activeLookup=ctl;state.lookupBusy=true;
   $('convert').disabled=true;$('convert').textContent=t('fetching');sourceStatus('');schedule(0);
@@ -369,15 +475,16 @@ async function convertLookup(original,{doi,abbreviated}={}) {
     if (activeLookup===ctl) {
       const message=abbreviated ? (error.message==='authorsNoMatch'?'authorsNoMatch':'authorsUnavailable')
         : (error.message==='noDoi'?'noDoi':'lookupFail');
-      sourceStatus(message);$('result-title').focus();
+      sourceStatus(message);focusResultArea();
     }
   } finally {clearTimeout(timeout);if(activeLookup===ctl) stopLookup();}
 }
 $('recover-doi').addEventListener('click',()=>{
   const doi=$('recover-doi').dataset.doi;
-  if (doi && !activeLookup) convertLookup(state.raw,{doi});
+  if (doi && !activeLookup) {startAttempt();convertLookup(state.raw,{doi});}
 });
 $('convert').addEventListener('click',()=>{
+  startAttempt();
   if (state.mode==='doi' && (state.dirtyDoi || !state.doiInput || !state.item.title)) {
     convertLookup(state.doiInput,{doi:state.doiInput});return;
   }
@@ -387,26 +494,39 @@ $('convert').addEventListener('click',()=>{
     if (state.dirtyPaste) {
       if (cleanDoi(raw)) {convertLookup(raw,{doi:raw});return;}
       const abbreviated=abbreviatedJournal(raw);
-      if (abbreviated) {convertLookup(raw,{abbreviated});return;}
+      if (abbreviated) {
+        const published=publisherMatch(abbreviated.item,true);
+        if (published) convertParsed({...abbreviated,...published},raw);
+        else convertLookup(raw,{abbreviated});
+        return;
+      }
       let result;
       try { result=parseInput(raw); }
-      catch(error) {sourceStatus(error.message==='singleOnly'?'singleOnly':'invalidData');$('raw').focus();return;}
+      catch(error) {state.attempt.issue=error.reason || '';sourceStatus(error.message==='singleOnly'?'singleOnly':'invalidData');focusResultArea();return;}
       if (!result) {
         sourceStatus('fixPaste');
         const recovery=$('recover-doi');
         $('source-tools').open=recovery.hidden;
-        (recovery.hidden ? $('raw') : recovery).focus();
+        if (recovery.hidden) focusResultArea(); else recovery.focus();
         return;
       }
-      loadItem(result.item,raw,{...result,...explicitLocator(),converted:true});return;
+      convertParsed(result,raw);return;
     }
   }
   if (!state.item.title?.trim()) {sourceStatus('noSource');focusSource();return;}
   state.needsConversion=false;renderControls();schedule(0,true);
 });
+$('numbering-choice').addEventListener('click',e=>{
+  const pair=pendingJournalNumbers(state.item);
+  if (!pair || !['number-combined','number-separate'].includes(e.target.id)) return;
+  if (e.target.id==='number-separate') state.item.volume=pair.volume;
+  state.item.issue=e.target.id==='number-separate' ? pair.issue : pair.printed;
+  delete state.item.atlas.journalNumbering;
+  drawLanguage(true);
+});
 $('manual-panel').addEventListener('input',e=>{
   const key=e.target.dataset.field;if(!key) return;
-  state.explanation='';
+  clearProblem();state.explanation='';
   setField(state.item,key,e.target.value);state.sample='';$('sample').value='';state.dirtyDoi=false;
   if(key==='atlas.jurisdiction') {drawFields();document.getElementById('f-'+key)?.focus();}
   if (state.sourceStatus) sourceStatus('');
@@ -414,7 +534,7 @@ $('manual-panel').addEventListener('input',e=>{
 });
 $('source-type').addEventListener('change',e=>{
   const value=e.target.value,previous=state.item;
-  state.explanation='';
+  clearProblem();state.explanation='';
   // Keep descriptive fields that are shared across types. Drop unrelated case/report data.
   const common=['title','author','issued','URL','DOI','language','accessed'];
   state.item={...blank(value),...Object.fromEntries(common.filter(k=>previous[k]).map(k=>[k,previous[k]]))};
@@ -432,14 +552,15 @@ $('sample').addEventListener('change',e=>{
   $('source-tools').open=false;$('target').focus();
 });
 $('target').addEventListener('change',e=>{
+  if (!activeLookup) clearProblem();
   [state.style,state.output]=e.target.value.split(':');
   state.needsConversion=true;state.copied=false;renderControls();schedule(0);
 });
 $('locale').addEventListener('change',e=>{state.locale=e.target.value;renderControls();schedule(0);});
 for (const [id,prop] of [['label','label'],['pin','locator'],['paper-number','paperNumber']]) {
-  $(id).addEventListener('input',e=>{if(prop==='label' || prop==='locator') {state.explanation='';state.locatorEdited=true;}state[prop]=e.target.value;renderControls();schedule();});
+  $(id).addEventListener('input',e=>{clearProblem();if(prop==='label' || prop==='locator') {state.explanation='';state.locatorEdited=true;}state[prop]=e.target.value;renderControls();schedule();});
 }
-$('case-explanation').addEventListener('input',e=>{state.explanation=e.target.value;schedule();});
+$('case-explanation').addEventListener('input',e=>{clearProblem();state.explanation=e.target.value;schedule();});
 $('copy').addEventListener('click',()=>copyToClipboard(currentCopy,$('citation')));
 async function copyToClipboard(result,node) {
   if (!result) return;
@@ -466,7 +587,7 @@ function route() {
     if (next!==state) {
       const panels=['source-tools','citation-options','more','raw-detail'];
       state.openPanels=panels.filter(id=>$(id).open);
-      stopLookup();state=next;
+      clearProblem();stopLookup();state=next;
       for (const id of panels) $(id).open=state.openPanels.includes(id);
       drawLanguage();
     }
