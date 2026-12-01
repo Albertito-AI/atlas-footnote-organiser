@@ -265,13 +265,13 @@ function statuteReference(text, url) {
 }
 
 // Closing quotation marks may be followed by the journal or by publication data.
+const quotePairs = { '“': '”', '‘': '’', '"': '"', '«': '»', '„': '“', "'": "'" };
 function quoted(text) {
-  const pairs = { '“': '”', '‘': '’', '"': '"', '«': '»', "'": "'" };
-  const opening = /(?:^|[\s,])([“‘"«'])/u.exec(text);
+  const opening = /(?:^|[\s,])([“‘"«„'])/u.exec(text);
   if (!opening) return null;
   const start = opening.index + opening[0].length - 1;
   for (let i = start + 1; i < text.length; i++) {
-    if (text[i] !== pairs[opening[1]] || !/^[\s,.]/u.test(text.slice(i + 1))) continue;
+    if (text[i] !== quotePairs[opening[1]] || !/^[\s,.]/u.test(text.slice(i + 1))) continue;
     const title = text.slice(start + 1, i).trim().replace(/[,.]$/u, '');
     if (title) return { before: text.slice(0, start).trimEnd(), title, after: text.slice(i + 1).replace(/^[, .]+/u, '') };
   }
@@ -309,6 +309,7 @@ function journalRecord(author, title, journal, issued, volume, issue, page) {
 
 function bookPublication(text, requirePublisher) {
   let value = text.trim();
+  if (/,\s*(?:pp?\.\s*)?[A-Za-z]?\d+\s*[-–—]\s*[A-Za-z]?\d+$/iu.test(value)) return null;
   const result = {};
   const edition = /^(\d+)(?:st|nd|rd|th)\s+(?:edn?\.?|edition),\s*/iu.exec(value);
   if (edition) { result.edition = edition[1]; value = value.slice(edition[0].length); }
@@ -352,8 +353,27 @@ function authorDate(text, metadata) {
     const parts = titleAndContainer(body.slice(0, tail.index));
     if (!parts || !parts.every(Boolean)) return null;
     const item = journalRecord(author, parts[0], parts[1], issued, tail[1], tail[2] || tail[3], tail[5]);
+    if (tail[2] && !/\bvol\b/iu.test(tail[0]) && usesCompoundIssues(parts[1])) {
+      item.issue=tail[1]+'('+tail[2]+')';
+      delete item.volume;
+    }
     if (tail[4]) item.number = tail[4];
     return { item };
+  }
+  const issueOnly=issueOnlyPages.exec(body);
+  if (issueOnly) {
+    const parts=titleAndContainer(body.slice(0,issueOnly.index));
+    if (parts?.every(Boolean)) return {item:journalRecord(author,parts[0],parts[1],issued,'',(issueOnly[1] || issueOnly[2]).replace(/\s+/gu,''),issueOnly[3])};
+  }
+  // Some bibliographies supply just the journal and the published page range.
+  // Keep the original pagination and leave unspecified numbers for review.
+  const pagesOnly=/,\s*(?:pp?\.\s*)?([A-Za-z]?\d+\s*[-–—]\s*[A-Za-z]?\d+)$/iu.exec(body);
+  if (pagesOnly) {
+    const parts=titleAndContainer(body.slice(0,pagesOnly.index));
+    if (parts?.every(Boolean) && !publisherWord.test(parts[1]) &&
+        !/^(?:In\s|Retrieved\s)|\((?:Eds?\.?|editors?)\)|[:;]\s*\d/iu.test(parts[1])) {
+      return {item:journalRecord(author,parts[0],parts[1],issued,'','',pagesOnly[1])};
+    }
   }
   // A bare year and a link can also describe a book or a report. Recognise
   // website references when the date, byline and URL provide additional cues.
@@ -373,7 +393,32 @@ function authorDate(text, metadata) {
   return { item: { ...fields('book', title, author, issued), ...publication } };
 }
 
-const chicagoJournal = new RegExp('^(.+?)\\s+(\\d+)(?:,?\\s+(?:no\\.?|issue)\\s*([\\w-]+))?\\s+\\(([^()]*(?:' + YEAR + '))\\)\\s*[:,]\\s*(' + PAGE + ')$', 'iu');
+const volumeLabel = '(?:vol(?:ume)?\\.?|том|т\\.)';
+const issueLabel = '(?:no\\.?|issue|№|номер|випуск|вип\\.)';
+const numberPart = '[\\p{L}\\d][\\p{L}\\d-]{0,11}';
+const printedIssue = numberPart+'(?:\\s*\\(\\s*\\d{1,5}\\s*\\))?';
+const issueOnlyPages = new RegExp('(?:,\\s*|\\.\\s*|\\s+)(?:\\(\\s*('+printedIssue+')\\s*\\)|'+issueLabel+'\\s*('+printedIssue+'))\\s*[,.:]\\s*(?:(?:pp?|с)\\.\\s*)?('+PAGE+')$','iu');
+const journalNumbers = new RegExp('^(?<journal>.+?)(?:,\\s*|\\s+)(?:'+issueLabel+'\\s*(?<onlyIssue>'+printedIssue+')|(?:(?<label>'+volumeLabel+')\\s*)?(?<first>\\d{1,5})(?:\\s*\\(\\s*(?<second>'+numberPart+')\\s*\\)|,?\\s*'+issueLabel+'\\s*(?<marked>'+printedIssue+'))?)$','iu');
+const chicagoPublication = new RegExp('^(.+?)(?:\\s+\\(([^()]*'+YEAR+')\\)\\s*[:,]|\\s*[/,]\\s*('+YEAR+')\\s*[,.:])\\s*(?:(?:pp?|с)\\.\\s*)?('+PAGE+')$','iu');
+// The publisher's archive consistently numbers issues № 1(52), № 2(53), etc.
+// https://il.ippi.org.ua/issue/archive . The convention applies across articles and years.
+const compoundIssueJournals = new Set(['інформація і право','information and law']);
+const usesCompoundIssues = journal=>compoundIssueJournals.has(journal.trim().toLowerCase());
+function numberedJournal(author,title,publication,isNote) {
+  const [,imprint,dated,year,pages]=publication;
+  const numbers=journalNumbers.exec(imprint)?.groups;
+  if (!numbers) return null;
+  const {journal,label,first,second,marked,onlyIssue}=numbers;
+  const item=journalRecord(author,title,journal,dateParts(dated || year),'','',isNote?'':pages);
+  if (onlyIssue) item.issue=onlyIssue.replace(/\s+/gu,'');
+  else if (second && !label && usesCompoundIssues(journal)) item.issue=first+'('+second+')';
+  else if (second && !label) item.atlas={journalNumbering:first+'('+second+')'};
+  else {
+    item.volume=first;
+    if (marked || second) item.issue=(marked || second).replace(/\s+/gu,'');
+  }
+  return withLocator(item,isNote?pages:'');
+}
 const oscolaJournal = new RegExp('^(?:\\((' + YEAR + ')\\)\\s+(\\d+)(?:\\(([^()]+)\\))?|\\[(' + YEAR + ')\\])\\s+(.+?)\\s+(' + PAGE + ')(?:,\\s*(' + PAGE + '))?$', 'iu');
 const mlaJournal = new RegExp('^(.+?),\\s*vol\\.?\\s*(\\d+)(?:,\\s*no\\.?\\s*([\\w-]+))?,\\s*([^,]*' + YEAR + '),\\s*pp?\\.?\\s*(' + PAGE + ')$', 'iu');
 const ieeeJournal = new RegExp('^(.+?),\\s*vol\\.?\\s*(\\d+)(?:,\\s*no\\.?\\s*([\\w-]+))?,\\s*pp?\\.?\\s*(' + PAGE + '),\\s*([^,]*' + YEAR + ')$', 'iu');
@@ -389,10 +434,10 @@ function quotedJournal(text) {
   if (!author) return null;
   const law = oscolaJournal.exec(q.after);
   if (law) return withLocator(journalRecord(author, q.title, law[5], yearDate(law[1] || law[4]), law[2], law[3], law[6]), law[7]);
-  const ch = chicagoJournal.exec(q.after);
+  const ch = chicagoPublication.exec(q.after);
   if (ch) {
-    const item = journalRecord(author, q.title, ch[1], dateParts(ch[4]), ch[2], ch[3], isNote ? '' : ch[5]);
-    return withLocator(item, isNote ? ch[5] : '');
+    const result=numberedJournal(author,q.title,ch,isNote);
+    if (result) return result;
   }
   const mla = mlaJournal.exec(q.after);
   if (mla) return { item: journalRecord(author, q.title, mla[1], dateParts(mla[4]), mla[2], mla[3], mla[5]) };
@@ -488,6 +533,12 @@ function gbReference(text) {
 export function multipleReferences(input) {
   const lines = input.trim().split(/\r?\n/u);
   if (lines.filter(line => /^\s*(?:\[\d{1,3}\]|\d{1,3}\.)\s*(?=\p{L})/u.test(line)).length > 1) return true;
+  for (const end of input.matchAll(/\d+\s*[-–—]\s*[A-Za-z]?\d+(?:\.\s+|\s*\n\s*)/gu)) {
+    const next=input.slice(end.index+end[0].length,end.index+end[0].length+500).replace(/\s+/gu,' ');
+    const head=/^(.{1,400}?)\s*\((?:[12]\d{3}|n\.d\.)\)\.?\s+\S/u.exec(next) ||
+      /^(.{1,400}?[.,])\s+[“‘"«„']/u.exec(next);
+    if (head && (head[1].includes(',') || /\p{Lu}[\p{L}’'-]+\s+(?:\p{Lu}\.|[\p{Lu}][\p{L}’'-]+)/u.test(head[1])) && names(lastStop(head[1]))) return true;
+  }
   const dates = [...input.matchAll(/\((?:[12]\d{3}[a-z]?(?:,\s*[\p{L}\d .]+)?|n\.d\.)\)\.?\s+(?=\S)/giu)];
   return dates.slice(1).some((date,index) => {
     const previous = dates[index];
@@ -503,17 +554,20 @@ export function multipleReferences(input) {
 }
 
 function cleanReference(input) {
-  return unwrapCitationLinks(input.normalize('NFC').trim()).replace(/\*([^*\n]+)\*/gu, '$1')
+  let text=unwrapCitationLinks(input.normalize('NFC').trim()).replace(/\*([^*\n]+)\*/gu, '$1')
     .replace(/^(?:\[\d{1,3}\]\s*|\d{1,3}\.\s*(?=[\p{L}]))/u, '').replace(/\s+/gu, ' ');
+  // A complete bibliography entry may itself have been quoted in a message.
+  // Preserve quotation marks around the article title and the source's own punctuation.
+  const end=quotePairs[text[0]], unpunctuated=lastStop(text);
+  if (end && unpunctuated.endsWith(end)) text=unpunctuated.slice(1,-1).trim();
+  return text;
 }
 
 // The known names and publication coordinates can identify a work, but an
 // abbreviated byline must never enter the formatter as a complete author list.
 export function abbreviatedJournal(input) {
   if (typeof input!=='string' || input.length>12000 || !/\bet\s+al\b/iu.test(input) || multipleReferences(input)) return null;
-  let text=cleanReference(input);
-  const wrapper=/^(?:"(.+)"|“(.+)”|'(.+)'|‘(.+)’)\.?$/u.exec(text);
-  if (wrapper) text=wrapper.slice(1).find(Boolean);
+  const text=cleanReference(input);
   const markers=[...text.matchAll(/,?\s+et\s+al\b\.?/giu)];
   if (markers.length!==1 || ssrnMarker.test(text)) return null;
   const [marker]=markers;

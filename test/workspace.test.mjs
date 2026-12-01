@@ -318,3 +318,60 @@ test('no match or service failure gives a visible, retryable result and cannot r
   assert.equal($('citation').textContent,messages.en.fixPaste);assert.ok($('copy-row').hidden);
 });
 test.after(()=>dom.window.close());
+
+const multilingual=JSON.parse(readFileSync(new URL('./fixtures/multilingual-pastes.json',import.meta.url),'utf8'));
+test('Ukrainian and Thai source pastes convert and copy across all 23 menu targets',async()=>{
+  change('ui-lang','en');click('[data-mode="paste"]');change('locale','');
+  let copied,lookups=0;
+  remote=async()=>{lookups++;throw Error('Unexpected remote query');};
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copied=text;}}});
+  const targets=[...$('target').options].map(option=>option.value);
+  assert.equal(targets.length,23);
+  for (const [key,raw] of Object.entries(multilingual)) {
+    change('raw',raw,'input');
+    for (const target of targets) {
+      change('target',target);$('convert').click();await ready();
+      assert.equal($('conversion-problem').hidden,true);
+      const output=$('citation').textContent.replace(/\s+/gu,' ').trim();
+      assert.ok(output,target);
+      if (target==='apa:cite') assert.equal(output,key==='thai'?'(Thedthong et al., 2023)':'(Костенко, 2025)');
+      if (target==='apa:reference') {
+        assert.match(output,key==='thai'?/Pichetworakoon, A\..*29\(2\), 69[–-]82/u:/Цифрова юрисдикція: модель.*4\(55\).*24[–-]45/u);
+        $('copy').click();await waitFor(()=>copied===output);
+      }
+    }
+    assert.equal($('raw').value,raw);assert.equal($('original').textContent,raw);
+    assert.equal($('publisher-record').hidden,false);
+  }
+  assert.equal(lookups,0);
+});
+test('a failed attempt explains the problem, retains the paste and clears when the source is corrected',async()=>{
+  const cases=[
+    ['ibid.','shortened citation'],[multilingual.thai+' '+multilingual.ukrainian,'single source'],
+    ['{"type":"book"}','read a title'],['{"title":"Only a title"}','source type'],
+    ['{"type":"book","title":"Book","issued":{"date-parts":[[2025,15]]}}','one of the dates'],
+    [multilingual.ukrainian.replace('24-45','24-46'),'journal’s record']
+  ];
+  for (const [raw,expected] of cases) {
+    change('raw',raw,'input');assert.ok($('conversion-problem').hidden);
+    $('convert').click();
+    assert.equal($('conversion-problem').hidden,false);
+    assert.ok($('problem-reason').textContent.includes(expected),raw);
+    assert.ok($('problem-fix').textContent);assert.ok($('copy-row').hidden);
+    assert.equal($('raw').value,raw);assert.ok($('problem-share').hidden);
+  }
+  $('problem-manual').click();assert.equal($('original').textContent,cases.at(-1)[0]);
+  click('[data-mode="paste"]');change('raw',multilingual.ukrainian,'input');convertTo('apa');await ready();
+  assert.ok($('conversion-problem').hidden);
+});
+test('unclear journal numbering offers two choices and does not report a failed conversion',async()=>{
+  const raw=multilingual.ukrainian.replace('Інформація і право','Journal of Methods');
+  change('raw',raw,'input');convertTo('apa','reference');
+  await waitFor(()=>!$('numbering-choice').hidden);
+  assert.ok($('conversion-problem').hidden);assert.ok($('copy-row').hidden);
+  $('number-combined').click();await ready();
+  assert.match($('citation').textContent,/4\(55\)/u);
+  change('raw',raw,'input');convertTo('apa','reference');
+  await waitFor(()=>!$('numbering-choice').hidden);$('number-separate').click();await ready();
+  $('review-details').click();assert.equal($('f-volume').value,'4');assert.equal($('f-issue').value,'55');await ready();
+});

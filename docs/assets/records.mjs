@@ -1,13 +1,19 @@
 import { Cite } from './vendor/engine.mjs';
 import { parseText, unwrapCitationLinks, multipleReferences, doiFromUrl } from './parse-text.mjs';
+import { publisherIssues } from './publisher-records.mjs';
 
 const textFields = ['title','title-short','container-title','container-title-short','publisher','publisher-place','volume','issue','page','edition','DOI','URL','language','number','authority','collection-title','collection-number','genre','event-title','ISBN','ISSN','jurisdiction','section','version','medium','original-title','archive','archive_location','note'];
 const nameFields = ['author','editor','translator','container-author','collection-editor','original-author','director','recipient'];
 const dateFields = ['issued','accessed','original-date','event-date','submitted'];
 const cslTypes = new Set(('article article-journal article-magazine article-newspaper bill book broadcast chapter classic collection dataset document entry entry-dictionary entry-encyclopedia event figure graphic hearing interview legal_case legislation manuscript map motion_picture musical_score pamphlet paper-conference patent performance periodical personal_communication post post-weblog regulation report review review-book software song speech standard thesis treaty webpage').split(' '));
-const atlasFields = ['sentenceTitle','neutral','fullReport','jurisdiction','court','region'];
+const atlasFields = ['sentenceTitle','neutral','fullReport','jurisdiction','court','region','journalNumbering'];
 const string = v => (typeof v === 'string' || typeof v === 'number') ? String(v).trim() : '';
 export const blank = (type = 'article-journal') => ({type, title:''});
+export function pendingJournalNumbers(item) {
+  if (item.type!=='article-journal' || item.volume || item.issue) return null;
+  const match=/^(\d{1,5})\(([\p{L}\d][\p{L}\d-]{0,11})\)$/u.exec(item.atlas?.journalNumbering || '');
+  return match && {volume:match[1],issue:match[2],printed:match[0]};
+}
 export function sourceJurisdiction(item) {
   const value=string(item.atlas?.jurisdiction ?? item.jurisdiction).toLowerCase().split(/[:;]/u)[0];
   return ({gb:'uk',uk:'uk',us:'us',au:'au',sg:'sg'})[value] || '';
@@ -57,8 +63,11 @@ export function readNames(lines) {
     return {family,given,...(suffix.length ? {suffix:suffix.join(', ')} : {})};
   });
 }
+function recordProblem(reason) {
+  return Object.assign(new Error('invalidData'),{reason});
+}
 export function normalise(record) {
-  if (!record || typeof record !== 'object' || Array.isArray(record) || !cslTypes.has(record.type)) throw new Error('invalidData');
+  if (!record || typeof record !== 'object' || Array.isArray(record) || !cslTypes.has(record.type)) throw recordProblem('missingType');
   const item = {type:record.type};
   for (const key of textFields) {
     const source = Array.isArray(record[key]) ? record[key].join(', ') : record[key];
@@ -77,17 +86,18 @@ export function normalise(record) {
     const d = record[key]; if (!d) continue;
     const parts = d['date-parts'];
     if (parts!==undefined) {
-      if (!Array.isArray(parts) || !parts.length || parts.length>2 || !parts.every(validParts)) throw new Error('invalidData');
+      if (!Array.isArray(parts) || !parts.length || parts.length>2 || !parts.every(validParts)) throw recordProblem('invalidDate');
       item[key] = {'date-parts':parts.map(p=>p.map(Number))};
       if (d.season) {
-        if (!string(d.season)) throw new Error('invalidData');
+        if (!string(d.season)) throw recordProblem('invalidDate');
         item[key].season = /^[1-4]$/u.test(String(d.season)) ? Number(d.season) : string(d.season);
       }
       if ([true,1,'1','true'].includes(d.circa)) item[key].circa = true;
     } else if (string(d.literal || d.raw || d)) item[key] = fromDate(d.literal || d.raw || d);
   }
   if (record.atlas) item.atlas = Object.fromEntries(atlasFields.filter(k=>string(record.atlas[k])).map(k=>[k,string(record.atlas[k])]));
-  if (!item.title || invalidDate(item)) throw new Error('invalidData');
+  if (!item.title) throw recordProblem('missingTitle');
+  if (invalidDate(item)) throw recordProblem('invalidDate');
   return item;
 }
 // BibTeX's outer field braces are already removed by the file parser. Braces
@@ -154,7 +164,8 @@ export function parseInput(raw) {
     if (s.length <= 12000 && multipleReferences(s)) throw new Error('singleOnly');
     return null;
   }
-  return {...result, item:normalise(result.item)};
+  const item=normalise(result.item);
+  return {...result,item,...publisherMatch(item)};
 }
 export function cleanDoi(input) {
   const raw=String(input).trim();
@@ -226,11 +237,63 @@ function pageRange(value) {
   const pages=string(value).toLowerCase().replace(/\s+/gu,'').replace(/[–—]/gu,'-');
   return pages.replace(/^(\d+)-(\d+)$/u, (_,start,end)=>start+'-'+start.slice(0,Math.max(0,start.length-end.length))+end);
 }
+function publicationTitle(value) {
+  // PDF and search exports can insert spaces between Thai words. Ignore these
+  // only for matching. Display the publisher's spelling in the matching script.
+  return words(value.replace(/(?<=\p{Script_Extensions=Thai})\s+(?=\p{Script_Extensions=Thai})/gu,''));
+}
+export function publisherMatch(item,abbreviated=false) {
+  if (item.type!=='article-journal' || !item.author?.length) return null;
+  const title=publicationTitle(item.title), journal=words(item['container-title']);
+  const candidates=[];
+  for (const issue of publisherIssues) {
+    if (words(issue.journal)!==journal || issue.year!==item.issued?.['date-parts']?.[0]?.[0]) continue;
+    for (const article of issue.articles) {
+      const matched=article.titles.find(value=>publicationTitle(value)===title);
+      if (matched) candidates.push({issue,article,title:matched});
+    }
+  }
+  if (candidates.length!==1) return null;
+  const {issue,article,title:publishedTitle}=candidates[0];
+  const conflict={item,message:'publisherConflict',publisherUrl:article.URL};
+  const pair=pendingJournalNumbers(item);
+  if (pair && !(pair.volume===issue.volume && pair.issue===issue.issue) &&
+      !(pair.printed===issue.issue && !issue.volume)) return conflict;
+  if (item.volume && item.volume!==issue.volume || item.issue && words(item.issue)!==words(issue.issue) ||
+      item.DOI && article.DOI && item.DOI.toLowerCase()!==article.DOI.toLowerCase()) return conflict;
+  const pages=pageRange(item.page), publishedPages=pageRange(article.page);
+  if (pages && pages!==publishedPages && pages!==publishedPages.split('-')[0]) return conflict;
+  // Restore omitted contributors only when the supplied names still identify
+  // the first author and appear in the publisher's order.
+  if (!sameContributor(item.author[0],article.author[0])) return conflict;
+  const author=article.author.map(person=>({...person}));
+  let index=0;
+  for (const supplied of item.author) {
+    while (index<author.length && !sameContributor(supplied,author[index])) index++;
+    if (index===author.length) return conflict;
+    if (supplied.given && supplied.given.length>(author[index].given || '').length) author[index].given=supplied.given;
+    index++;
+  }
+  const restored=author.length>item.author.length;
+  if (abbreviated && !restored) return conflict;
+  const record={...item,title:publishedTitle,author,'container-title':issue.journal,issue:issue.issue,
+    page:article.page,URL:item.URL || article.URL};
+  if (issue.volume) record.volume=issue.volume;
+  if (article.DOI) record.DOI=article.DOI;
+  if (pair) {
+    record.atlas={...record.atlas};
+    delete record.atlas.journalNumbering;
+  }
+  return {item:record,publisherUrl:article.URL,message:restored?'publisherAuthors':'publisherMatched'};
+}
 function sameJournalArticle(source, item, journalNames) {
   if (item.type!=='article-journal' || !cleanDoi(item.DOI) || words(source.title)!==words(item.title) ||
       source.issued['date-parts'][0][0]!==item.issued?.['date-parts']?.[0]?.[0]) return false;
   if (!journalNames.some(name=>words(name)===words(source['container-title']))) return false;
   if (['volume','issue','number'].some(k=>source[k] && words(source[k])!==words(item[k]))) return false;
+  const pair=pendingJournalNumbers(source);
+  if (pair && !(item.volume===pair.volume && words(item.issue)===words(pair.issue)) &&
+      !(!item.volume && words(item.issue)===words(pair.printed))) return false;
   const supplied=pageRange(source.page), registered=pageRange(item.page);
   if (supplied && supplied!==registered && supplied!==registered.split('-')[0]) return false;
   return source.author.every((name,i)=>sameContributor(name,item.author?.[i]));
@@ -293,6 +356,7 @@ export function fieldValue(item,key) {
   return item[key] || '';
 }
 export function setField(item,key,value) {
+  if ((key==='volume' || key==='issue') && string(value) && item.atlas) delete item.atlas.journalNumbering;
   if (fieldValue(item,key)===value) return;
   if (key.startsWith('atlas.')) { item.atlas ||= {}; item.atlas[key.slice(6)] = value.trim(); return; }
   if (key==='authority' && item.atlas && Object.hasOwn(item.atlas,'court')) item.atlas.court=value.trim();

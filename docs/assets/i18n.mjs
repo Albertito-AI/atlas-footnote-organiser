@@ -12,6 +12,12 @@ export const languageNames = Object.freeze({
 });
 
 const en = {
+  chooseNumbering: "Choose how the journal labels these numbers to finish the citation.",
+  checkMissingNumbers: "This reference gives pages without a volume or issue. Check the journal for any missing details.",
+  publisherMatched: "Publication details checked against the journal.",
+  publisherAuthors: "The journal credits additional authors. The result includes its complete byline.",
+  publisherConflict: "The pasted details conflict with the journal’s record. Check the original and correct the paste or enter the details manually.",
+  publisherSource: "View publisher’s record",
   authorsHint: 'Convert now sends the article title to Crossref to find the authors omitted by “et al.”',
   authorsFound: 'Full author list retrieved from the matching publication record.',
   authorsNoMatch: 'The full author list could not be verified from a single matching record. Paste the DOI on its own or replace “et al.” with the authors’ names.',
@@ -178,6 +184,12 @@ const en = {
 };
 
 const zhHans = {
+  chooseNumbering: "请选择期刊中这些数字的含义以完成转换。",
+  checkMissingNumbers: "这条文献只给出页码。请核对期刊是否另有卷号或期号。",
+  publisherMatched: "已根据期刊记录核对出版信息。",
+  publisherAuthors: "期刊记录列有更多作者。结果已包含完整作者名单。",
+  publisherConflict: "粘贴的资料与期刊记录不符。请核对原文后修改，或手动输入资料。",
+  publisherSource: "查看期刊记录",
   authorsHint: '这条文献用“et al.”省略了作者。点击“立即转换”会将文章标题发送至 Crossref 以查找完整作者名单。',
   authorsFound: '已从匹配的出版记录中取得完整作者名单。',
   authorsNoMatch: '未能从唯一匹配的记录中核实完整作者名单。请单独粘贴 DOI，或将“et al.”替换为作者姓名。',
@@ -344,6 +356,12 @@ const zhHans = {
 };
 
 const zhHant = {
+  chooseNumbering: "請選擇期刊中這些數字的含義以完成轉換。",
+  checkMissingNumbers: "這筆文獻只列出頁碼。請核對期刊是否另有卷號或期號。",
+  publisherMatched: "已根據期刊紀錄核對出版資訊。",
+  publisherAuthors: "期刊紀錄另列其他作者。結果已包含完整作者名單。",
+  publisherConflict: "貼上的資料與期刊紀錄不符。請核對原文後修改，或手動輸入資料。",
+  publisherSource: "查看期刊紀錄",
   authorsHint: '這筆文獻用「et al.」省略了作者。按下「立即轉換」會將文章標題傳送至 Crossref 以查詢完整作者名單。',
   authorsFound: '已從相符的出版紀錄取得完整作者名單。',
   authorsNoMatch: '未能從唯一相符的紀錄核實完整作者名單。請單獨貼上 DOI，或將「et al.」換成作者姓名。',
@@ -510,6 +528,12 @@ const zhHant = {
 };
 
 const es = {
+  chooseNumbering: "Elige cómo identifica la revista estos números para completar la cita.",
+  checkMissingNumbers: "La referencia indica las páginas sin volumen ni número. Comprueba los datos en la revista.",
+  publisherMatched: "Datos de publicación comprobados en la revista.",
+  publisherAuthors: "La revista incluye más autores. El resultado recoge la lista completa.",
+  publisherConflict: "Los datos difieren del registro de la revista. Comprueba el original y corrige el texto o introduce los datos a mano.",
+  publisherSource: "Ver el registro de la revista",
   authorsHint: 'Esta referencia abrevia la autoría con «et al.». Al convertir, se envía el título a Crossref para obtener la lista completa de autores.',
   authorsFound: 'Se ha recuperado la lista completa de autores del registro coincidente.',
   authorsNoMatch: 'No se pudo verificar la lista de autores en un único registro. Pega solo el DOI o sustituye «et al.» por los nombres de los autores.',
@@ -676,6 +700,12 @@ const es = {
 };
 
 const fr = {
+  chooseNumbering: "Choisissez la numérotation employée par la revue pour terminer la citation.",
+  checkMissingNumbers: "La référence indique les pages sans volume ni numéro. Vérifiez ces éléments dans la revue.",
+  publisherMatched: "Les données de publication ont été vérifiées dans la revue.",
+  publisherAuthors: "La revue crédite des auteurs supplémentaires. Le résultat comprend la liste complète.",
+  publisherConflict: "Les données diffèrent de la notice de la revue. Vérifiez le document original puis corrigez le texte ou saisissez les données.",
+  publisherSource: "Consulter la notice de la revue",
   authorsHint: 'Cette référence abrège la liste des auteurs avec « et al. ». La conversion envoie le titre à Crossref pour rechercher la liste complète.',
   authorsFound: 'La liste complète des auteurs provient de la notice correspondante.',
   authorsNoMatch: 'Impossible de vérifier la liste des auteurs à partir d’une seule notice concordante. Collez le DOI seul ou remplacez « et al. » par les noms des auteurs.',
@@ -842,6 +872,12 @@ const fr = {
 };
 
 const th = {
+  chooseNumbering: "เลือกว่าตัวเลขเหล่านี้หมายถึงอะไรตามที่วารสารระบุ เพื่อสร้างรายการอ้างอิงให้เสร็จ",
+  checkMissingNumbers: "รายการนี้ระบุเฉพาะเลขหน้า โปรดตรวจสอบปีที่และฉบับที่จากวารสาร",
+  publisherMatched: "ตรวจสอบรายละเอียดการตีพิมพ์กับวารสารแล้ว",
+  publisherAuthors: "วารสารระบุผู้เขียนเพิ่มเติม ผลลัพธ์แสดงรายชื่อผู้เขียนครบตามที่ตีพิมพ์",
+  publisherConflict: "ข้อมูลที่วางไม่ตรงกับระเบียนของวารสาร โปรดตรวจสอบต้นฉบับแล้วแก้ไขข้อความหรือกรอกข้อมูลเอง",
+  publisherSource: "ดูระเบียนของวารสาร",
   authorsHint: 'รายการนี้ใช้ “et al.” เพื่อย่อรายชื่อผู้เขียน เมื่อกดแปลง ระบบจะส่งชื่อบทความไปยัง Crossref เพื่อค้นหารายชื่อผู้เขียนทั้งหมด',
   authorsFound: 'ได้รายชื่อผู้เขียนทั้งหมดจากระเบียนบทความที่ตรงกันแล้ว',
   authorsNoMatch: 'ไม่สามารถยืนยันรายชื่อผู้เขียนทั้งหมดจากระเบียนที่ตรงกันเพียงรายการเดียวได้ โปรดวางเฉพาะ DOI หรือแทนที่ “et al.” ด้วยรายชื่อผู้เขียน',
@@ -1008,6 +1044,12 @@ const th = {
 };
 
 const id = {
+  chooseNumbering: "Pilih penomoran yang digunakan jurnal untuk menyelesaikan sitasi.",
+  checkMissingNumbers: "Referensi ini mencantumkan halaman tanpa volume atau nomor. Periksa detailnya di jurnal.",
+  publisherMatched: "Detail publikasi telah dicocokkan dengan jurnal.",
+  publisherAuthors: "Jurnal mencantumkan penulis tambahan. Hasil memuat semua penulis yang tercantum.",
+  publisherConflict: "Data yang ditempel berbeda dari rekaman jurnal. Periksa sumber asli dan perbaiki teks atau masukkan datanya secara manual.",
+  publisherSource: "Lihat rekaman jurnal",
   authorsHint: 'Referensi ini memakai “et al.”. Saat dikonversi, judul artikel dikirim ke Crossref untuk mencari daftar lengkap penulis.',
   authorsFound: 'Daftar lengkap penulis diperoleh dari rekaman publikasi yang cocok.',
   authorsNoMatch: 'Daftar penulis tidak dapat diverifikasi dari satu rekaman yang cocok. Tempel DOI saja atau ganti “et al.” dengan nama para penulis.',
@@ -1174,6 +1216,12 @@ const id = {
 };
 
 const ar = {
+  chooseNumbering: "اختر طريقة ترقيم المجلة لإكمال الاستشهاد.",
+  checkMissingNumbers: "يتضمن المرجع الصفحات دون المجلد أو العدد. راجع المجلة لاستكمال البيانات.",
+  publisherMatched: "رُوجعت بيانات النشر بالرجوع إلى سجل المجلة.",
+  publisherAuthors: "تذكر المجلة مؤلفين إضافيين. تتضمن النتيجة قائمة المؤلفين كاملة.",
+  publisherConflict: "تختلف البيانات الملصقة عن سجل المجلة. راجع الأصل وصحّح النص أو أدخل البيانات يدوياً.",
+  publisherSource: "عرض سجل المجلة",
   authorsHint: 'اختُصرت أسماء المؤلفين في هذا المرجع بعبارة «et al.». عند التحويل يُرسَل عنوان المقال إلى Crossref للبحث عن القائمة الكاملة.',
   authorsFound: 'استُرجعت قائمة المؤلفين الكاملة من سجل النشر المطابق.',
   authorsNoMatch: 'تعذّر التحقق من قائمة المؤلفين من سجل واحد مطابق. ألصق معرّف DOI وحده أو استبدل عبارة «et al.» بأسماء المؤلفين.',
@@ -1340,6 +1388,12 @@ const ar = {
 };
 
 const pt = {
+  chooseNumbering: "Selecione a numeração usada pela revista para concluir a citação.",
+  checkMissingNumbers: "A referência indica as páginas sem volume ou número. Confira esses dados na revista.",
+  publisherMatched: "Dados de publicação conferidos com o registro da revista.",
+  publisherAuthors: "A revista credita outros autores. O resultado contém a lista completa.",
+  publisherConflict: "Os dados colados diferem do registro da revista. Confira o original e corrija o texto ou insira os dados manualmente.",
+  publisherSource: "Ver o registro da revista",
   authorsHint: 'Esta referência usa “et al.”. Ao converter, o título do artigo é enviado à Crossref para buscar a lista completa de autores.',
   authorsFound: 'A lista completa de autores foi obtida do registro de publicação correspondente.',
   authorsNoMatch: 'Não foi possível verificar a lista de autores em um único registro correspondente. Cole apenas o DOI ou substitua “et al.” pelos nomes dos autores.',
