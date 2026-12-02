@@ -6,6 +6,8 @@ Atlas Footnote Organiser is a free, open-source writing tool for students. Enter
 
 For a library, research class or editorial team, Albert offers [local setup and citation training](https://alberttansinhon.com/work-with-albert/#citation-training). Bring a public example and the style your readers use.
 
+For a paper or reading list, [cite the archived version 1.1.0 on Zenodo](https://doi.org/10.5281/zenodo.24764503). The record preserves the source, worked examples and the licences that apply to the bundled material.
+
 ## Use it in a paper
 
 1. Paste one complete citation in the box. You can paste an SSRN suggested citation with its abstract link, DOI or both, including links copied as Markdown. BibTeX, RIS and CSL-JSON records also work.
