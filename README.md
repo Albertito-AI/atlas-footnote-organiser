@@ -4,6 +4,8 @@
 
 Atlas Footnote Organiser is a free, open-source writing tool for students. Enter a source once, check its details, then switch citation style without retyping it. The copy button puts formatted text and a plain-text version on the clipboard. Word processors that accept rich text can retain italics, small capitals and superscripts.
 
+For a library, research class or editorial team, Albert offers [local setup and citation training](https://alberttansinhon.com/work-with-albert/#citation-training). Bring a public example and the style your readers use.
+
 ## Use it in a paper
 
 1. Paste one complete citation in the box. You can paste an SSRN suggested citation with its abstract link, DOI or both, including links copied as Markdown. BibTeX, RIS and CSL-JSON records also work.
