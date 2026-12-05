@@ -15,6 +15,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - name: Check dependency advisories
+        run: npm audit --audit-level=high
       - run: npm run verify
       - name: Confirm the browser bundle reproduces from the lockfile
         run: |
@@ -38,6 +40,7 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: citation-tests
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       pages: write
