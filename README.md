@@ -55,13 +55,14 @@ If a conversion fails, a box below the result explains the reason and gives a re
 
 A downloaded copy works offline for formatting. From the repository root, use Node.js 20 or newer and run `npm run dev`. Open `http://127.0.0.1:4173/`. The browser assets are included. A standard static HTTP server serving `docs/` also works.
 
+For development, use Node.js 24.15.0 or a later 24.x release to support the jsdom test environment. Install the locked dependencies and run the asset checks, test suite and paper examples together.
+
 ```sh
-npm test
-npm run paper:check
-node scripts/verify-assets.mjs
+npm ci
+npm run verify
 ```
 
-To regenerate the bundled JavaScript dependencies, run `npm ci` followed by `npm run build`. The lockfile pins the package versions. GitHub Pages receives the `docs/` artifact from the verification workflow after the tests and the reproducible bundle check pass on `main`.
+To regenerate the bundled JavaScript dependencies after installation, run `npm run build`. The lockfile pins the package versions. GitHub Pages receives the `docs/` artifact from the verification workflow after the tests and the reproducible bundle check pass on `main`.
 
 The guides are written in Markdown in [research](research/). Regenerate their public HTML with `python3 scripts/build-guides.py` and Pandoc 3 installed. To regenerate the tagged white paper PDF as well, install WeasyPrint 66.0 in a Python environment and use that environment to run `python scripts/build-guides.py --pdf`. These tools are only needed when rebuilding the documentation.
 
