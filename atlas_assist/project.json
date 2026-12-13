@@ -1,0 +1,10 @@
+{
+  "project": "atlas-footnote-organiser",
+  "sources": [
+    "README.md",
+    "research/HOW_TO.md",
+    "research/STYLES.md",
+    "research/LOGIC.md"
+  ],
+  "sample_query": "citation DOI"
+}
