@@ -1,3 +1,4 @@
+@import "./creator.css";
 @font-face{font-family:"DM Sans";src:url("./fonts/dm-sans-latin-wght-normal.woff2") format("woff2");font-weight:100 1000;font-display:swap}
 @font-face{font-family:"Baskervville";src:url("./fonts/baskervville-latin-400-normal.woff2") format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"Baskervville";src:url("./fonts/baskervville-latin-400-italic.woff2") format("woff2");font-weight:400 500;font-style:italic;font-display:swap}

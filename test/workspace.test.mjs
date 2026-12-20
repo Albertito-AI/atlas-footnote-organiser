@@ -375,3 +375,16 @@ test('unclear journal numbering offers two choices and does not report a failed 
   await waitFor(()=>!$('numbering-choice').hidden);$('number-separate').click();await ready();
   $('review-details').click();assert.equal($('f-volume').value,'4');assert.equal($('f-issue').value,'55');await ready();
 });
+
+test('creator note follows the interface language while keeping the creator’s published name', () => {
+  const note = document.querySelector('.atlas-credit');
+  for (const lang of Object.keys(languageNames)) {
+    change('ui-lang',lang);
+    assert.equal(note.querySelector('a[rel="author"]').textContent,'Albert Tan Sin Hon');
+    for (const key of ['creator','lawResearch','pageQuestion','compareStyles','training']) {
+      assert.equal(note.querySelector('[data-help="'+key+'"]').textContent,helpText[lang][key]);
+    }
+    assert.equal(note.closest('[dir]').dir,lang === 'ar' ? 'rtl' : 'ltr');
+  }
+  change('ui-lang','en');
+});

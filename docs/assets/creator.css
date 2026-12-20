@@ -1,0 +1,30 @@
+/* A short teaching example shared by the formatter and its handbooks. */
+.atlas-credit {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 1rem 2rem;
+  padding-block: 1.25rem;
+  border-block-start: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  font-size: .94rem;
+}
+.atlas-credit p { margin: 0; }
+.atlas-credit .credit-label { font-size: .85rem; color: var(--muted); }
+.atlas-credit h2 { margin: .22rem 0 .45rem; font: 500 clamp(1.55rem, 2.4vw, 2rem)/1.15 var(--serif); }
+.atlas-credit h2 a { color: var(--ink); text-decoration: none; }
+.atlas-credit h2 a:hover, .atlas-credit h2 a:focus-visible { text-decoration: underline; }
+.credit-example {
+  background: var(--wash, #eef3fc);
+  border-inline-start: 3px solid var(--blue);
+  padding: .95rem 1.2rem;
+}
+.credit-example p { font-size: 1.04rem; line-height: 1.5; }
+.credit-links { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; margin-top: .5rem; }
+.credit-links a { font-weight: 600; padding-block: .18rem; }
+.doc-shell .atlas-credit { margin-top: 2rem; }
+@media (max-width: 48rem) {
+  .atlas-credit { grid-template-columns: minmax(0, 1fr); }
+  .credit-example { padding: .8rem 1rem; }
+}
+@media print { .atlas-credit { display: none; } }
