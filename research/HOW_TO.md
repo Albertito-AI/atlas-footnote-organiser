@@ -63,7 +63,7 @@ Open **More source tools** and choose **UK judgment** under **Try an example**. 
 
 The court decided the case in 2016. The law report appeared in the 2017 volume and starts on page 467. The final brackets direct the reader to paragraph 120 of the judgment. Check the edition your course requires. For a later footnote to the same judgment, use your document’s earlier notes and the applicable guide to construct the cross-reference. [Judgment, paragraph 120](https://supremecourt.uk/uploads/uksc_2014_0218_judgment_550b6bc9f0.pdf#page=40) · [Oxford Faculty of Law](https://www.law.ox.ac.uk/oscola)
 
-For a Singapore judgment, paste the case name, its Singapore Law Reports citation and the paragraph you used. With **OSCOLA 4 · Full footnote**, the citation to paragraph 126 is *Public Prosecutor v GCK and another matter* [2020] 1 SLR 486, at [126]. If you have only the neutral citation, check whether the case has been reported. [Singapore Supreme Court Practice Directions, para 106](https://epd2021-supremecourt.judiciary.gov.sg/part-11-conduct-of-court-proceedings#id-106-citation-of-judgments) · [Judgment](https://www.elitigation.sg/gdviewer/s/2020_SGCA_2)
+For a Singapore judgment, paste the case name, its Singapore Law Reports citation and the paragraph you used. With **OSCOLA 4 · Full footnote**, the citation to paragraph 126 is *Public Prosecutor v GCK and another matter* [2020] 1 SLR 486, at [126]. If you have only the neutral citation, check whether the case has been reported. [Singapore Supreme Court Practice Directions 2021, para 106](https://www.judiciary.gov.sg/news-and-resources/practice-directions/supreme-court-practice-directions) · [Judgment](https://www.elitigation.sg/gdviewer/s/2020_SGCA_2)
 
 ## Languages, copying and common difficulties
 

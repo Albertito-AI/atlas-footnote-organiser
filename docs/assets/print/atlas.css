@@ -140,6 +140,7 @@
   .documents a { color: var(--ink); font-weight: 650; }
   .documents a[aria-current] { background: var(--print-lime); color: var(--ink); border-color: var(--ink); }
   .atlas-credit, .doc-footer { border-color: var(--ink); }
+  .atlas-credit > div > a { display: inline-block; min-height: 24px; }
   .credit-label { font-weight: 700; }
   .credit-example { border-inline-color: var(--print-orange); background: var(--paper); }
   .credit-example p { font: italic 650 1.14rem/1.35 var(--print-slant); }

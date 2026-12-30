@@ -32,3 +32,21 @@ for (const file of ['index.html', ...guides.map(name => 'guides/' + name)]) {
     assert.match(section.textContent, /194/);
   });
 }
+
+test('the inscription link includes the visible name for speech input', () => {
+  const doc = read(new URL('index.html', root));
+  const link = doc.querySelector('a[href$="/shan-zhong-yu/"]');
+  assert.ok((link.getAttribute('aria-label') || link.textContent).includes(link.textContent.trim()));
+});
+
+test('Singapore guidance identifies the 2021 directions and paragraph on the official court site', () => {
+  const court = 'https://www.judiciary.gov.sg/news-and-resources/practice-directions/supreme-court-practice-directions';
+  for (const page of ['how-to', 'styles', 'validation']) {
+    const doc = read(new URL('guides/' + page + '.html', root));
+    const link = [...doc.links].find(a => a.href === court);
+    assert.match(link?.textContent || '', /2021, para 106/);
+    const source = page.replace('-', '_').toUpperCase();
+    const markdown = readFileSync(new URL('../research/' + source + '.md', root), 'utf8');
+    assert.ok(markdown.includes('[' + link.textContent + '](' + court + ')'));
+  }
+});
