@@ -1,6 +1,6 @@
 # Atlas Footnote Organiser
 
-[Open the citation formatter](https://albertito-ai.github.io/atlas-footnote-organiser/) · [Try the interactive demo](https://albertito-ai.github.io/atlas-footnote-organiser/#demo) · [How to use it in your language](https://albertito-ai.github.io/atlas-footnote-organiser/#help)
+[Open the citation formatter](https://alberttansinhon.com/atlas-footnote-organiser/formatter/) · [Try the interactive demo](https://alberttansinhon.com/atlas-footnote-organiser/formatter/#demo) · [How to use it in your language](https://alberttansinhon.com/atlas-footnote-organiser/formatter/#help)
 
 Atlas Footnote Organiser is a free, open-source writing tool for students. Enter a source once, check its details, then switch citation style without retyping it. The copy button puts formatted text and a plain-text version on the clipboard. Word processors that accept rich text can retain italics, small capitals and superscripts.
 
@@ -18,16 +18,16 @@ If a journal reference uses “et al.”, paste the whole reference as it appear
 
 **Source details** lets you check the extracted fields against the publication. **Citation options** contains the pinpoint, the citation language and, for numeric styles, the number assigned in your paper. **More source tools** contains manual entry, DOI lookup and worked examples. A pasted DOI can also be looked up directly with **Convert now**. If a reference has an unfamiliar layout and ends with one identifiable DOI, **Look up DOI** retrieves the record and keeps the original paste for comparison.
 
-The [interactive demo](https://albertito-ai.github.io/atlas-footnote-organiser/#demo) starts with a journal reference. Convert it, try a different output and copy the result. **Back to my citation** returns to the draft in the same tab.
+The [interactive demo](https://alberttansinhon.com/atlas-footnote-organiser/formatter/#demo) starts with a journal reference. Convert it, try a different output and copy the result. **Back to my citation** returns to the draft in the same tab.
 
 ## Guides for students, teachers and contributors
 
 | Resource | What you can do with it |
 | --- | --- |
-| [Student handbook](https://albertito-ai.github.io/atlas-footnote-organiser/guides/how-to.html) | Follow a journal article, a book and a judgment from source to citation. Includes instructions for inserting footnotes in Word, Google Docs and LibreOffice Writer. |
-| [Style guide and worked examples](https://albertito-ai.github.io/atlas-footnote-organiser/guides/styles.html) | Compare citation systems, look up editions, and check the authorities and pinpoints behind the legal examples. |
-| [Project white paper](https://albertito-ai.github.io/atlas-footnote-organiser/guides/whitepaper.html) · [Download the PDF](https://albertito-ai.github.io/atlas-footnote-organiser/guides/atlas-footnote-organiser-whitepaper.pdf) | Examine the method, reproduce ten worked outputs, and use the classroom exercise to teach the difference between a source and a passage. |
-| [Logic and function reference](https://albertito-ai.github.io/atlas-footnote-organiser/guides/logic.html) | Trace an input through recognition, review, formatting and copying. Run the JavaScript example or use the reference to extend the project. |
+| [Student handbook](https://alberttansinhon.com/atlas-footnote-organiser/formatter/guides/how-to) | Follow a journal article, a book and a judgment from source to citation. Includes instructions for inserting footnotes in Word, Google Docs and LibreOffice Writer. |
+| [Style guide and worked examples](https://alberttansinhon.com/atlas-footnote-organiser/formatter/guides/styles) | Compare citation systems, look up editions, and check the authorities and pinpoints behind the legal examples. |
+| [Project white paper](https://alberttansinhon.com/atlas-footnote-organiser/formatter/guides/whitepaper) · [Download the PDF](https://alberttansinhon.com/atlas-footnote-organiser/formatter/guides/atlas-footnote-organiser-whitepaper.pdf) | Examine the method, reproduce ten worked outputs, and use the classroom exercise to teach the difference between a source and a passage. |
+| [Logic and function reference](https://alberttansinhon.com/atlas-footnote-organiser/formatter/guides/logic) | Trace an input through recognition, review, formatting and copying. Run the JavaScript example or use the reference to extend the project. |
 
 ## Style coverage
 
@@ -39,9 +39,9 @@ Oxford publishes the fifth edition of OSCOLA. The fifth-edition software preset 
 
 The editor has forms for journal articles, preprints and working papers, books, chapters, web pages, reports, cases and legislation. Primary legal sources need jurisdiction-specific fields. See the [legal coverage table](research/STYLES.md#entering-primary-law) for the combinations supported. A course or journal can also specify local variations.
 
-[Accuracy tests and corrections](https://albertito-ai.github.io/atlas-footnote-organiser/guides/validation.html) documents the published examples, the causes of errors found in version 1.0.0, the regression cases and the limits of the evidence. Run `npm ci` and `npm run verify` to run the automated tests. With LibreOffice Writer and `unzip` installed, `npm run test:writer` also checks case-name italics and raised page pinpoints in two native footnotes through a DOCX and ODT round trip.
+[Accuracy tests and corrections](https://alberttansinhon.com/atlas-footnote-organiser/formatter/guides/validation) documents the published examples, the causes of errors found in version 1.0.0, the regression cases and the limits of the evidence. Run `npm ci` and `npm run verify` to run the automated tests. With LibreOffice Writer and `unzip` installed, `npm run test:writer` also checks case-name italics and raised page pinpoints in two native footnotes through a DOCX and ODT round trip.
 
-For APA, MLA, Chicago author-date and Leeds Harvard, **Using parentheses** provides a copyable form when the author already appears in the sentence. APA quotation years and locators have separate copy buttons. Supported Bluebook case notes also accept a short explanatory phrase supplied by the writer. [Worked examples](https://albertito-ai.github.io/atlas-footnote-organiser/guides/how-to.html#where-parentheses-belong)
+For APA, MLA, Chicago author-date and Leeds Harvard, **Using parentheses** provides a copyable form when the author already appears in the sentence. APA quotation years and locators have separate copy buttons. Supported Bluebook case notes also accept a short explanatory phrase supplied by the writer. [Worked examples](https://alberttansinhon.com/atlas-footnote-organiser/formatter/guides/how-to#where-parentheses-belong)
 
 ## Languages and privacy
 

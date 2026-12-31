@@ -69,4 +69,4 @@ The follow-up [accuracy study](VALIDATION.md) reports 668 automated trials and i
 
 ## Availability
 
-The tool is available without an account. The application code and original documentation are released under the MIT licence. The processor, style definitions, language files and fonts retain their respective licences. Manual formatting can run offline from a downloaded copy. DOI lookup requires a network connection. [Open the formatter](https://albertito-ai.github.io/atlas-footnote-organiser/) · [Source and issue tracker](https://github.com/Albertito-AI/atlas-footnote-organiser) · [Third-party credits](../THIRD-PARTY.md)
+The tool is available without an account. The application code and original documentation are released under the MIT licence. The processor, style definitions, language files and fonts retain their respective licences. Manual formatting can run offline from a downloaded copy. DOI lookup requires a network connection. [Open the formatter](https://alberttansinhon.com/atlas-footnote-organiser/formatter/) · [Source and issue tracker](https://github.com/Albertito-AI/atlas-footnote-organiser) · [Third-party credits](../THIRD-PARTY.md)

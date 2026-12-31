@@ -10,7 +10,7 @@ from urllib.parse import urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'docs' / 'guides'
-SITE = 'https://albertito-ai.github.io/atlas-footnote-organiser/'
+SITE = 'https://alberttansinhon.com/atlas-footnote-organiser/formatter/'
 REPO = 'https://github.com/Albertito-AI/atlas-footnote-organiser'
 GUIDES = {
     'HOW_TO.md': ('how-to.html', 'Student handbook'),
@@ -66,10 +66,11 @@ def creator_note(source):
 </aside>'''
 
 def document(source, page, title):
+    canonical = SITE + "guides/" + page.removesuffix(".html")
     metadata = {
         '@context': 'https://schema.org', '@type': 'TechArticle',
         'headline': f'{title} · Atlas Footnote Organiser',
-        'description': DESCRIPTIONS[source], 'url': f'{SITE}guides/{page}',
+        'description': DESCRIPTIONS[source], 'url': canonical,
         'author': AUTHOR, 'inLanguage': 'en-GB',
         'about': {'@type': 'WebApplication', '@id': SITE + '#software',
                   'name': 'Atlas Footnote Organiser', 'url': SITE},
@@ -83,8 +84,8 @@ def document(source, page, title):
 <meta name="author" content="{AUTHOR['name']}"><meta name="dcterms.created" content="2026-11-30"><meta name="description" content="{escape(DESCRIPTIONS[source])}">
 <meta property="og:description" content="{escape(DESCRIPTIONS[source])}">
 <script type="application/ld+json">{json.dumps(metadata, ensure_ascii=False)}</script>
-<link rel="canonical" href="{SITE}guides/{page}">
-<meta property="og:title" content="{title} · Atlas Footnote Organiser"><meta property="og:type" content="article"><meta property="og:url" content="{SITE}guides/{page}"><meta property="og:image" content="{SITE}assets/share.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{canonical}">
+<meta property="og:title" content="{title} · Atlas Footnote Organiser"><meta property="og:type" content="article"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE}assets/share.png"><meta name="twitter:card" content="summary_large_image">
 <title>{title} · Atlas Footnote Organiser</title><link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="../assets/guides.css"><link rel="stylesheet" href="../assets/creator.css"></head>
 <body class="{'whitepaper' if source=='WHITEPAPER.md' else 'handbook'}"><header class="doc-header"><a class="mast" href="../"><span aria-hidden="true">¶</span> Atlas <i>Footnote Organiser</i></a><a href="../">Open the formatter</a></header>
 <div class="doc-shell"><nav class="documents" aria-label="Project documentation">{nav}{download}</nav><main><article>{fragment}</article>
@@ -103,7 +104,13 @@ def main():
         (OUT / page).write_text(html, encoding='utf-8')
         if args.pdf and name == 'WHITEPAPER.md':
             from weasyprint import HTML
-            online = lambda h: h if h.startswith('#') else urljoin(SITE + 'guides/', h)
+            def online(h):
+                if h.startswith('#'):
+                    return h
+                url = urljoin(SITE + 'guides/', h)
+                if url.startswith(SITE + 'guides/'):
+                    return re.sub(r'\.html(?=#|$)', '', url)
+                return url
             HTML(string=rewrite(html, online),base_url=OUT.as_uri()+'/').write_pdf(OUT / PDF, pdf_tags=True)
     print('Built ' + ', '.join(v[0] for v in GUIDES.values()) + (', ' + PDF if args.pdf else ''))
 
