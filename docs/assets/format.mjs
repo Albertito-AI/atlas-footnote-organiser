@@ -22,6 +22,48 @@ function para(value) {
 function modelReport(item) {
   return [item.volume,item['container-title'],item.page].filter(Boolean).join(' ');
 }
+// AGLC4 rules 1.10.1 and 3.1.5. Keep hyphens inside identifiers such
+// as 20-110. Only abbreviate the endpoint of a plain numeric span.
+function aglcSections(input) {
+  const raw=String(input).trim().replace(/\s+/gu,' ');
+  const prefix=/^(ss?\.?|sections?|§§?)\s*(?=\d)/iu.exec(raw);
+  const value=prefix ? raw.slice(prefix[0].length) : raw;
+  const parts=value.replace(/\s+to\s+|\s+-\s+|\s*–\s*|(?<=\))-(?=\(|\d)/giu,'–')
+    .split(/,\s*(?:and\s+)?|\s+and\s+/iu).map(s=>s.trim());
+  let parent,previous=[];
+  for (const [i,part] of parts.entries()) {
+    const ends=part.split('–');
+    if (ends.length>2) return null;
+    if (ends.length===2 && ends[0].includes('.') && /^\d+$/u.test(ends[1])) return null;
+    for (const [j,end] of ends.entries()) {
+      if (/^\d[a-z\d]*(?:[.-]\d[a-z\d]*)*(?:\([a-z\d]+\))*$/iu.test(end)) {
+        const current=end.match(/^([^()]+)\(/u)?.[1];
+        const levels=end.match(/\([a-z\d]+\)/giu) || [];
+        if (current && current===parent) {
+          // Repeated section and subsection numbers are implicit in a series.
+          let k=0;
+          while (k+1<Math.min(levels.length,previous.length) && levels[k]===previous[k]) k++;
+          ends[j]=levels.slice(k).join('');
+        }
+        parent=current;
+        previous=levels;
+      } else {
+        if (!parent || !/^(?:\([a-z\d]+\))+$/iu.test(end)) return null;
+        previous=[];
+      }
+    }
+    parts[i]=ends.join('–');
+    if (ends.length!==2) continue;
+    const [first,last]=ends;
+    if (first.length!==last.length || first>=last || !ends.every(s=>/^[1-9]\d*$/u.test(s))) continue;
+    const keep=/1\d$/u.test(last) ? 2 : 1;
+    let cut=0;
+    while (cut<last.length-keep && first[cut]===last[cut]) cut++;
+    parts[i]=first+'–'+last.slice(cut);
+  }
+  const plural=/^(?:ss\.?|sections|§§)$/iu.test(prefix?.[1] || '');
+  return {value:parts.join(', '),multiple:parts.length>1 || parts[0].includes('–') || plural};
+}
 function sectionParts(input, country) {
   const raw=String(input).trim();
   const prefix=/^(§§?|ss?\.?|sections?)\s*(?=\d)/iu.exec(raw);
@@ -77,7 +119,7 @@ function nativeLegal(item, style, locator, label, output) {
       if (country==='au' && !region) return unsupported;
       const regionText = region ? ' ('+escapeText(region)+')' : '';
       if (locator && label!=='section') return unsupported;
-      const sections=locator && sectionParts(locator,country);
+      const sections=locator && (aglc ? aglcSections(locator) : sectionParts(locator,country));
       if (locator && !sections) return unsupported;
       const australian=country==='au';
       const pin = locator ? (australian ? ' ' : ', ') + (sections.multiple ? 'ss ' : 's ') + escapeText(sections.value) : '';

@@ -255,11 +255,18 @@ function caseReference(text) {
 // titles need an explicit jurisdiction or an official legislation.gov.uk URL.
 const knownUK = /^(?:Equality Act 2010|Human Rights Act 1998)$/u;
 function statuteReference(text, url) {
-  const m = /^(.+?\bAct ([12]\d{3}))(?:\s+\((UK|United Kingdom|Cth|NSW|Vic|Qld|WA|SA|Tas|ACT|NT)\))?(?:,?\s+(?:s{1,2}\.?|sections?)\s*(\d[\da-z().–-]*(?:(?:,\s*|\s+(?:and|to)\s+)\d[\da-z().–-]*)*))?$/iu.exec(text);
+  const m = /^(.+?\bAct ([12]\d{3}))(?:\s+\((UK|United Kingdom|Cth|NSW|Vic|Qld|WA|SA|Tas|ACT|NT)\))?(?:,?\s+(?:s{1,2}\.?|sections?)\s*(\d.*))?$/iu.exec(text);
   if (!m) return null;
   const [, title, year, place, locator] = m;
   const uk = /^(?:UK|United Kingdom)$/i.test(place || '') || (!place && ((!url && knownUK.test(title)) || /^https?:\/\/(?:www\.)?legislation\.gov\.uk\/ukpga\//i.test(url || '')));
   if (!uk && !place) return null;
+  if (locator) {
+    // An Australian list may continue with a subsection of the previous section.
+    const parts=locator.split(uk ? /,\s*|\s+(?:and|to)\s+/iu : /,\s*(?:and\s+)?|\s+(?:and|to|[-–])\s+/iu);
+    const valid=part=>/^\d[\da-z().–-]*$/iu.test(part) ||
+      (!uk && /^(?:\([a-z\d]+\))+(?:[-–](?:\([a-z\d]+\))+)?$/iu.test(part));
+    if (!parts.every(valid)) return null;
+  }
   const atlas = uk ? { jurisdiction: 'uk' } : { jurisdiction: 'au', region: place };
   return withLocator({ type: 'legislation', title, issued: yearDate(year), atlas }, locator, 'section');
 }

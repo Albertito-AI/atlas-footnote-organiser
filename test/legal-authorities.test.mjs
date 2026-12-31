@@ -134,3 +134,39 @@ test('a list of dotted provisions is plural and an empty component is flagged',(
   assert.equal(multiple.html,'<i>Gambling Regulation Act 2003</i> (Vic) ss 3.2.1, 3.2.2.');
   assert.equal(output('au',victorianAct,{label:'section',locator:'3..2.1'}).message,'manualLegal');
 });
+
+// AGLC4 rr 1.10.1 and 3.1.4–3.1.5, especially nn 15–16 and 19–23.
+// https://law.unimelb.edu.au/__data/assets/pdf_file/0011/3090935/AGLC4-with-Bookmarks.pdf
+const tasAct={type:'legislation',title:'Juries Act 2003',atlas:{jurisdiction:'au',region:'Tas'}};
+const juryPin='<i>Juries Act 2003</i> (Tas) ss 29(2)(a)–(b), (8)(b).';
+test('AGLC4 preserves a subsection span and a second subsection on paste',()=>{
+  assert.equal(output('au','Juries Act 2003 (Tas) ss 29(2)(a)–(b), (8)(b).').html,juryPin);
+});
+test('AGLC4 accepts the same Juries Act example in the manual section field',()=>{
+  assert.equal(output('au',tasAct,{label:'section',locator:'29(2)(a)–(b), (8)(b)'}).html,juryPin);
+});
+test('AGLC4 shortens numeric section spans while retaining both teen digits',()=>{
+  assert.equal(output('au','Unlawful Assemblies and Processions Act 1958 (Vic) ss 5–6, 10–12, 26–29.').html,
+    '<i>Unlawful Assemblies and Processions Act 1958</i> (Vic) ss 5–6, 10–12, 26–9.');
+});
+for (const [raw,want] of [
+  ['5, 7, 9 and 28','ss 5, 7, 9, 28'], ['5, 7, 9, and 28','ss 5, 7, 9, 28'],
+  ['6(7)(b)-(d)','ss 6(7)(b)–(d)'], ['6(7)(b)–6(7)(d)','ss 6(7)(b)–(d)'],
+  ['6(7)-8(2)','ss 6(7)–8(2)'], ['92(1), (4) and (7)','ss 92(1), (4), (7)'],
+  ['8(2), 8(5)(a)–(b)','ss 8(2), (5)(a)–(b)'],
+  ['8(2), (5)(a)–(b)','ss 8(2), (5)(a)–(b)'], ['28F–28G','ss 28F–28G'],
+  ['3.2.1–3.2.2','ss 3.2.1–3.2.2'], ['20-110(1)(a)','s 20-110(1)(a)'],
+  ['114–118','ss 114–18'], ['114–18','ss 114–18'], ['114 to 118','ss 114–18'],
+  ['42 – 49','ss 42–9'], ['42 - 49','ss 42–9'], ['99–102','ss 99–102']
+]) test('AGLC4 section marker and locator for '+raw,()=>{
+  assert.equal(output('au',tasAct,{label:'section',locator:raw}).html,'<i>Juries Act 2003</i> (Tas) '+want+'.');
+});
+test('AGLC4 asks for review if a section list loses its parent or becomes malformed',()=>{
+  for(const raw of ['(1), (3)','3, (4)','8(2), (5)(a)–', '5–7–9','28F–G','3.2.1–2','92(1), (), (4)','1, 2,']) {
+    assert.equal(output('au',tasAct,{label:'section',locator:raw}).message,'manualLegal',raw);
+  }
+});
+test('AGLC4 multiple pinpoints leave the Australian bibliography entry unchanged',()=>{
+  assert.equal(output('au',tasAct,{output:'reference',label:'section',locator:'29(2)(a)–(b), (8)(b)'}).html,
+    '<i>Juries Act 2003</i> (Tas)');
+});
