@@ -43,6 +43,9 @@ test('the bundled worker formats a dotted provision and a scholarly citation',as
   function send(id,item,locator,label){const style=styles.find(s=>s.id===id);self.onmessage({data:{xml:read(join(docs,'styles/'+id+'.csl')),locales:{'en-US':read(join(docs,'locales/locales-en-US.xml'))},input:{style,item,locator,label}}});return response;}
   const act={type:'legislation',title:'Gambling Regulation Act 2003',atlas:{jurisdiction:'au',region:'Vic'}};
   assert.equal(send('australian-guide-to-legal-citation',act,'3.2.1','section').html,'<i>Gambling Regulation Act 2003</i> (Vic) s 3.2.1.');
+  const tas={type:'legislation',title:'Juries Act 2003',atlas:{jurisdiction:'au',region:'Tas'}};
+  assert.equal(send('australian-guide-to-legal-citation',tas,'29(2)(a)–(b), (8)(b)','section').html,
+    '<i>Juries Act 2003</i> (Tas) ss 29(2)(a)–(b), (8)(b).');
   assert.equal(send('apa',examples.article.item,'194','page').html,'(Baron, 2013, p. 194)');
 });
 test('changing source code creates a fresh browser URL while keeping the previous build readable',t=>{
