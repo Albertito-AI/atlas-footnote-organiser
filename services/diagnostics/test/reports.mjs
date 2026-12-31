@@ -39,3 +39,26 @@ test('the public interface refuses arbitrary fields, disallowed origins and read
   db.close();
   assert.equal((await request()).status,503);
 });
+test('the public notice moved, while health and report paths stay available',async()=>{
+  const {request}=setup();
+  for (const method of ['GET','HEAD']) {
+    const response=await request('/',null,method);
+    assert.equal(response.status,308);
+    assert.equal(response.headers.get('location'),'https://alberttansinhon.com/atlas-footnote-organiser/#diagnostics');
+  }
+  assert.equal((await request('/health',null,'GET')).status,200);
+});
+test('the custom domain can submit a minimal report and lookalikes remain blocked', async()=>{
+  const {data,request,db}=setup();
+  const domain='https://alberttansinhon.com';
+  for(const testOrigin of [domain+'.test','https://www.alberttansinhon.com','null','http://alberttansinhon.com']) {
+    const denied=await request('/v1/failures',data,'POST',testOrigin);
+    assert.equal(denied.status,403);
+    assert.equal(denied.headers.has('access-control-allow-origin'),false);
+  }
+  assert.equal((await request('/v1/failures',null,'OPTIONS',domain)).headers.get('access-control-allow-origin'),domain);
+  assert.equal((await request('/v1/failures',data,'POST',domain)).status,200);
+  assert.equal((await request('/v2/examples',{...data,consent:false,example:'Do not share'},'POST',domain)).status,400);
+  assert.equal(db.prepare('SELECT example FROM conversion_failures').get().example,null);
+  db.close();
+});

@@ -1,10 +1,10 @@
 # How to use Atlas Footnote Organiser
 
-Have your assignment brief and the source you actually read beside you. The brief tells you which style to choose. The source tells you whose work you are citing, where it appeared and which passage supports your sentence. You can use the same source details to produce a footnote, a citation in the text or an entry at the end of your paper. [Open Atlas Footnote Organiser](https://albertito-ai.github.io/atlas-footnote-organiser/)
+Have your assignment brief and the source you actually read beside you. The brief tells you which style to choose. The source tells you whose work you are citing, where it appeared and which passage supports your sentence. You can use the same source details to produce a footnote, a citation in the text or an entry at the end of your paper. [Open Atlas Footnote Organiser](https://alberttansinhon.com/atlas-footnote-organiser/formatter/)
 
 ## Make your first citation
 
-1. Open the [interactive demo](https://albertito-ai.github.io/atlas-footnote-organiser/#demo). It puts Naomi S. Baron’s journal reference in the same paste box you will use for your own sources. [Publisher’s article record](https://doi.org/10.1632/pmla.2013.128.1.193)
+1. Open the [interactive demo](https://alberttansinhon.com/atlas-footnote-organiser/formatter/#demo). It puts Naomi S. Baron’s journal reference in the same paste box you will use for your own sources. [Publisher’s article record](https://doi.org/10.1632/pmla.2013.128.1.193)
 2. Under **Convert to**, choose **APA 7 · In-text citation** and select **Convert now**. The result is **(Baron, 2013)**. To quote page 194, open **Citation options**, leave **Locator type** on **Page** and enter `194` in **Pinpoint**. The citation updates to **(Baron, 2013, p. 194)**. [APA’s guidance on quoting paginated material](https://apastyle.apa.org/style-grammar-guidelines/citations/quotations/page-numbers)
 3. Choose **APA 7 · Reference entry** under **Convert to** and select **Convert now**. The reference gives the article’s full published range, `193–200`. Select **Copy citation** and paste it into your reference list.
 4. To cite the same passage in MLA, choose **MLA 9 · In-text citation** and select **Convert now**. The result is **(Baron 194)**. If your sentence already names Baron, **Using parentheses** offers **(194)**. Choose **Back to my citation** to return to your own work. [MLA’s worked example](https://style.mla.org/in-text-citations-overview/)

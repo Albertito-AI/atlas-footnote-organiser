@@ -1,4 +1,4 @@
-const service='https://atlas-citation-diagnostics.travelingbert.chatgpt.site/';
+const service='https://alberttansinhon.com/atlas-footnote-organiser/diagnostics/';
 const byMessage={
   pasteFirst:'emptyInput', noSource:'missingTitle', singleOnly:'multipleSources', noDoi:'invalidDoi',
   lookupFail:'lookupUnavailable', authorsUnavailable:'lookupUnavailable', authorsNoMatch:'noAuthorMatch',
@@ -20,6 +20,7 @@ export function diagnose(key,{raw='',mode='paste',issue='',numeric=false,paperNu
   return 'unrecognisedLayout';
 }
 export function isPublicWorkspace(url) {
+  if (url.origin==='https://alberttansinhon.com') return url.pathname==='/atlas-footnote-organiser/formatter/';
   return url.origin==='https://albertito-ai.github.io' && /^\/atlas-footnote-organiser(?:\/|$)/u.test(url.pathname);
 }
 export async function recordFailure({id,reason,style,output}, example, send=fetch) {

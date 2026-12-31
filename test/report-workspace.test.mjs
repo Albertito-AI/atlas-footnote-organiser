@@ -5,13 +5,13 @@ import {JSDOM} from 'jsdom';
 
 test('public failure receipt, explicit example, delivery retry, stale responses and demo isolation',async()=>{
   const read=name=>readFileSync(new URL('../docs/'+name,import.meta.url),'utf8');
-  const dom=new JSDOM(read('index.html'),{url:'https://albertito-ai.github.io/atlas-footnote-organiser/',pretendToBeVisual:true});
+  const dom=new JSDOM(read('index.html'),{url:'https://alberttansinhon.com/atlas-footnote-organiser/formatter/',pretendToBeVisual:true});
   const {window}=dom;
   for (const key of ['window','document','navigator','location','Option','localStorage']) Object.defineProperty(globalThis,key,{value:key==='window'?window:window[key],configurable:true});
   window.scrollTo=()=>{};
   const $=id=>window.document.getElementById(id), sent=[];
   globalThis.fetch=(url,options)=>{
-    if (String(url).startsWith('https://atlas-citation-diagnostics.')) {
+    if (String(url).startsWith('https://alberttansinhon.com/atlas-footnote-organiser/diagnostics/')) {
       return new Promise(resolve=>sent.push({url,body:JSON.parse(options.body),reply:ok=>resolve(Response.json({recorded:ok},{status:ok?200:503}))}));
     }
     return Promise.resolve(new Response(url instanceof URL?readFileSync(url,'utf8'):read(url)));
