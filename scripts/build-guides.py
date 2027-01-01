@@ -65,6 +65,27 @@ def creator_note(source):
   </div>
 </aside>'''
 
+NEXT_STEPS = {
+    'HOW_TO.md': ('styles.html#legal-footnotes', 'Compare legal footnotes'),
+    'LOGIC.md': ('validation.html#reproducing-the-checks', 'Reproduce the tests'),
+    'STYLES.md': ('how-to.html#a-classroom-self-check', 'Try the classroom exercise'),
+    'VALIDATION.md': ('logic.html#source-record-and-input', 'Trace a source record'),
+    'WHITEPAPER.md': ('how-to.html#make-your-first-citation', 'Make your first citation'),
+}
+
+
+def next_steps(source):
+    href, label = NEXT_STEPS[source]
+    return f"""<nav class="atlas-next" aria-label="Explore Albert Tan Sin Hon’s work" lang="en" dir="ltr">
+    <strong>Follow the footnote</strong>
+    <a href="{escape(href)}">{escape(label)}</a>
+    <a href="https://alberttansinhon.com/atlas-footnote-organiser/">APA or MLA?</a>
+    <a href="https://alberttansinhon.com/legal-reasoning/">Practise legal reasoning</a>
+    <a href="https://alberttansinhon.com/writings/">Read Albert’s work</a>
+    <details class="ats-index"><summary>More from Albert</summary><div><a href="https://alberttansinhon.com/listen-and-learn/#music">Bert Chan’s music</a><a href="https://alberttansinhon.com/math-arcade/">Math Arcade</a><a href="https://alberttansinhon.com/writings/#book">Books</a><a href="https://alberttansinhon.com/thq/issues/2026-number-1/">THQ Journal</a><a href="https://github.com/Albertito-AI">GitHub projects</a><a href="https://papers.ssrn.com/sol3/cf_dev/AbsByAuth.cfm?per_id=3025132">SSRN papers</a><a href="https://alberttansinhon.com/explore/">Explore all work</a></div></details>
+  </nav>"""
+
+
 def document(source, page, title):
     canonical = SITE + "guides/" + page.removesuffix(".html")
     metadata = {
@@ -86,22 +107,33 @@ def document(source, page, title):
 <script type="application/ld+json">{json.dumps(metadata, ensure_ascii=False)}</script>
 <link rel="canonical" href="{canonical}">
 <meta property="og:title" content="{title} · Atlas Footnote Organiser"><meta property="og:type" content="article"><meta property="og:url" content="{canonical}"><meta property="og:image" content="{SITE}assets/share.png"><meta name="twitter:card" content="summary_large_image">
-<title>{title} · Atlas Footnote Organiser</title><link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="../assets/guides.css"><link rel="stylesheet" href="../assets/creator.css"></head>
+<title>{title} · Atlas Footnote Organiser</title><link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="../assets/guides.css"><link rel="stylesheet" href="../assets/creator.css">
+<link rel="stylesheet" href="../assets/print/atlas.css"></head>
 <body class="{'whitepaper' if source=='WHITEPAPER.md' else 'handbook'}"><header class="doc-header"><a class="mast" href="../"><span aria-hidden="true">¶</span> Atlas <i>Footnote Organiser</i></a><a href="../">Open the formatter</a></header>
 <div class="doc-shell"><nav class="documents" aria-label="Project documentation">{nav}{download}</nav><main><article>{fragment}</article>
 {creator_note(source)}
+{next_steps(source)}
 </main></div>
 <footer class="doc-footer"><a href="../">Atlas Footnote Organiser</a> · <a href="{REPO}">Source code</a></footer></body></html>
 '''
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--pdf', action='store_true', help='Also render the white paper; requires WeasyPrint 66.0.')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--check', action='store_true', help='Report stale or missing HTML without writing files.')
+    mode.add_argument('--pdf', action='store_true', help='Also render the white paper; requires WeasyPrint 66.0.')
     args = parser.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
+    stale = []
+    if not args.check:
+        OUT.mkdir(parents=True, exist_ok=True)
     for name, (page, title) in GUIDES.items():
         html = document(name, page, title)
-        (OUT / page).write_text(html, encoding='utf-8')
+        destination = OUT / page
+        if args.check:
+            if not destination.is_file() or destination.read_text(encoding='utf-8') != html:
+                stale.append(page)
+            continue
+        destination.write_text(html, encoding='utf-8')
         if args.pdf and name == 'WHITEPAPER.md':
             from weasyprint import HTML
             def online(h):
@@ -112,7 +144,10 @@ def main():
                     return re.sub(r'\.html(?=#|$)', '', url)
                 return url
             HTML(string=rewrite(html, online),base_url=OUT.as_uri()+'/').write_pdf(OUT / PDF, pdf_tags=True)
-    print('Built ' + ', '.join(v[0] for v in GUIDES.values()) + (', ' + PDF if args.pdf else ''))
+    if stale:
+        raise SystemExit('Guides differ from the current build: ' + ', '.join(stale) +
+                         '. Check the Pandoc version and review the output of python3 scripts/build-guides.py.')
+    print(('Checked ' if args.check else 'Built ') + ', '.join(v[0] for v in GUIDES.values()) + (', ' + PDF if args.pdf else ''))
 
 if __name__ == '__main__':
     main()

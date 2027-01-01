@@ -64,7 +64,7 @@ npm run verify
 
 To regenerate the bundled JavaScript dependencies after installation, run `npm run build`. The lockfile pins the package versions. GitHub Pages receives the `docs/` artifact from the verification workflow after the tests and the reproducible bundle check pass on `main`.
 
-The guides are written in Markdown in [research](research/). Regenerate their public HTML with `python3 scripts/build-guides.py` and Pandoc 3 installed. To regenerate the tagged white paper PDF as well, install WeasyPrint 66.0 in a Python environment and use that environment to run `python scripts/build-guides.py --pdf`. These tools are only needed when rebuilding the documentation.
+The guides are written in Markdown in [research](research/). Regenerate their public HTML with `python3 scripts/build-guides.py` and Pandoc 3 installed. Run `python3 scripts/build-guides.py --check` to detect missing or stale guide pages without changing them. Pandoc versions can differ in the HTML they produce. Review the diff before committing a rebuild. To regenerate the tagged white paper PDF as well, install WeasyPrint 66.0 in a Python environment and use that environment to run `python scripts/build-guides.py --pdf`. These tools are only needed when rebuilding the documentation.
 
 For a correction, include the source type, style and edition, sample input, expected output and a pinpoint in the relevant guide. A public or invented test record makes the discrepancy reproducible. The [asset register](research/csl-assets.json) records upstream commits, authors, licences and checksums.
 
