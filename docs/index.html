@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="./assets/build/site-GWF6DNST.css">
   <link rel="stylesheet" href="./assets/print/atlas.css">
   <script type="module" src="./assets/build/app-3NKV46P6.mjs" data-citation-worker="./assets/build/worker-J7TKAT2W.mjs"></script>
+  <script type="module" src="./assets/doi-lists.mjs?v=0a9aa1974658"></script>
 </head>
 <body id="demo">
   <a class="skip" href="#workspace" data-t="workspace">Workspace</a>
@@ -124,6 +125,32 @@
           </div>
         </section>
       </div>
+      <details id="doi-list-tool" class="card source-tools" lang="en" dir="ltr" hidden>
+        <summary>Compare DOIs in your notes and bibliography (English)</summary>
+        <p id="doi-format" class="hint">Paste one DOI or doi.org link per line, up to 5,000 lines per list. Blank lines keep their numbers. The comparison runs here without lookups, uploads or saved lists. The example uses fictional identifiers.</p>
+        <div class="form-grid">
+          <div>
+            <label for="doi-notes">DOIs from footnotes or citations</label>
+            <textarea id="doi-notes" rows="5" aria-describedby="doi-format" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <label for="doi-bibliography">DOIs from the bibliography</label>
+            <textarea id="doi-bibliography" rows="5" aria-describedby="doi-format" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+          </div>
+        </div>
+        <p>Repeated citations are expected. Review repeated bibliography entries and one-sided matches before editing. A reading list may deliberately contain uncited works.</p>
+        <div class="modes">
+          <button type="button" id="doi-check-list">Compare lists</button>
+          <button type="button" id="doi-example-list">Try an example</button>
+          <button type="button" id="doi-clear-list">Clear both lists</button>
+        </div>
+        <p id="doi-status-list" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="doi-review" hidden>
+          <label for="doi-review-text">Review record, ready to select and copy</label>
+          <textarea id="doi-review-text" rows="9" readonly autocomplete="off" spellcheck="false"></textarea>
+        </div>
+        <p class="hint">A match compares identifier text only. Verify the original work, author list, edition and cited passage independently. This check cannot detect a source omitted from both lists.</p>
+      </details>
     </section>
     <section id="guide" hidden>
       <div class="hero"><div><h1 data-t="guide">Style guide</h1><p data-t="guideIntro"></p></div></div>

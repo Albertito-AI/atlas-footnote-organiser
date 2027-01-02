@@ -20,6 +20,10 @@ If a journal reference uses “et al.”, paste the whole reference as it appear
 
 The [interactive demo](https://alberttansinhon.com/atlas-footnote-organiser/formatter/#demo) starts with a journal reference. Convert it, try a different output and copy the result. **Back to my citation** returns to the draft in the same tab.
 
+## Compare the notes with the bibliography
+
+Open **Compare DOIs in your notes and bibliography (English)** below the formatter. Paste one identifier per line in each list. The offline comparison shows one-sided matches, repeated bibliography entries and their line numbers. It leaves your citation draft alone. Try the fictional example before using your own lists. [Work through the example, interpretation limits and benchmark](research/DOI_LISTS.md).
+
 ## Guides for students, teachers and contributors
 
 | Resource | What you can do with it |
